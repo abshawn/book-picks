@@ -1,0 +1,74 @@
+<view class="page {{skinClass}}">
+    <block wx:if="{{!submitted}}">
+        <text class="eyebrow">荐书</text>
+        <text class="hero-title">认真推荐一本书</text>
+
+        <view class="card">
+            <text class="section-title">推荐对象</text>
+            <picker mode="selector" range="{{audiences}}" range-key="label" value="{{audienceIndex}}" bindchange="onAudienceChange">
+                <view class="list-item">
+                    <text class="muted">{{audiences[audienceIndex].label}}</text>
+                    <text class="micro">点击更换</text>
+                </view>
+            </picker>
+        </view>
+
+        <view class="card">
+            <text class="section-title">书籍信息</text>
+            <input class="field" placeholder="书名" value="{{title}}" data-field="title" bindinput="onFieldInput" />
+            <input class="field" placeholder="作者" value="{{author}}" data-field="author" bindinput="onFieldInput" />
+            <textarea class="field field-area" placeholder="推荐理由：你为什么把这本书推荐给他" value="{{reason}}" data-field="reason" bindinput="onFieldInput" />
+        </view>
+
+        <view class="card">
+            <text class="section-title">读完可以问自己的问题（选填）</text>
+            <text class="micro">招牌字段。例：如果不再需要向别人证明自己，你会怎样安排接下来的人生？</text>
+            <textarea class="field field-area" placeholder="写下你想留下的那个问题" value="{{question}}" data-field="question" bindinput="onFieldInput" />
+        </view>
+
+        <view class="card">
+            <text class="section-title">书的境界标签（选填）</text>
+            <input class="field" placeholder="如：入门 / 进阶 / 深读" value="{{realmTag}}" data-field="realmTag" bindinput="onFieldInput" />
+            <text class="micro">封面图上传在后续版本接入。</text>
+        </view>
+
+        <button class="btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交荐书</button>
+        <text class="micro">当前为规则基线评审，不是 AI 评分；有效性与质量分开判断，理由不设字数门槛。</text>
+    </block>
+
+    <block wx:else>
+        <text class="eyebrow">评审结果</text>
+        <text class="hero-title">{{validityStatus === 'valid' ? '已记录这次荐书' : '需要修改后重交'}}</text>
+
+        <view class="card">
+            <text class="section-title">基础检查</text>
+            <text class="muted" wx:for="{{validityReasons}}" wx:key="*this">{{item}}</text>
+        </view>
+
+        <view class="card" wx:if="{{reviewView}}">
+            <view class="list-item">
+                <text class="section-title">规则基线评审</text>
+                <text class="tag">{{reviewView.totalScore}} 分 · {{reviewView.grade}}</text>
+            </view>
+            <view class="score-row" wx:for="{{reviewView.dimensions}}" wx:key="key">
+                <text class="muted">{{item.label}}</text>
+                <view class="score-bar"><view class="score-fill" style="width: {{item.score * 5}}%"></view></view>
+                <text class="micro">{{item.score}}</text>
+            </view>
+            <view class="divider"></view>
+            <text class="muted">{{reviewView.reason}}</text>
+            <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this">· {{item}}</view>
+            <view class="divider"></view>
+            <text class="micro">提问质量：{{reviewView.questionScore}} 分（≥80 计入提问匠人）</text>
+            <text class="micro">评审版本 {{reviewView.reviewVersion}} · 规则基线评审，非 AI 评分</text>
+        </view>
+
+        <view class="card" wx:if="{{promotedRealm}}">
+            <text class="section-title">境界晋升：{{promotedRealm}}</text>
+            <text class="muted" wx:if="{{provisionalRealm}}">当前为规则基线预评估，AI 测试集验证前不正式授予。</text>
+            <button class="btn-ghost" bindtap="goHonor">查看晋升详情</button>
+        </view>
+
+        <button class="btn-primary" bindtap="resetForm">再荐一本书</button>
+    </block>
+</view>

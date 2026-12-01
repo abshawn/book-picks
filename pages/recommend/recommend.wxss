@@ -1,0 +1,50 @@
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 20rpx;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid var(--line);
+  color: var(--ink);
+  font-size: 28rpx;
+}
+
+.field-area {
+  min-height: 160rpx;
+  line-height: 1.7;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+}
+
+.score-row .muted {
+  width: 150rpx;
+}
+
+.score-bar {
+  flex: 1;
+  height: 12rpx;
+  margin: 0 16rpx;
+  border-radius: 6rpx;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  background: var(--accent-strong);
+}
+
+.score-row .micro {
+  width: 48rpx;
+  text-align: right;
+}
+
+.suggest {
+  margin-top: 12rpx;
+  color: var(--ink-2);
+  font-size: 24rpx;
+  line-height: 1.6;
+}

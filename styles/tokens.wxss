@@ -1,0 +1,49 @@
+/* 视觉 token · 典雅荣誉风（默认）
+   三套皮肤只覆盖变量，不改动页面结构与组件类名。
+   来源：Gate 2 视觉设计 / 前端设计要求 V0.1
+   色值约束：正文与背景对比度 >= 4.5:1（WCAG AA），强调色不引入第二色相。 */
+
+page {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --ink: #2B2A26;
+  --ink-2: #5C584F;
+  --ink-3: #6F6A5E;
+  --accent: #A88750;
+  --accent-strong: #8A6C3C;
+  --accent-soft: #EFE6D6;
+  --line: #E6E1D6;
+  --ok: #3F6E4E;
+  --warn: #A85F2C;
+  --radius: 20rpx;
+  --pad: 32rpx;
+  --gap: 24rpx;
+}
+
+/* 东方修仙风：宣纸底、墨字、朱砂点缀 */
+.skin-oriental {
+  --bg: #F4F1E9;
+  --surface: #FBF9F3;
+  --ink: #2E2A24;
+  --ink-2: #565045;
+  --ink-3: #6B6558;
+  --accent: #9C4B3C;
+  --accent-strong: #8C3F31;
+  --accent-soft: #F0E2DD;
+  --line: #DED5C6;
+  --radius: 8rpx;
+}
+
+/* 现代极简风：白底深灰字，靠字号与间距建立层级 */
+.skin-minimal {
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --ink: #1F2124;
+  --ink-2: #52575E;
+  --ink-3: #6B7078;
+  --accent: #3C4550;
+  --accent-strong: #333B45;
+  --accent-soft: #EDF0F3;
+  --line: #E5E8EB;
+  --radius: 12rpx;
+}

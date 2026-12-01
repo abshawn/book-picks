@@ -1,0 +1,43 @@
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 16rpx;
+  padding: 16rpx 0;
+  border-bottom: 2rpx solid var(--line);
+  color: var(--ink);
+  font-size: 26rpx;
+}
+
+.message {
+  display: block;
+  margin-top: 16rpx;
+  padding: 16rpx;
+  border-radius: 8rpx;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 24rpx;
+}
+
+.time-btns {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.mini {
+  margin-top: 0;
+  padding: 0 16rpx;
+  font-size: 22rpx;
+  line-height: 56rpx;
+}
+
+.activity-item {
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+
+.activity-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}

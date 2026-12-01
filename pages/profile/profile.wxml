@@ -1,0 +1,57 @@
+<view class="page {{skinClass}}">
+    <text class="eyebrow">我的</text>
+    <text class="hero-title">荣誉档案</text>
+
+    <view class="card">
+        <text class="section-title">身份</text>
+        <view class="list-item">
+            <text class="muted">当前境界</text>
+            <text class="tag">{{realmLabel}}</text>
+        </view>
+        <view class="list-item">
+            <text class="muted">加入天数</text>
+            <text class="muted">{{joinedDays}} 天</text>
+        </view>
+        <text class="micro">昵称与头像授权在后续版本接入，当前不按昵称文本匹配荣誉归属。</text>
+    </view>
+
+    <view class="card">
+        <text class="section-title">数据</text>
+        <view class="list-item">
+            <text class="muted">有效荐书</text>
+            <text class="muted">{{effectiveCount}} 条</text>
+        </view>
+        <view class="list-item">
+            <text class="muted">良好及以上</text>
+            <text class="muted">{{goodCount}} 条</text>
+        </view>
+        <view class="list-item">
+            <text class="muted">已获荣誉</text>
+            <text class="muted">{{honorCount}} 枚</text>
+        </view>
+    </view>
+
+    <view class="card">
+        <text class="section-title">境界进度</text>
+        <text class="muted">炼气 → 金丹 → 大乘 → 仙人。境界一旦获得永久保留，不因后续低分降级。</text>
+        <button class="btn-ghost" bindtap="goHonor">查看晋升详情</button>
+        <text class="micro">「你的第一步」只在个人成长时间轴，不做公开徽章、不进分享图。</text>
+    </view>
+
+    <view class="card">
+        <text class="section-title">待开放荣誉</text>
+        <text class="muted">{{pendingText}}</text>
+        <text class="micro">不显示锁定倒计时，不显示虚假进度。</text>
+    </view>
+
+    <view class="card">
+        <text class="section-title">视觉皮肤</text>
+        <picker mode="selector" range="{{skins}}" range-key="label" value="{{skinIndex}}" bindchange="onSkinChange">
+            <view class="list-item">
+                <text class="muted">{{skinLabel}}</text>
+                <text class="micro">点击切换</text>
+            </view>
+        </picker>
+        <text class="micro">三套皮肤展示同一份荣誉数据，只改变视觉语言，不代表荣誉等级。</text>
+    </view>
+</view>

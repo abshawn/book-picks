@@ -9,5 +9,12 @@
     "types": ["miniprogram-api-typings"],
     "typeRoots": ["./typings", "./node_modules"]
   },
-  "include": ["app.ts", "pages/**/*.ts", "typings/**/*.d.ts"]
+  "include": [
+    "app.ts",
+    "pages/**/*.ts",
+    "typings/**/*.d.ts",
+    "models/**/*.ts",
+    "services/**/*.ts",
+    "constants/**/*.ts"
+  ]
 }

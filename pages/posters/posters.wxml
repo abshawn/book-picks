@@ -1,0 +1,47 @@
+<view class="page {{skinClass}}">
+    <text class="eyebrow">书单</text>
+    <text class="hero-title">把书变成一张可以分享的卡片</text>
+    <text class="micro">默认只显示境界与 1 枚自选专业荣誉，也可以全部关闭。不显示获奖人数、编号或稀缺比例。</text>
+
+    <view class="card">
+        <text class="section-title">选择模板</text>
+        <picker mode="selector" range="{{templates}}" range-key="name" value="{{templateIndex}}" bindchange="onTemplateChange">
+            <view class="list-item">
+                <text class="muted">{{templates[templateIndex].name}}</text>
+                <text class="micro">{{templates[templateIndex].desc}} · 点击更换</text>
+            </view>
+        </picker>
+    </view>
+
+    <view class="card">
+        <text class="section-title">选择荐书</text>
+        <view class="empty" wx:if="{{books.length === 0}}">还没有荐书记录，先去「荐书」写一条。</view>
+        <view class="book-item {{selectedIndex === index ? 'selected' : ''}}" wx:for="{{books}}" wx:key="id" data-index="{{index}}" bindtap="selectBook">
+            <text class="section-title">《{{item.title}}》</text>
+            <text class="micro">{{item.author}} · 荐给{{item.audienceText}}</text>
+        </view>
+    </view>
+
+    <view class="card">
+        <text class="section-title">荣誉展示</text>
+        <view class="list-item">
+            <text class="muted">显示境界（{{realmLabel}}）</text>
+            <button class="btn-ghost mini" bindtap="toggleRealm">{{showRealm ? '关闭' : '开启'}}</button>
+        </view>
+        <view class="list-item" wx:if="{{honorLabel}}">
+            <text class="muted">显示专业荣誉（{{honorLabel}}）</text>
+            <button class="btn-ghost mini" bindtap="toggleHonor">{{showHonor ? '关闭' : '开启'}}</button>
+        </view>
+        <text class="micro">可全部关闭；不展示全局编号、获奖人数、稀缺比例与「你的第一步」。</text>
+    </view>
+
+    <button class="btn-primary" bindtap="generate" loading="{{generating}}">生成分享卡</button>
+
+    <!-- 新版 canvas 节点，旧版降级节点保持隐藏 -->
+    <canvas type="2d" id="poster" class="poster-canvas"></canvas>
+    <canvas canvas-id="poster-old" class="poster-hidden"></canvas>
+
+    <image wx:if="{{posterPath}}" src="{{posterPath}}" class="poster-preview" mode="widthFix" />
+    <button wx:if="{{posterPath}}" class="btn-ghost" bindtap="saveToAlbum">保存到相册</button>
+    <text class="micro" wx:if="{{posterPath}}">分享到朋友圈：保存图片后手动发布。小程序码位置为占位，发布后替换。</text>
+</view>

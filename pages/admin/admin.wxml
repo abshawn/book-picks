@@ -1,0 +1,111 @@
+<view class="page {{skinClass}}">
+    <text class="eyebrow">运营活动</text>
+    <text class="hero-title">活动管理</text>
+    <text class="micro">轻量工作区：列表 / 编辑 / 详情。编辑保存不改变活动状态。</text>
+
+    <text class="message" wx:if="{{message}}">{{message}}</text>
+
+    <!-- 列表视图 -->
+    <block wx:if="{{view === 'list'}}">
+        <button class="btn-primary" bindtap="newActivity">新建活动</button>
+
+        <view class="card">
+            <text class="section-title">调度模拟</text>
+            <text class="micro">模拟时间：{{simulatedNow}}</text>
+            <view class="time-btns">
+                <button class="btn-ghost mini" data-minutes="60" bindtap="advanceTime">+1 小时</button>
+                <button class="btn-ghost mini" data-minutes="1440" bindtap="advanceTime">+1 天</button>
+                <button class="btn-ghost mini" bindtap="runScheduler">执行调度</button>
+            </view>
+            <text class="micro" wx:for="{{cronLogs}}" wx:key="*this">{{item}}</text>
+        </view>
+
+        <view class="card">
+            <text class="section-title">活动列表（{{activities.length}}）</text>
+            <view class="empty" wx:if="{{activities.length === 0}}">还没有活动，点「新建活动」开始。</view>
+            <view class="activity-item" wx:for="{{activities}}" wx:key="id">
+                <view class="activity-head">
+                    <text class="section-title">{{item.name}}</text>
+                    <text class="tag">{{item.statusText}}</text>
+                </view>
+                <text class="muted">{{item.title}}</text>
+                <text class="micro">{{item.displayText}} · 首页开关：{{item.homepageEnabled ? '开' : '关'}}</text>
+                <view class="time-btns">
+                    <button class="btn-ghost mini" data-id="{{item.id}}" bindtap="viewDetail">详情</button>
+                    <button class="btn-ghost mini" data-id="{{item.id}}" bindtap="editActivity">编辑</button>
+                </view>
+            </view>
+        </view>
+    </block>
+
+    <!-- 编辑视图 -->
+    <block wx:elif="{{view === 'edit'}}">
+        <view class="card">
+            <text class="section-title">基础配置</text>
+            <input class="field" placeholder="活动名称（后台识别）" value="{{editing.name}}" data-field="name" bindinput="onFieldInput" />
+            <picker mode="selector" range="{{topics}}" value="{{topicIndex}}" bindchange="onTopicChange">
+                <view class="list-item">
+                    <text class="muted">活动主题：{{editing.topic}}</text>
+                    <text class="micro">点击更换</text>
+                </view>
+            </picker>
+            <input class="field" placeholder="用户端主标题" value="{{editing.title}}" data-field="title" bindinput="onFieldInput" />
+            <input class="field" placeholder="说明文案" value="{{editing.description}}" data-field="description" bindinput="onFieldInput" />
+        </view>
+
+        <view class="card">
+            <text class="section-title">时间（左闭右开 [开始, 结束)）</text>
+            <view class="list-item">
+                <text class="muted">开始</text>
+                <input type="datetime" placeholder="选择开始时间" data-field="startAt" bindinput="onFieldInput" />
+            </view>
+            <view class="list-item">
+                <text class="muted">结束</text>
+                <input type="datetime" placeholder="选择结束时间" data-field="endAt" bindinput="onFieldInput" />
+            </view>
+        </view>
+
+        <view class="card">
+            <text class="section-title">首页展示开关</text>
+            <view class="list-item">
+                <text class="muted">{{editing.homepageEnabled ? '开启（用户端可见）' : '关闭（用户端不可见）'}}</text>
+                <button class="btn-ghost mini" bindtap="onHomepageToggle">切换</button>
+            </view>
+            <text class="micro">首页开关与活动状态独立，切换不改变活动状态。</text>
+        </view>
+
+        <button class="btn-primary" bindtap="saveDraft">{{isNew ? '保存草稿' : '保存修改（状态不变）'}}</button>
+        <button class="btn-ghost" bindtap="schedule">定时发布</button>
+        <button class="btn-ghost" bindtap="publish">立即发布</button>
+        <button class="btn-ghost" bindtap="showList">返回列表</button>
+    </block>
+
+    <!-- 详情视图 -->
+    <block wx:else>
+        <view class="card" wx:if="{{detail}}">
+            <text class="section-title">{{detail.name}}</text>
+            <view class="list-item"><text class="muted">活动主题</text><text class="muted">{{detail.topic}}</text></view>
+            <view class="list-item"><text class="muted">用户端标题</text><text class="muted">{{detail.title}}</text></view>
+            <view class="list-item"><text class="muted">说明</text><text class="muted">{{detail.description}}</text></view>
+            <view class="list-item"><text class="muted">累计荐书</text><text class="muted">{{detail.recommendationCount}}</text></view>
+        </view>
+
+        <view class="card" wx:if="{{detail}}">
+            <text class="section-title">活动状态</text>
+            <text class="muted">{{detail.status}}</text>
+            <text class="micro">编辑保存不改状态；只有发布 / 暂停 / 结束改状态。已结束为终态。</text>
+        </view>
+
+        <view class="card" wx:if="{{detail}}">
+            <text class="section-title">首页展示状态</text>
+            <text class="muted">{{detail.homepageEnabled ? '开关开启' : '开关关闭'}}</text>
+            <text class="micro">展示由服务端当前时间实时判定：开关开 + 在有效期内 + 状态非草稿/暂停/结束。</text>
+        </view>
+
+        <button class="btn-ghost" bindtap="pause">暂停</button>
+        <button class="btn-ghost" bindtap="resume">恢复</button>
+        <button class="btn-ghost" bindtap="end">手动结束</button>
+        <button class="btn-ghost" bindtap="copyActivity">复制为新草稿</button>
+        <button class="btn-ghost" bindtap="showList">返回列表</button>
+    </block>
+</view>

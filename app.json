@@ -1,13 +1,30 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/recommend/recommend",
+    "pages/posters/posters",
+    "pages/profile/profile",
+    "pages/honor/honor",
+    "pages/admin/admin"
   ],
   "window": {
-    "navigationBarTitleText": "AI 荐书",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "荐书",
+    "navigationBarBackgroundColor": "#F7F5F0",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#f5f7fa",
-    "backgroundTextStyle": "light"
+    "backgroundColor": "#F7F5F0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#6F6A5E",
+    "selectedColor": "#8A6C3C",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/recommend/recommend", "text": "荐书" },
+      { "pagePath": "pages/posters/posters", "text": "书单" },
+      { "pagePath": "pages/profile/profile", "text": "我的" }
+    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

@@ -1,125 +1,14 @@
-.page {
-  box-sizing: border-box;
-  min-height: 100vh;
-  padding: 64rpx 32rpx;
-  background: #f5f7fa;
-}
-
 .hero {
   display: flex;
   flex-direction: column;
-  margin-bottom: 32rpx;
+  gap: 16rpx;
+  margin-bottom: 16rpx;
 }
 
-.eyebrow {
-  color: #1769e0;
-  font-size: 22rpx;
-  font-weight: 600;
-  letter-spacing: 4rpx;
-}
-
-.hello {
-  margin-top: 16rpx;
-  color: #1f2329;
-  font-size: 88rpx;
-  font-weight: 700;
-  line-height: 1.1;
-}
-
-.product {
-  margin-top: 12rpx;
-  color: #646a73;
-  font-size: 32rpx;
-}
-
-.card {
-  box-sizing: border-box;
-  margin-top: 24rpx;
-  padding: 32rpx;
-  border: 2rpx solid #e5e8eb;
-  border-radius: 20rpx;
-  background: #ffffff;
-}
-
-.headline,
-.section {
-  color: #1f2329;
-  font-size: 30rpx;
-  font-weight: 600;
-}
-
-.caption {
-  display: block;
-  margin-top: 12rpx;
-  color: #646a73;
-  font-size: 24rpx;
-  line-height: 1.6;
-}
-
-.row {
+.selfcheck {
   display: flex;
-  align-items: center;
-  margin-top: 20rpx;
-}
-
-.key {
-  width: 128rpx;
-  color: #8a9099;
-  font-size: 24rpx;
-}
-
-.value {
-  flex: 1;
-  color: #1f2329;
-  font-size: 24rpx;
-  word-break: break-all;
-}
-
-.check-item {
-  display: flex;
-  align-items: center;
-  margin-top: 20rpx;
-}
-
-.mark {
-  width: 40rpx;
-  color: #1769e0;
-  font-size: 28rpx;
-  font-weight: 700;
-}
-
-.check-text {
-  color: #1f2329;
-  font-size: 26rpx;
-}
-
-.call-btn {
-  margin-top: 20rpx;
-  color: #ffffff;
-  background: #1769e0;
-  font-size: 26rpx;
-  border-radius: 12rpx;
-}
-
-.call-result {
-  display: block;
-  margin-top: 20rpx;
-  padding: 20rpx;
-  border-radius: 12rpx;
-  background: #f5f7fa;
-  color: #1f2329;
-  font-size: 22rpx;
-  line-height: 1.6;
-  word-break: break-all;
-  white-space: pre-wrap;
-}
-
-.call-success {
-  background: #e8f7ee;
-  color: #1a7f37;
-}
-
-.call-error {
-  background: #fdecec;
-  color: #c0392b;
+  justify-content: space-between;
+  margin-top: 48rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--line);
 }

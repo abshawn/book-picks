@@ -1,34 +1,43 @@
-<view class="page">
+<view class="page {{skinClass}}">
     <view class="hero">
-        <text class="eyebrow">GATE T0</text>
-        <text class="hello">{{hello}}</text>
-        <text class="product">{{productName}}</text>
+        <text class="eyebrow">{{productName}}</text>
+        <text class="hero-title">{{slogan}}</text>
+    </view>
+
+    <button class="btn-primary" bindtap="goRecommend">推荐一本书</button>
+
+    <view class="card">
+        <text class="section-title">我的荐书概览</text>
+        <view class="list-item">
+            <text class="muted">当前境界</text>
+            <text class="tag">{{realmLabel}}</text>
+        </view>
+        <view class="list-item">
+            <text class="muted">有效荐书</text>
+            <text class="muted">{{effectiveCount}} 条</text>
+        </view>
+        <view class="list-item" wx:if="{{lastHonorName}}">
+            <text class="muted">最近一枚荣誉</text>
+            <text class="tag">{{lastHonorName}}</text>
+        </view>
+        <view class="empty" wx:if="{{!hasData}}">还没有荐书记录。写下第一条，从这里开始。</view>
+    </view>
+
+    <!-- 运营活动卡：无活动时不显示，不占位；常驻入口始终在第一位置 -->
+    <view class="card" wx:if="{{hasActivity}}" bindtap="goRecommend">
+        <text class="tag">正在参与</text>
+        <text class="section-title">{{activityTitle}}</text>
+        <text class="muted">点击进入荐书，推荐对象仍由你选择。</text>
     </view>
 
     <view class="card">
-        <text class="headline">{{headline}}</text>
-        <text class="caption">{{caption}}</text>
-        <view class="row">
-            <text class="key">AppID</text>
-            <text class="value">{{appId}}</text>
-        </view>
-        <view class="row">
-            <text class="key">云环境</text>
-            <text class="value">{{envLabel}}</text>
-        </view>
+        <text class="section-title">了解更多</text>
+        <button class="btn-ghost" bindtap="goRules">查看规则</button>
+        <button class="btn-ghost" bindtap="goProfile">我的荣誉档案</button>
     </view>
 
-    <view class="card">
-        <text class="section">交接检查清单</text>
-        <view class="check-item" wx:for="{{checklist}}" wx:key="id">
-            <text class="mark">{{item.ok ? '✓' : '○'}}</text>
-            <text class="check-text">{{item.text}}</text>
-        </view>
-    </view>
-
-    <view class="card">
-        <text class="section">云函数真实调用验证</text>
-        <button class="call-btn" bindtap="onCloudCall" loading="{{cloudState === 'loading'}}">调用 hello 云函数</button>
-        <text class="call-result call-{{cloudState}}" wx:if="{{cloudResult}}">{{cloudResult}}</text>
+    <view class="selfcheck">
+        <text class="micro">{{skinLabel}} · 环境自检</text>
+        <text class="micro" bindtap="onSelfCheck">{{selfCheckText || '点此检查云环境'}}</text>
     </view>
 </view>
