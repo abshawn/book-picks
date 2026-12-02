@@ -16,11 +16,38 @@ function createEmptyState() {
         activities: [],
     };
 }
-function isState(value) {
+/**
+ * 状态归一化（根治真机白屏）：
+ * 旧版本缓存可能只有 books/reviews/honors 三个数组，缺 profile、honorHistory、
+ * honorPicks、activities 等字段。若原样返回，页面 onShow 访问缺失字段会抛
+ * TypeError，导致整页空白（模拟器新装无旧缓存，常规测试发现不了）。
+ * 这里对每个字段做类型校验并用空状态补全，保留用户已有数据。
+ * 返回 null 表示完全不可用（非对象 / 连核心数组都没有）。
+ */
+function normalizeState(value) {
     if (!value || typeof value !== 'object')
-        return false;
+        return null;
     const v = value;
-    return Array.isArray(v.books) && Array.isArray(v.reviews) && Array.isArray(v.honors);
+    // 至少要有 books 数组，才认为是一份曾经有效的状态
+    if (!Array.isArray(v.books))
+        return null;
+    const empty = createEmptyState();
+    const profile = v.profile && typeof v.profile === 'object' ? v.profile : empty.profile;
+    return {
+        profile: {
+            nickName: typeof profile.nickName === 'string' ? profile.nickName : '',
+            avatarUrl: typeof profile.avatarUrl === 'string' ? profile.avatarUrl : '',
+            joinedAt: typeof profile.joinedAt === 'number' && profile.joinedAt > 0
+                ? profile.joinedAt : empty.profile.joinedAt,
+        },
+        books: v.books,
+        reviews: Array.isArray(v.reviews) ? v.reviews : [],
+        honors: Array.isArray(v.honors) ? v.honors : [],
+        honorHistory: Array.isArray(v.honorHistory) ? v.honorHistory : [],
+        honorPicks: Array.isArray(v.honorPicks) ? v.honorPicks : [],
+        skin: v.skin && typeof v.skin === 'string' ? v.skin : 'classic',
+        activities: Array.isArray(v.activities) ? v.activities : [],
+    };
 }
 /** 合并写：1 秒内的多次保存只推一次云端，避免连续 add 触发多次云函数 */
 let pushTimer = null;
@@ -56,8 +83,18 @@ class HybridRepository {
     getState() {
         try {
             const raw = wx.getStorageSync(STORAGE_KEY);
-            if (isState(raw))
-                return raw;
+            const normalized = normalizeState(raw);
+            if (normalized) {
+                // 一次性迁移：把补全后的完整结构写回，避免每次读都做归一化
+                if (!this.isSameState(raw, normalized)) {
+                    try {
+                        wx.setStorageSync(STORAGE_KEY, normalized);
+                    }
+                    catch (err) { /* 忽略 */ }
+                }
+                this.fallback = normalized;
+                return normalized;
+            }
         }
         catch (err) {
             // 读取失败：退回内存态，保证主流程可用
@@ -65,6 +102,16 @@ class HybridRepository {
         if (!this.fallback)
             this.fallback = createEmptyState();
         return this.fallback;
+    }
+    /** 判断归一化是否改动了结构（用于决定是否回写缓存） */
+    isSameState(a, b) {
+        if (!a || typeof a !== 'object')
+            return false;
+        const x = a;
+        return Array.isArray(x.reviews) && Array.isArray(x.honors) &&
+            Array.isArray(x.honorHistory) && Array.isArray(x.honorPicks) &&
+            Array.isArray(x.activities) && !!x.profile &&
+            typeof x.profile.joinedAt === 'number' && typeof x.skin === 'string';
     }
     saveState(state) {
         this.fallback = state;
@@ -135,9 +182,11 @@ class HybridRepository {
         }
         const merged = (0, cloudSync_1.mergeStates)(local, pulled.state || null, meta.updatedAt, pulled.updatedAt || 0);
         if (merged.source === 'remote' && merged.state) {
-            this.fallback = merged.state;
+            // 云端数据同样可能缺字段，归一化后再落地，避免重新引入白屏
+            const safeState = normalizeState(merged.state) || createEmptyState();
+            this.fallback = safeState;
             try {
-                wx.setStorageSync(STORAGE_KEY, merged.state);
+                wx.setStorageSync(STORAGE_KEY, safeState);
             }
             catch (err) {
                 // 内存态已更新
