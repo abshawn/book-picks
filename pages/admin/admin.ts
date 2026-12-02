@@ -11,6 +11,7 @@ import {
   validateActivity,
 } from '../../services/activity';
 import { makeId } from '../../services/utils';
+import { chooseCover, uploadCover } from '../../services/upload';
 
 type View = 'list' | 'edit' | 'detail';
 
@@ -27,6 +28,8 @@ interface AdminData {
   /** 模拟当前时间，用于验证展示层不依赖调度 */
   simulatedNow: number;
   cronLogs: string[];
+  coverUploading: boolean;
+  cronRunning: boolean;
 }
 
 interface AdminMethods {
@@ -46,6 +49,8 @@ interface AdminMethods {
   copyActivity(): void;
   runScheduler(): void;
   advanceTime(e: any): void;
+  onChooseCover(): void;
+  onCloudCron(): void;
   apply(action: string, needValidation: boolean): void;
 }
 
@@ -89,6 +94,8 @@ Page<AdminData, AdminMethods>({
     message: '',
     simulatedNow: Date.now(),
     cronLogs: [],
+    coverUploading: false,
+    cronRunning: false,
   },
 
   onShow() {
@@ -147,6 +154,22 @@ Page<AdminData, AdminMethods>({
         ? new Date(e.detail.value).getTime()
         : e.detail.value;
     this.setData({ editing: { ...this.data.editing, [field]: value } });
+  },
+
+  async onChooseCover() {
+    if (this.data.coverUploading) return;
+    const localPath = await chooseCover();
+    if (!localPath) return;
+    this.setData({ coverUploading: true });
+    const result = await uploadCover(localPath, this.data.editing.id, 'activity');
+    this.setData({
+      editing: { ...this.data.editing, coverPath: result.path },
+      coverUploading: false,
+    });
+    wx.showToast({
+      title: result.ok ? '封面已上传' : result.message,
+      icon: 'none',
+    });
   },
 
   onTopicChange(e: any) {
@@ -245,5 +268,35 @@ Page<AdminData, AdminMethods>({
     const now = this.data.simulatedNow + minutes * 60 * 1000;
     this.setData({ simulatedNow: now });
     this.showList();
+  },
+
+  async onCloudCron() {
+    if (this.data.cronRunning) return;
+    if (typeof wx === 'undefined' || !wx.cloud) {
+      this.setData({ message: '云开发不可用，请使用本地模拟调度' });
+      return;
+    }
+    this.setData({ cronRunning: true });
+    wx.showLoading({ title: '云端调度中…' });
+    try {
+      const res: any = await wx.cloud.callFunction({ name: 'activityCron', data: {} });
+      const result = (res && res.result) || {};
+      const logs = Array.isArray(result.logs) && result.logs.length
+        ? result.logs
+        : ['本次无状态变化'];
+      this.setData({
+        cronLogs: logs,
+        message: `云端扫描 ${result.scanned || 0} 份状态，翻转 ${result.changed || 0} 项`,
+      });
+      // 云端状态更新后拉回本地，保证两端一致
+      await repo.syncNow();
+      this.showList();
+      wx.showToast({ title: result.ok ? '云端调度完成' : '云端调度失败', icon: 'none' });
+    } catch (err: any) {
+      this.setData({ message: `云端调度失败：${(err && err.message) || err}` });
+    } finally {
+      wx.hideLoading();
+      this.setData({ cronRunning: false });
+    }
   },
 });

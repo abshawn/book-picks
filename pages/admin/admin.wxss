@@ -41,3 +41,12 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.admin-cover {
+  display: block;
+  width: 100%;
+  height: 240rpx;
+  margin-top: 16rpx;
+  border-radius: 16rpx;
+  background: var(--accent-soft);
+}

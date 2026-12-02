@@ -39,6 +39,16 @@
     </view>
 
     <view class="card">
+        <text class="section-title">云端同步</text>
+        <view class="list-item">
+            <text class="muted">状态</text>
+            <text class="micro">{{syncText}}</text>
+        </view>
+        <button class="btn-ghost" bindtap="onSync" loading="{{syncing}}">立即同步</button>
+        <text class="micro">数据优先存在本机，联网后镜像到云端；离线不影响使用。</text>
+    </view>
+
+    <view class="card">
         <text class="section-title">待开放荣誉</text>
         <text class="muted">{{pendingText}}</text>
         <text class="micro">不显示锁定倒计时，不显示虚假进度。</text>

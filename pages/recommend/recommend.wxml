@@ -29,7 +29,13 @@
         <view class="card">
             <text class="section-title">书的境界标签（选填）</text>
             <input class="field" placeholder="如：入门 / 进阶 / 深读" value="{{realmTag}}" data-field="realmTag" bindinput="onFieldInput" />
-            <text class="micro">封面图上传在后续版本接入。</text>
+        </view>
+
+        <view class="card">
+            <text class="section-title">封面图（选填）</text>
+            <button class="btn-ghost" bindtap="onChooseCover" loading="{{coverUploading}}">{{coverLocalPath ? '重新选择封面' : '上传封面'}}</button>
+            <image wx:if="{{coverPath}}" class="cover-preview" src="{{coverPath}}" mode="aspectFill"></image>
+            <text class="micro">上传失败会保留本地图片，不影响提交荐书。</text>
         </view>
 
         <button class="btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交荐书</button>
@@ -67,6 +73,19 @@
             <text class="section-title">境界晋升：{{promotedRealm}}</text>
             <text class="muted" wx:if="{{provisionalRealm}}">当前为规则基线预评估，AI 测试集验证前不正式授予。</text>
             <button class="btn-ghost" bindtap="goHonor">查看晋升详情</button>
+        </view>
+
+        <view class="card" wx:if="{{reviewView}}">
+            <text class="section-title">AI 参考分（影子模式）</text>
+            <button class="btn-ghost" bindtap="onAiShadow" loading="{{aiLoading}}">查看 AI 参考分</button>
+            <text class="micro">AI 结果只做对比展示，不写入评审记录，也不影响荣誉。</text>
+            <view wx:if="{{aiShadow}}">
+                <view class="divider"></view>
+                <view class="list-item"><text class="muted">规则基线</text><text class="muted">{{aiShadow.ruleTotal}} 分</text></view>
+                <view class="list-item"><text class="muted">AI 参考</text><text class="muted">{{aiShadow.aiTotal}} 分</text></view>
+                <view class="list-item"><text class="muted">差值</text><text class="muted">{{aiShadow.delta > 0 ? '+' : ''}}{{aiShadow.delta}} 分</text></view>
+                <text class="micro">{{aiShadow.note}}</text>
+            </view>
         </view>
 
         <button class="btn-primary" bindtap="resetForm">再荐一本书</button>

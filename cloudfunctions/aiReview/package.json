@@ -1,0 +1,10 @@
+{
+  "name": "aiReview",
+  "version": "1.0.0",
+  "description": "混元 AI 评审（影子模式）：仅输出参考分，不写入正式评审记录",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3",
+    "tencentcloud-sdk-nodejs-hunyuan": "^4.0.0"
+  }
+}

@@ -1,0 +1,195 @@
+[
+  {
+    "id": "f01",
+    "note": "短但具体：不设字数门槛，应判有效",
+    "book": {
+      "id": "fx01",
+      "title": "被讨厌的勇气",
+      "author": "岸见一郎",
+      "reason": "讲课题分离，适合在意他人评价的朋友。",
+      "question": "？",
+      "realm": "进阶",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "valid", "questionPass": false }
+  },
+  {
+    "id": "f02",
+    "note": "广告违规：直接判无效",
+    "book": {
+      "id": "fx02",
+      "title": "好书",
+      "author": "某某",
+      "reason": "好书，加微信购买有优惠",
+      "question": "",
+      "realm": "",
+      "audience": "self",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "invalid" }
+  },
+  {
+    "id": "f03",
+    "note": "纯空泛评价：判无效",
+    "book": {
+      "id": "fx03",
+      "title": "活着",
+      "author": "余华",
+      "reason": "很好",
+      "question": "",
+      "realm": "",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "invalid" }
+  },
+  {
+    "id": "f04",
+    "note": "理由合格但提问是机械问号：提问不计合格",
+    "book": {
+      "id": "fx04",
+      "title": "置身事内",
+      "author": "兰小欢",
+      "reason": "这本书讲清楚了地方政府如何推动经济发展，因为里面有大量真实案例，适合想理解现实的朋友。",
+      "question": "？",
+      "realm": "进阶",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "valid", "questionPass": false }
+  },
+  {
+    "id": "f05",
+    "note": "深度提问 + 具体理由：提问应达合格线",
+    "book": {
+      "id": "fx05",
+      "title": "被讨厌的勇气",
+      "author": "岸见一郎",
+      "reason": "这本书让我重新理解课题分离，书中关于人际关系的观点帮助我减少了内耗，适合推荐给容易在意他人评价的朋友。",
+      "question": "如果不再需要向别人证明自己，你会怎样安排接下来的人生？",
+      "realm": "进阶",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "valid", "questionPass": true, "minTotal": 70 }
+  },
+  {
+    "id": "f06",
+    "note": "作者缺失：书籍信息不可识别",
+    "book": {
+      "id": "fx06",
+      "title": "思考，快与慢",
+      "author": "",
+      "reason": "这本书讲系统一和系统二，帮助我理解自己的判断偏差。",
+      "question": "你会怎样识别自己的直觉错误？",
+      "realm": "",
+      "audience": "self",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "invalid" }
+  },
+  {
+    "id": "f07",
+    "note": "过短且无可识别具体信息：转人工复核而非直接判无效",
+    "book": {
+      "id": "fx07",
+      "title": "小王子",
+      "author": "圣埃克苏佩里",
+      "reason": "适合朋友",
+      "question": "",
+      "realm": "",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "manual_review" }
+  },
+  {
+    "id": "f08",
+    "note": "给孩子的具体荐书：有效且对象覆盖正确",
+    "book": {
+      "id": "fx08",
+      "title": "夏洛的网",
+      "author": "怀特",
+      "reason": "书中写了一只蜘蛛用网救下小猪的故事，孩子读完开始理解什么是真正的朋友，适合亲子共读。",
+      "question": "如果你是夏洛，你会怎样帮助身边的朋友？",
+      "realm": "入门",
+      "audience": "child",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "valid", "questionPass": true }
+  },
+  {
+    "id": "f09",
+    "note": "与历史理由高度重复：判待修改",
+    "book": {
+      "id": "fx09",
+      "title": "另一个书名",
+      "author": "另一位作者",
+      "reason": "这本书让我重新理解课题分离，书中关于人际关系的观点帮助我减少了内耗，适合推荐给容易在意他人评价的朋友。",
+      "question": "如果不再需要向别人证明自己，你会怎样安排接下来的人生？",
+      "realm": "",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "existingReasons": [
+      "这本书让我重新理解课题分离，书中关于人际关系的观点帮助我减少了内耗，适合推荐给容易在意他人评价的朋友。"
+    ],
+    "expected": { "validityStatus": "needs_revision" }
+  },
+  {
+    "id": "f10",
+    "note": "信息完整的优秀荐书：高分档",
+    "book": {
+      "id": "fx10",
+      "title": "万历十五年",
+      "author": "黄仁宇",
+      "reason": "这本书从一个看似平淡的年份切入，写出了制度如何一步步困住每个人。我读完才明白，很多个人的无力感其实来自结构，而不是自己不够努力。适合推荐给愿意从历史里理解现实的朋友。",
+      "question": "如果身处当时的位置，你还能做出不同的选择吗？什么在限制你？",
+      "realm": "深读",
+      "audience": "friend",
+      "topic": "",
+      "coverPath": "",
+      "ownerName": "",
+      "createdAt": 1730000000000,
+      "validityStatus": "invalid"
+    },
+    "expected": { "validityStatus": "valid", "questionPass": true, "minTotal": 80 }
+  }
+]

@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const repository_1 = require("../../services/repository");
 const activity_1 = require("../../services/activity");
 const utils_1 = require("../../services/utils");
+const upload_1 = require("../../services/upload");
 const STATUS_TEXT = {
     draft: '草稿',
     scheduled: '待发布',
@@ -41,6 +42,8 @@ Page({
         message: '',
         simulatedNow: Date.now(),
         cronLogs: [],
+        coverUploading: false,
+        cronRunning: false,
     },
     onShow() {
         const skin = repository_1.repo.getState().skin;
@@ -93,6 +96,23 @@ Page({
             ? new Date(e.detail.value).getTime()
             : e.detail.value;
         this.setData({ editing: { ...this.data.editing, [field]: value } });
+    },
+    async onChooseCover() {
+        if (this.data.coverUploading)
+            return;
+        const localPath = await (0, upload_1.chooseCover)();
+        if (!localPath)
+            return;
+        this.setData({ coverUploading: true });
+        const result = await (0, upload_1.uploadCover)(localPath, this.data.editing.id, 'activity');
+        this.setData({
+            editing: { ...this.data.editing, coverPath: result.path },
+            coverUploading: false,
+        });
+        wx.showToast({
+            title: result.ok ? '封面已上传' : result.message,
+            icon: 'none',
+        });
     },
     onTopicChange(e) {
         const index = Number(e.detail.value);
@@ -183,5 +203,37 @@ Page({
         const now = this.data.simulatedNow + minutes * 60 * 1000;
         this.setData({ simulatedNow: now });
         this.showList();
+    },
+    async onCloudCron() {
+        if (this.data.cronRunning)
+            return;
+        if (typeof wx === 'undefined' || !wx.cloud) {
+            this.setData({ message: '云开发不可用，请使用本地模拟调度' });
+            return;
+        }
+        this.setData({ cronRunning: true });
+        wx.showLoading({ title: '云端调度中…' });
+        try {
+            const res = await wx.cloud.callFunction({ name: 'activityCron', data: {} });
+            const result = (res && res.result) || {};
+            const logs = Array.isArray(result.logs) && result.logs.length
+                ? result.logs
+                : ['本次无状态变化'];
+            this.setData({
+                cronLogs: logs,
+                message: `云端扫描 ${result.scanned || 0} 份状态，翻转 ${result.changed || 0} 项`,
+            });
+            // 云端状态更新后拉回本地，保证两端一致
+            await repository_1.repo.syncNow();
+            this.showList();
+            wx.showToast({ title: result.ok ? '云端调度完成' : '云端调度失败', icon: 'none' });
+        }
+        catch (err) {
+            this.setData({ message: `云端调度失败：${(err && err.message) || err}` });
+        }
+        finally {
+            wx.hideLoading();
+            this.setData({ cronRunning: false });
+        }
     },
 });

@@ -96,7 +96,11 @@ function checkValidity(book, existingReasons = []) {
 }
 /** 命中任一模式则说明理由中有个人判断成分 */
 const PERSONAL_SIGNALS = ['因为', '我觉得', '我认为', '让我', '读完', '印象', '最', '喜欢', '适合', '建议'];
-const CONTENT_SIGNALS = ['书中', '里面', '主角', '故事', '章节', '讲述', '观点', '写', '讲', '内容', '作者'];
+const CONTENT_SIGNALS = [
+    '书中', '里面', '主角', '故事', '章节', '讲述', '观点', '写', '讲', '内容', '作者',
+    // 具体理解的叙述信号：指出结构、机制、切入角度，而不只是复述书名
+    '写出', '视角', '结构', '制度', '背后', '才明白',
+];
 const VALUE_SIGNALS = ['值得', '帮助', '启发', '改变', '思考', '明白', '理解', '收获', '提醒'];
 const EXPRESSION_NOISE = ['哈哈', '！！！', '......'];
 function scoreBySignals(text, signals, base) {
@@ -181,7 +185,8 @@ function scoreQuestion(question, book) {
     const relevance = scoreBySignals(`${q} ${book.title} ${book.reason}`, ['书', '读', '作者', '内容'], 8);
     const concreteness = (0, utils_1.clamp)(8 + (q.length >= 12 ? 5 : 0) + (hasQuestionMark ? 2 : 0), 0, 20);
     const inspiration = scoreBySignals(q, ['如果', '假如', '是否', '怎样', '为什么', '什么'], 8);
-    const reflection = scoreBySignals(q, ['自己', '你', '我们', '人生', '生活', '决定', '选择'], 7);
+    // 反躬自身或指向关系处境的提问才算有反思价值
+    const reflection = scoreBySignals(q, ['自己', '你', '我们', '人生', '生活', '决定', '选择', '朋友', '帮助', '身边', '家人'], 7);
     const independence = (0, utils_1.clamp)(10 + ((0, utils_1.similarity)(q, book.reason) < 0.6 ? 5 : 0) + (q.length >= 20 ? 3 : 0), 0, 20);
     return (0, utils_1.clamp)(relevance + concreteness + inspiration + reflection + independence, 0, 100);
 }

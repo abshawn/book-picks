@@ -48,3 +48,12 @@
   font-size: 24rpx;
   line-height: 1.6;
 }
+
+.cover-preview {
+  display: block;
+  width: 100%;
+  height: 280rpx;
+  margin-top: 20rpx;
+  border-radius: 16rpx;
+  background: var(--accent-soft);
+}

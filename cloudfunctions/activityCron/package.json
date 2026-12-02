@@ -1,0 +1,9 @@
+{
+  "name": "activityCron",
+  "version": "1.0.0",
+  "description": "活动状态定时翻转：复用 activity-rules.js 规则同源",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

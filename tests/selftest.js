@@ -274,5 +274,81 @@ test('调度层到期固化终态', () => {
   assert.ok(result.logs.length > 0);
 });
 
+console.log('\n=== D. 云同步与基础设施 ===');
+
+const cloudSync = require('../services/cloudSync.js');
+const upload = require('../services/upload.js');
+const posterQr = require('../services/posterQr.js');
+const aiReview = require('../services/aiReview.js');
+const aiParse = require('../cloudfunctions/aiReview/parse.js');
+
+test('云端无数据时保留本地状态', () => {
+  const local = makeState([makeBook()]);
+  const merged = cloudSync.mergeStates(local, null, 100, 0);
+  assert.strictEqual(merged.source, 'local');
+  assert.strictEqual(merged.state, local);
+});
+
+test('本地无数据时采用云端状态', () => {
+  const remote = makeState([makeBook({ id: 'remote' })]);
+  const merged = cloudSync.mergeStates(null, remote, 0, 50);
+  assert.strictEqual(merged.source, 'remote');
+  assert.strictEqual(merged.state, remote);
+});
+
+test('云端更新时采用云端；时间相等时本地优先', () => {
+  const local = makeState([makeBook({ id: 'local' })]);
+  const remote = makeState([makeBook({ id: 'remote' })]);
+  assert.strictEqual(cloudSync.mergeStates(local, remote, 100, 200).source, 'remote');
+  assert.strictEqual(cloudSync.mergeStates(local, remote, 200, 200).source, 'local');
+});
+
+test('封面云路径清洗非法字符并保留扩展名', () => {
+  const p = upload.coverCloudPath('ab!@#c', 'book_1', '.PNG');
+  assert.strictEqual(p, 'covers/abc/book_1.png');
+  assert.strictEqual(upload.extOf('a/b/photo.JPG'), '.jpg');
+  assert.strictEqual(upload.extOf('noext'), '.jpg');
+});
+
+test('小程序码 scene 不超过 32 可见字符', () => {
+  const scene = posterQr.qrSceneOf('book_' + 'x'.repeat(80));
+  assert.ok(scene.length <= 32);
+  assert.ok(/^[a-zA-Z0-9_-]+$/.test(scene));
+});
+
+console.log('\n=== E. AI 影子评审与解析 ===');
+
+test('影子对比输出差值且标注仅供参考', () => {
+  const rule = makeReview('b1', 70, 80);
+  const ai = Object.assign({}, makeReview('b1', 85, 90), { reviewVersion: 'ai-hunyuan-v0.1' });
+  const compared = aiReview.shadowCompare(rule, ai);
+  assert.strictEqual(compared.delta, 15);
+  assert.ok(compared.note.includes('不写入正式评审'));
+});
+
+test('AI 返回文本中的 JSON 可解析并归一化', () => {
+  const text = '```json\n{"totalScore":88,"dimensionScores":{"motivation":20,"value":18},"validityStatus":"valid","questionQualityScore":92}\n```';
+  const parsed = aiParse.normalize(aiParse.extractJson(text));
+  assert.ok(parsed);
+  assert.strictEqual(parsed.totalScore, 88);
+  assert.strictEqual(parsed.dimensionScores.motivation, 20);
+  assert.strictEqual(parsed.dimensionScores.understanding, 0);
+  assert.strictEqual(parsed.reviewVersion, 'ai-hunyuan-v0.1');
+});
+
+test('AI 分数越界被夹取到合法区间', () => {
+  const parsed = aiParse.normalize({
+    totalScore: 999,
+    dimensionScores: { motivation: -5, understanding: 99 },
+    validityStatus: 'unknown',
+    questionQualityScore: 200,
+  });
+  assert.strictEqual(parsed.totalScore, 100);
+  assert.strictEqual(parsed.dimensionScores.motivation, 0);
+  assert.strictEqual(parsed.dimensionScores.understanding, 20);
+  assert.strictEqual(parsed.validityStatus, 'manual_review');
+  assert.strictEqual(parsed.questionQualityScore, 100);
+});
+
 console.log(`\n=== 结果: ${passed} PASS / ${failed} FAIL ===\n`);
 process.exit(failed > 0 ? 1 : 0);

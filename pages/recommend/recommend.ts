@@ -4,6 +4,8 @@ import { reviewBook } from '../../services/reviewer';
 import { deriveHonors } from '../../services/honor';
 import { DIMENSIONS } from '../../constants/rules';
 import { makeId } from '../../services/utils';
+import { chooseCover, uploadCover } from '../../services/upload';
+import { requestAiReview, shadowCompare } from '../../services/aiReview';
 
 interface ReviewView {
   totalScore: number;
@@ -31,11 +33,18 @@ interface RecommendData {
   reviewView: ReviewView | null;
   promotedRealm: string;
   provisionalRealm: string;
+  coverLocalPath: string;
+  coverPath: string;
+  coverUploading: boolean;
+  aiLoading: boolean;
+  aiShadow: { ruleTotal: number; aiTotal: number; delta: number; note: string } | null;
 }
 
 interface RecommendMethods {
   onAudienceChange(e: any): void;
   onFieldInput(e: any): void;
+  onChooseCover(): void;
+  onAiShadow(): void;
   onSubmit(): void;
   goHonor(): void;
   resetForm(): void;
@@ -86,6 +95,11 @@ Page<RecommendData, RecommendMethods>({
     reviewView: null,
     promotedRealm: '',
     provisionalRealm: '',
+    coverLocalPath: '',
+    coverPath: '',
+    coverUploading: false,
+    aiLoading: false,
+    aiShadow: null,
   },
 
   onShow() {
@@ -102,7 +116,60 @@ Page<RecommendData, RecommendMethods>({
     this.setData({ [field]: e.detail.value } as any);
   },
 
-  onSubmit() {
+  async onChooseCover() {
+    if (this.data.coverUploading) return;
+    const localPath = await chooseCover();
+    if (!localPath) return;
+    this.setData({ coverLocalPath: localPath, coverUploading: true });
+    const bookId = makeId('cover');
+    const result = await uploadCover(localPath, bookId);
+    this.setData({ coverPath: result.path, coverUploading: false });
+    if (!result.ok) {
+      wx.showToast({ title: result.message, icon: 'none' });
+    }
+  },
+
+  async onAiShadow() {
+    if (this.data.aiLoading) return;
+    const state = repo.getState();
+    const book =
+      state.books.find(
+        (b) => b.title === this.data.title && b.author === this.data.author,
+      ) || state.books[0];
+    if (!book) return;
+
+    this.setData({ aiLoading: true });
+    const ai = await requestAiReview(book);
+    if (!ai.ok || !ai.review) {
+      this.setData({ aiLoading: false });
+      wx.showToast({
+        title: ai.code === 'NOT_CONFIGURED' ? 'AI 影子评审未启用' : ai.message || 'AI 评审失败',
+        icon: 'none',
+      });
+      return;
+    }
+
+    const rule = reviewBook(
+      book,
+      state.books.filter((b) => b.id !== book.id).map((b) => b.reason),
+    );
+    if (!rule.review) {
+      this.setData({ aiLoading: false });
+      return;
+    }
+    const compared = shadowCompare(rule.review, ai.review);
+    this.setData({
+      aiLoading: false,
+      aiShadow: {
+        ruleTotal: compared.ruleTotal,
+        aiTotal: compared.aiTotal,
+        delta: compared.delta,
+        note: compared.note,
+      },
+    });
+  },
+
+  async onSubmit() {
     if (this.data.submitting) return;
     const title = this.data.title.trim();
     const author = this.data.author.trim();
@@ -128,7 +195,7 @@ Page<RecommendData, RecommendMethods>({
       realm: this.data.realmTag.trim(),
       audience,
       topic: '',
-      coverPath: '',
+      coverPath: this.data.coverPath,
       ownerName: state.profile.nickName,
       createdAt: Date.now(),
       validityStatus: 'invalid',
@@ -190,6 +257,11 @@ Page<RecommendData, RecommendMethods>({
       reviewView: null,
       promotedRealm: '',
       provisionalRealm: '',
+      coverLocalPath: '',
+      coverPath: '',
+      coverUploading: false,
+      aiLoading: false,
+      aiShadow: null,
     });
   },
 });

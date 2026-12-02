@@ -6,6 +6,8 @@ const reviewer_1 = require("../../services/reviewer");
 const honor_1 = require("../../services/honor");
 const rules_1 = require("../../constants/rules");
 const utils_1 = require("../../services/utils");
+const upload_1 = require("../../services/upload");
+const aiReview_1 = require("../../services/aiReview");
 function gradeOf(total) {
     if (total >= 85)
         return '优秀';
@@ -52,6 +54,11 @@ Page({
         reviewView: null,
         promotedRealm: '',
         provisionalRealm: '',
+        coverLocalPath: '',
+        coverPath: '',
+        coverUploading: false,
+        aiLoading: false,
+        aiShadow: null,
     },
     onShow() {
         const skin = repository_1.repo.getState().skin;
@@ -64,7 +71,54 @@ Page({
         const field = e.currentTarget.dataset.field;
         this.setData({ [field]: e.detail.value });
     },
-    onSubmit() {
+    async onChooseCover() {
+        if (this.data.coverUploading)
+            return;
+        const localPath = await (0, upload_1.chooseCover)();
+        if (!localPath)
+            return;
+        this.setData({ coverLocalPath: localPath, coverUploading: true });
+        const bookId = (0, utils_1.makeId)('cover');
+        const result = await (0, upload_1.uploadCover)(localPath, bookId);
+        this.setData({ coverPath: result.path, coverUploading: false });
+        if (!result.ok) {
+            wx.showToast({ title: result.message, icon: 'none' });
+        }
+    },
+    async onAiShadow() {
+        if (this.data.aiLoading)
+            return;
+        const state = repository_1.repo.getState();
+        const book = state.books.find((b) => b.title === this.data.title && b.author === this.data.author) || state.books[0];
+        if (!book)
+            return;
+        this.setData({ aiLoading: true });
+        const ai = await (0, aiReview_1.requestAiReview)(book);
+        if (!ai.ok || !ai.review) {
+            this.setData({ aiLoading: false });
+            wx.showToast({
+                title: ai.code === 'NOT_CONFIGURED' ? 'AI 影子评审未启用' : ai.message || 'AI 评审失败',
+                icon: 'none',
+            });
+            return;
+        }
+        const rule = (0, reviewer_1.reviewBook)(book, state.books.filter((b) => b.id !== book.id).map((b) => b.reason));
+        if (!rule.review) {
+            this.setData({ aiLoading: false });
+            return;
+        }
+        const compared = (0, aiReview_1.shadowCompare)(rule.review, ai.review);
+        this.setData({
+            aiLoading: false,
+            aiShadow: {
+                ruleTotal: compared.ruleTotal,
+                aiTotal: compared.aiTotal,
+                delta: compared.delta,
+                note: compared.note,
+            },
+        });
+    },
+    async onSubmit() {
         if (this.data.submitting)
             return;
         const title = this.data.title.trim();
@@ -89,7 +143,7 @@ Page({
             realm: this.data.realmTag.trim(),
             audience,
             topic: '',
-            coverPath: '',
+            coverPath: this.data.coverPath,
             ownerName: state.profile.nickName,
             createdAt: Date.now(),
             validityStatus: 'invalid',
@@ -143,6 +197,11 @@ Page({
             reviewView: null,
             promotedRealm: '',
             provisionalRealm: '',
+            coverLocalPath: '',
+            coverPath: '',
+            coverUploading: false,
+            aiLoading: false,
+            aiShadow: null,
         });
     },
 });

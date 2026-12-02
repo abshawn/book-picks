@@ -1,11 +1,10 @@
 /**
- * 数据仓储 · 本地 Storage 实现
+ * 数据仓储 · 本地 Storage + 云端镜像（混合实现）
  *
- * 页面只依赖 Repository 接口。云开发集合接入时新增 CloudRepository 并替换
- * 导出的 repo 实例即可，业务规则与页面无需改动（PRD 待决事项 B）。
- * 写入失败时保留内存态（PRD 第七节），不因存储异常让主流程崩溃。
+ * 页面只依赖 Repository 接口，读操作同步返回本地缓存（离线可用），
+ * 写操作落地本地后异步镜像到云数据库 user_state（stateSync 云函数）。
+ * 云端失败只记录 lastError，不阻断主流程（PRD 第七节）。
  */
-
 import {
   AppState,
   Activity,
@@ -15,6 +14,14 @@ import {
   Review,
   Skin,
 } from '../models/types';
+import {
+  SyncMeta,
+  mergeStates,
+  pullState,
+  pushState,
+  readSyncMeta,
+  writeSyncMeta,
+} from './cloudSync';
 
 const STORAGE_KEY = 'bookpick.state.v1';
 
@@ -30,6 +37,8 @@ export interface Repository {
   setProfileNick(nickName: string, avatarUrl: string): void;
   setSkin(skin: Skin): void;
   setHonorPicks(ids: string[]): void;
+  /** 手动同步：拉取云端并与本地合并，返回同步状态 */
+  syncNow(): Promise<SyncMeta>;
   /** 仅供开发自检，不暴露给用户入口 */
   reset(): void;
 }
@@ -53,7 +62,34 @@ function isState(value: unknown): value is AppState {
   return Array.isArray(v.books) && Array.isArray(v.reviews) && Array.isArray(v.honors);
 }
 
-class LocalRepository implements Repository {
+/** 合并写：1 秒内的多次保存只推一次云端，避免连续 add 触发多次云函数 */
+let pushTimer: ReturnType<typeof setTimeout> | null = null;
+let pendingPush: { state: AppState; updatedAt: number } | null = null;
+
+function scheduleCloudPush(state: AppState): void {
+  const meta = readSyncMeta();
+  if (!meta.enabled) return;
+  const updatedAt = Date.now();
+  writeSyncMeta({ ...meta, updatedAt });
+  pendingPush = { state, updatedAt };
+  if (pushTimer) return;
+
+  pushTimer = setTimeout(async () => {
+    pushTimer = null;
+    const task = pendingPush;
+    pendingPush = null;
+    if (!task) return;
+    const result = await pushState(task.state, task.updatedAt);
+    const current = readSyncMeta();
+    writeSyncMeta({
+      ...current,
+      lastSyncAt: result.ok ? Date.now() : current.lastSyncAt,
+      lastError: result.ok ? '' : result.message || '云端同步失败',
+    });
+  }, 1000);
+}
+
+class HybridRepository implements Repository {
   private fallback: AppState | null = null;
 
   getState(): AppState {
@@ -72,8 +108,9 @@ class LocalRepository implements Repository {
     try {
       wx.setStorageSync(STORAGE_KEY, state);
     } catch (err) {
-      // 写入失败：保留内存态，由调用方决定是否提示用户
+      // 写入失败：保留内存态
     }
+    scheduleCloudPush(state);
   }
 
   addBook(book: Book): void {
@@ -134,14 +171,55 @@ class LocalRepository implements Repository {
     this.saveState(state);
   }
 
+  async syncNow(): Promise<SyncMeta> {
+    const local = this.getState();
+    const meta = readSyncMeta();
+    const pulled = await pullState();
+
+    if (!pulled.ok) {
+      writeSyncMeta({ ...meta, lastError: pulled.message || '云端拉取失败' });
+      return readSyncMeta();
+    }
+
+    const merged = mergeStates(
+      local,
+      pulled.state || null,
+      meta.updatedAt,
+      pulled.updatedAt || 0,
+    );
+
+    if (merged.source === 'remote' && merged.state) {
+      this.fallback = merged.state;
+      try {
+        wx.setStorageSync(STORAGE_KEY, merged.state);
+      } catch (err) {
+        // 内存态已更新
+      }
+      writeSyncMeta({
+        ...readSyncMeta(),
+        lastSyncAt: Date.now(),
+        lastError: '',
+      });
+    } else {
+      const pushed = await pushState(local, meta.updatedAt);
+      writeSyncMeta({
+        ...readSyncMeta(),
+        lastSyncAt: pushed.ok ? Date.now() : 0,
+        lastError: pushed.ok ? '' : pushed.message || '云端写入失败',
+      });
+    }
+    return readSyncMeta();
+  }
+
   reset(): void {
     this.fallback = createEmptyState();
     try {
       wx.removeStorageSync(STORAGE_KEY);
     } catch (err) {
-      // 忽略：内存态已重置
+      // 内存态已重置
     }
+    writeSyncMeta({ ...readSyncMeta(), updatedAt: Date.now() });
   }
 }
 
-export const repo: Repository = new LocalRepository();
+export const repo: Repository = new HybridRepository();

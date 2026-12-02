@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const repository_1 = require("../../services/repository");
 const poster_1 = require("../../services/poster");
+const posterQr_1 = require("../../services/posterQr");
 const TEMPLATES = [
     { id: 't1', name: '最值得读的一本书', desc: '只放一本书和你的理由' },
     { id: 't2', name: '我的荐书单', desc: '把攒下来的书排成一张清单' },
@@ -66,7 +67,7 @@ Page({
     toggleHonor() {
         this.setData({ showHonor: !this.data.showHonor, posterPath: '' });
     },
-    generate() {
+    async generate() {
         if (this.data.generating)
             return;
         const picked = this.data.books[this.data.selectedIndex];
@@ -75,23 +76,27 @@ Page({
             return;
         }
         this.setData({ generating: true });
+        // 先取真实小程序码；失败时走文字标识，不阻断海报生成
+        const qrPath = await (0, posterQr_1.getPosterQrLocalPath)((0, posterQr_1.qrSceneOf)(picked.id));
+        const posterOptions = {
+            showRealm: this.data.showRealm,
+            showHonor: this.data.showHonor,
+            realmLabel: this.data.realmLabel,
+            honorLabel: this.data.honorLabel,
+        };
         const query = wx.createSelectorQuery();
         query
             .select('#poster')
             .fields({ node: true, size: true })
-            .exec((res) => {
+            .exec(async (res) => {
             const node = res && res[0] && res[0].node;
             if (!node) {
                 // 降级：旧版 canvas 上下文
                 const ctx = wx.createCanvasContext('poster-old', this);
                 const book = repository_1.repo.getState().books.find((b) => b.id === picked.id);
                 if (book) {
-                    (0, poster_1.drawPoster)(ctx, 750, 1000, book, {
-                        showRealm: this.data.showRealm,
-                        showHonor: this.data.showHonor,
-                        realmLabel: this.data.realmLabel,
-                        honorLabel: this.data.honorLabel,
-                    });
+                    const qrImage = await (0, posterQr_1.loadQrImage)(null, qrPath);
+                    (0, poster_1.drawPoster)(ctx, 750, 1000, book, { ...posterOptions, qrImage });
                     ctx.draw(false, () => {
                         wx.canvasToTempFilePath({
                             canvasId: 'poster-old',
@@ -100,6 +105,9 @@ Page({
                         }, this);
                     });
                 }
+                else {
+                    this.setData({ generating: false });
+                }
                 return;
             }
             const canvas = node;
@@ -107,12 +115,8 @@ Page({
             canvas.height = 1000;
             const ctx = canvas.getContext('2d');
             const book = repository_1.repo.getState().books.find((b) => b.id === picked.id);
-            (0, poster_1.drawPoster)(ctx, 750, 1000, book, {
-                showRealm: this.data.showRealm,
-                showHonor: this.data.showHonor,
-                realmLabel: this.data.realmLabel,
-                honorLabel: this.data.honorLabel,
-            });
+            const qrImage = await (0, posterQr_1.loadQrImage)(canvas, qrPath);
+            (0, poster_1.drawPoster)(ctx, 750, 1000, book, { ...posterOptions, qrImage });
             wx.canvasToTempFilePath({
                 canvas: canvas,
                 success: (r) => this.setData({ posterPath: r.tempFilePath, generating: false }),

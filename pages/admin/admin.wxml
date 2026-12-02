@@ -15,8 +15,10 @@
             <view class="time-btns">
                 <button class="btn-ghost mini" data-minutes="60" bindtap="advanceTime">+1 小时</button>
                 <button class="btn-ghost mini" data-minutes="1440" bindtap="advanceTime">+1 天</button>
-                <button class="btn-ghost mini" bindtap="runScheduler">执行调度</button>
+                <button class="btn-ghost mini" bindtap="runScheduler">本地模拟调度</button>
             </view>
+            <button class="btn-ghost mini" bindtap="onCloudCron" loading="{{cronRunning}}">执行云端调度</button>
+            <text class="micro">云端每 5 分钟自动翻转状态；此处可手动触发一次并同步回本地。</text>
             <text class="micro" wx:for="{{cronLogs}}" wx:key="*this">{{item}}</text>
         </view>
 
@@ -51,6 +53,8 @@
             </picker>
             <input class="field" placeholder="用户端主标题" value="{{editing.title}}" data-field="title" bindinput="onFieldInput" />
             <input class="field" placeholder="说明文案" value="{{editing.description}}" data-field="description" bindinput="onFieldInput" />
+            <button class="btn-ghost mini" bindtap="onChooseCover" loading="{{coverUploading}}">上传活动封面</button>
+            <image wx:if="{{editing.coverPath}}" class="admin-cover" src="{{editing.coverPath}}" mode="aspectFill"></image>
         </view>
 
         <view class="card">

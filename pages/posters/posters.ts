@@ -1,6 +1,7 @@
 import { Book, Honor } from '../../models/types';
 import { repo } from '../../services/repository';
 import { drawPoster, pickHonor } from '../../services/poster';
+import { getPosterQrLocalPath, loadQrImage, qrSceneOf } from '../../services/posterQr';
 
 const TEMPLATES = [
   { id: 't1', name: '最值得读的一本书', desc: '只放一本书和你的理由' },
@@ -97,7 +98,7 @@ Page<PostersData, PostersMethods>({
     this.setData({ showHonor: !this.data.showHonor, posterPath: '' });
   },
 
-  generate() {
+  async generate() {
     if (this.data.generating) return;
     const picked = this.data.books[this.data.selectedIndex];
     if (!picked) {
@@ -106,23 +107,28 @@ Page<PostersData, PostersMethods>({
     }
     this.setData({ generating: true });
 
+    // 先取真实小程序码；失败时走文字标识，不阻断海报生成
+    const qrPath = await getPosterQrLocalPath(qrSceneOf(picked.id));
+    const posterOptions = {
+      showRealm: this.data.showRealm,
+      showHonor: this.data.showHonor,
+      realmLabel: this.data.realmLabel,
+      honorLabel: this.data.honorLabel,
+    };
+
     const query = wx.createSelectorQuery();
     query
       .select('#poster')
       .fields({ node: true, size: true })
-      .exec((res) => {
+      .exec(async (res) => {
         const node = res && res[0] && res[0].node;
         if (!node) {
           // 降级：旧版 canvas 上下文
           const ctx = wx.createCanvasContext('poster-old', this);
           const book = repo.getState().books.find((b) => b.id === picked.id);
           if (book) {
-            drawPoster(ctx, 750, 1000, book, {
-              showRealm: this.data.showRealm,
-              showHonor: this.data.showHonor,
-              realmLabel: this.data.realmLabel,
-              honorLabel: this.data.honorLabel,
-            });
+            const qrImage = await loadQrImage(null, qrPath);
+            drawPoster(ctx, 750, 1000, book, { ...posterOptions, qrImage });
             ctx.draw(false, () => {
               wx.canvasToTempFilePath({
                 canvasId: 'poster-old',
@@ -130,6 +136,8 @@ Page<PostersData, PostersMethods>({
                 fail: () => this.setData({ generating: false }),
               }, this);
             });
+          } else {
+            this.setData({ generating: false });
           }
           return;
         }
@@ -138,12 +146,8 @@ Page<PostersData, PostersMethods>({
         canvas.height = 1000;
         const ctx = canvas.getContext('2d');
         const book = repo.getState().books.find((b) => b.id === picked.id) as Book;
-        drawPoster(ctx, 750, 1000, book, {
-          showRealm: this.data.showRealm,
-          showHonor: this.data.showHonor,
-          realmLabel: this.data.realmLabel,
-          honorLabel: this.data.honorLabel,
-        });
+        const qrImage = await loadQrImage(canvas, qrPath);
+        drawPoster(ctx, 750, 1000, book, { ...posterOptions, qrImage });
         wx.canvasToTempFilePath({
           canvas: canvas,
           success: (r: any) => this.setData({ posterPath: r.tempFilePath, generating: false }),

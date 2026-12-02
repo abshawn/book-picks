@@ -64,8 +64,20 @@ function drawPoster(ctx, width, height, book, options) {
     ctx.fillStyle = '#6F6A5E';
     ctx.font = '18px sans-serif';
     ctx.fillText('荐一本好书，得一份荣誉，留一份心意', 40, height - 50);
-    // 小程序码位置预留：当前为文字占位，发布后放真实码
-    ctx.fillText('小程序码（占位）', width - 180, height - 50);
+    if (options.qrImage) {
+        try {
+            ctx.drawImage(options.qrImage, width - 190, height - 205, 150, 150);
+            ctx.fillStyle = '#6F6A5E';
+            ctx.font = '16px sans-serif';
+            ctx.fillText('长按识别', width - 176, height - 44);
+        }
+        catch (err) {
+            ctx.fillText('小程序码', width - 176, height - 50);
+        }
+    }
+    else {
+        ctx.fillText('小程序码未生成', width - 190, height - 50);
+    }
 }
 function pickHonor(honors, honorPicks) {
     const picked = honors.find((h) => honorPicks.includes(h.id) && h.category === 'professional' && h.displayStatus === 'achieved');
