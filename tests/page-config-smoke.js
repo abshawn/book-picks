@@ -49,7 +49,7 @@ for (const pg of MAIN_TABS) {
   if (/class="page skin-classic/.test(wxml)) pass(`${pg} 根节点写死皮肤基础类`);
   else fail(`${pg} 根节点未写死皮肤基础类`);
   // 版本标识
-  if (/buildTag/.test(wxml) && /v2\.0/.test(js)) pass(`${pg} 有版本标识（可确认新包）`);
+  if (/buildTag/.test(wxml) && /v\d+\.\d+\s*·\s*\d{2}-\d{2}/.test(js)) pass(`${pg} 有版本标识（可确认新包）`);
   else fail(`${pg} 缺少版本标识`);
   // onShow try-catch（JS 产物里 onShow 调用被 try 包裹）
   if (/onShow\(\)\s*\{[\s\S]{0,80}try\s*\{/.test(js)) pass(`${pg} onShow 有 try-catch 兜底`);
