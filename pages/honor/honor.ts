@@ -27,7 +27,7 @@ Page<HonorData, HonorMethods>({
     const state = repo.getState();
     const history = state.honorHistory[0];
     this.setData({
-      skinClass: state.skin === 'classic' ? '' : `skin-${state.skin}`,
+      skinClass: `skin-${state.skin}`,
       hasHistory: !!history,
       realmLabel: history ? history.afterRealm : '尚未获得境界',
       conditionText: history

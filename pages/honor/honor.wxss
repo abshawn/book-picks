@@ -1,0 +1,9 @@
+/* 荣誉详情页私有样式 */
+.timeline-item {
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid var(--line);
+}
+.timeline-time {
+  color: var(--ink-3);
+  font-size: 22rpx;
+}

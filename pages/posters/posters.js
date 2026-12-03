@@ -48,7 +48,7 @@ Page({
         const history = state.honorHistory[0];
         const honor = (0, poster_1.pickHonor)(state.honors, state.honorPicks);
         this.setData({
-            skinClass: state.skin === 'classic' ? '' : `skin-${state.skin}`,
+            skinClass: `skin-${state.skin}`,
             books,
             selectedIndex: 0,
             realmLabel: history ? history.afterRealm : '尚未起步',

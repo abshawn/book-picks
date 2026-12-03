@@ -59,7 +59,7 @@ Page<ProfileData, ProfileMethods>({
         ? `上次同步 ${formatDate(syncMeta.lastSyncAt)}`
         : '尚未同步';
     this.setData({
-      skinClass: skin === 'classic' ? '' : `skin-${skin}`,
+      skinClass: `skin-${skin}`,
       skinLabel: SKIN_LABELS[skin] || SKIN_LABELS.classic,
       skinIndex: index >= 0 ? index : 0,
       nickName: state.profile.nickName || '',
@@ -78,7 +78,7 @@ Page<ProfileData, ProfileMethods>({
     repo.setSkin(skin);
     this.setData({
       skinIndex: index,
-      skinClass: skin === 'classic' ? '' : `skin-${skin}`,
+      skinClass: `skin-${skin}`,
       skinLabel: SKIN_LABELS[skin],
     });
   },

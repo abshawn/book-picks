@@ -2,6 +2,20 @@
     <view class="hero">
         <text class="eyebrow">{{productName}}</text>
         <text class="hero-title">{{slogan}}</text>
+        <text class="micro">当前皮肤：{{skinLabel}}</text>
+    </view>
+
+    <view class="card">
+        <text class="section-title">界面皮肤</text>
+        <text class="micro">同一份荐书，三种呈现；只改视觉，不改规则与荣誉。</text>
+        <view class="skin-options">
+            <view wx:for="{{skins}}" wx:key="key" class="skin-option {{skinIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onSkinChange">
+                <view class="skin-swatch swatch-{{item.key}}"></view>
+                <text class="skin-opt-name">{{item.name}}</text>
+                <text class="skin-opt-desc">{{item.desc}}</text>
+                <text wx:if="{{skinIndex === index}}" class="skin-check">当前</text>
+            </view>
+        </view>
     </view>
 
     <button class="btn-primary" bindtap="goRecommend">推荐一本书</button>

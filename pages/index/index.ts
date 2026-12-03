@@ -1,11 +1,21 @@
 import { repo } from '../../services/repository';
 import { SKIN_LABELS, Skin } from '../../models/types';
 
+interface SkinOption {
+  key: Skin;
+  name: string;
+  desc: string;
+  bg: string;
+  bar: string;
+}
+
 interface IndexData {
   productName: string;
   slogan: string;
   skinClass: string;
   skinLabel: string;
+  skins: SkinOption[];
+  skinIndex: number;
   realmLabel: string;
   effectiveCount: number;
   lastHonorName: string;
@@ -17,11 +27,20 @@ interface IndexData {
 
 interface IndexMethods {
   refresh(): void;
+  applyNavBar(skin: Skin): void;
+  onSkinChange(e: any): void;
   goRecommend(): void;
   goProfile(): void;
   goRules(): void;
   onSelfCheck(): void;
 }
+
+/** 三套皮肤配色：切换时同步导航栏，让视觉差异即时可见 */
+const SKIN_OPTIONS: SkinOption[] = [
+  { key: 'classic', name: '典雅荣誉风', desc: '金色 · 圆角 · 衬线感', bg: '#F7F5F0', bar: '#F7F5F0' },
+  { key: 'oriental', name: '东方修仙风', desc: '朱砂 · 宣纸 · 宽字距', bg: '#F3EFE5', bar: '#F3EFE5' },
+  { key: 'minimal', name: '现代极简风', desc: '蓝灰 · 大字 · 细线条', bg: '#FFFFFF', bar: '#FFFFFF' },
+];
 
 Page<IndexData, IndexMethods>({
   data: {
@@ -29,6 +48,8 @@ Page<IndexData, IndexMethods>({
     slogan: '荐一本好书，得一份荣誉，留一份心意',
     skinClass: 'skin-classic',
     skinLabel: '典雅荣誉风',
+    skins: SKIN_OPTIONS,
+    skinIndex: 0,
     realmLabel: '尚未起步',
     effectiveCount: 0,
     lastHonorName: '',
@@ -62,9 +83,11 @@ Page<IndexData, IndexMethods>({
     );
 
     const skin = state.skin as Skin;
+    const skinIndex = Math.max(0, SKIN_OPTIONS.findIndex((s) => s.key === skin));
     this.setData({
-      skinClass: skin === 'classic' ? '' : `skin-${skin}`,
+      skinClass: `skin-${skin}`,
       skinLabel: SKIN_LABELS[skin] || '典雅荣誉风',
+      skinIndex,
       realmLabel: realm || '尚未起步',
       effectiveCount,
       lastHonorName: achieved.length ? achieved[0].name : '',
@@ -72,6 +95,34 @@ Page<IndexData, IndexMethods>({
       hasActivity: !!activity,
       activityTitle: activity ? activity.title : '',
     });
+    this.applyNavBar(skin);
+  },
+
+  applyNavBar(skin: Skin) {
+    const option = SKIN_OPTIONS.find((s) => s.key === skin) || SKIN_OPTIONS[0];
+    try {
+      wx.setNavigationBarColor({
+        frontColor: '#000000',
+        backgroundColor: option.bar,
+      });
+      wx.setBackgroundColor({ backgroundColor: option.bg });
+    } catch (e) {
+      // 低版本基础库不支持时忽略，皮肤类样式仍生效
+    }
+  },
+
+  onSkinChange(e: any) {
+    const index = Number(e.currentTarget.dataset.index);
+    const option = SKIN_OPTIONS[index];
+    if (!option) return;
+    repo.setSkin(option.key);
+    this.setData({
+      skinClass: `skin-${option.key}`,
+      skinLabel: option.name,
+      skinIndex: index,
+    });
+    this.applyNavBar(option.key);
+    wx.showToast({ title: `已切换到${option.name}`, icon: 'none' });
   },
 
   goRecommend() {

@@ -62,7 +62,7 @@ Page({
     },
     onShow() {
         const skin = repository_1.repo.getState().skin;
-        this.setData({ skinClass: skin === 'classic' ? '' : `skin-${skin}` });
+        this.setData({ skinClass: `skin-${skin}` });
     },
     onAudienceChange(e) {
         this.setData({ audienceIndex: Number(e.detail.value) });

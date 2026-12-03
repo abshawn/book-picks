@@ -104,7 +104,7 @@ Page<RecommendData, RecommendMethods>({
 
   onShow() {
     const skin = repo.getState().skin;
-    this.setData({ skinClass: skin === 'classic' ? '' : `skin-${skin}` });
+    this.setData({ skinClass: `skin-${skin}` });
   },
 
   onAudienceChange(e: any) {

@@ -47,7 +47,7 @@ Page({
     },
     onShow() {
         const skin = repository_1.repo.getState().skin;
-        this.setData({ skinClass: skin === 'classic' ? '' : `skin-${skin}` });
+        this.setData({ skinClass: `skin-${skin}` });
         this.showList();
     },
     showList() {

@@ -1,49 +1,222 @@
-/* 视觉 token · 典雅荣誉风（默认）
-   三套皮肤只覆盖变量，不改动页面结构与组件类名。
-   来源：Gate 2 视觉设计 / 前端设计要求 V0.1
-   色值约束：正文与背景对比度 >= 4.5:1（WCAG AA），强调色不引入第二色相。 */
+/* ============================================================
+   视觉 token · 三套皮肤
+   来源：Gate 2 视觉设计 / 前端设计要求 V0.1（含 WCAG AA 对比度修正）
 
+   实现策略：每套皮肤用「具体色值的祖先类覆盖」整页组件，
+   不单纯依赖 CSS 变量（部分真机基础库对 page 节点变量支持不一致）。
+   页面根节点统一带 skin-classic / skin-oriental / skin-minimal。
+   ============================================================ */
+
+/* ---------- CSS 变量（classic 为默认基线） ---------- */
 page {
   --bg: #F7F5F0;
   --surface: #FFFFFF;
-  --ink: #2B2A26;
-  --ink-2: #5C584F;
-  --ink-3: #6F6A5E;
+  --ink: #282824;
+  --ink-2: #6F6C64;
+  --ink-3: #6F6C65;
   --accent: #A88750;
-  --accent-strong: #8A6C3C;
-  --accent-soft: #EFE6D6;
-  --line: #E6E1D6;
+  --accent-strong: #7C5E1E;
+  --accent-soft: #F5EFE3;
+  --line: #E9E5DC;
   --ok: #3F6E4E;
   --warn: #A85F2C;
-  --radius: 20rpx;
+  --radius: 28rpx;
   --pad: 32rpx;
   --gap: 24rpx;
 }
 
-/* 东方修仙风：宣纸底、墨字、朱砂点缀 */
-.skin-oriental {
-  --bg: #F4F1E9;
-  --surface: #FBF9F3;
-  --ink: #2E2A24;
-  --ink-2: #565045;
-  --ink-3: #6B6558;
-  --accent: #9C4B3C;
-  --accent-strong: #8C3F31;
-  --accent-soft: #F0E2DD;
-  --line: #DED5C6;
-  --radius: 8rpx;
+/* ============================================================
+   皮肤一：典雅荣誉风（默认）—— app.wxss 基线即本皮肤
+   ============================================================ */
+.page.skin-classic {
+  background: #F7F5F0;
+  color: #282824;
 }
+.page.skin-classic .card {
+  background: #FFFFFF;
+  border-color: #E9E5DC;
+  border-radius: 28rpx;
+}
+.page.skin-classic .hero-title { color: #282824; letter-spacing: 2rpx; }
+.page.skin-classic .eyebrow { color: #7C5E1E; letter-spacing: 6rpx; }
+.page.skin-classic .btn-primary { background: #A88750; color: #FFFFFF; border-radius: 28rpx; }
+.page.skin-classic .tag { background: #F5EFE3; color: #7C5E1E; border-radius: 10rpx; }
 
-/* 现代极简风：白底深灰字，靠字号与间距建立层级 */
-.skin-minimal {
-  --bg: #FFFFFF;
-  --surface: #FFFFFF;
-  --ink: #1F2124;
-  --ink-2: #52575E;
-  --ink-3: #6B7078;
-  --accent: #3C4550;
-  --accent-strong: #333B45;
-  --accent-soft: #EDF0F3;
-  --line: #E5E8EB;
+/* ============================================================
+   皮肤二：东方修仙风—— 宣纸底 / 墨字 / 朱砂点缀 / 小圆角 / 宽字距
+   ============================================================ */
+.page.skin-oriental {
+  --bg: #F3EFE5;
+  --surface: #FAF7EF;
+  --ink: #282821;
+  --ink-2: #6E6A5D;
+  --ink-3: #6D685D;
+  --accent: #A74335;
+  --accent-strong: #8F382B;
+  --accent-soft: #F4E7E2;
+  --line: #E1DACA;
   --radius: 12rpx;
+  background: #F3EFE5;
+  color: #282821;
+  border-left: 8rpx solid #A74335;
+}
+.page.skin-oriental .card {
+  background: #FAF7EF;
+  border-color: #E1DACA;
+  border-radius: 12rpx;
+}
+.page.skin-oriental .hero-title {
+  color: #8F382B;
+  letter-spacing: 8rpx;
+  font-weight: 600;
+}
+.page.skin-oriental .eyebrow {
+  color: #A74335;
+  letter-spacing: 12rpx;
+}
+.page.skin-oriental .section-title { color: #282821; letter-spacing: 2rpx; }
+.page.skin-oriental .btn-primary {
+  background: #A74335;
+  color: #FFFFFF;
+  border-radius: 6rpx;
+  letter-spacing: 4rpx;
+}
+.page.skin-oriental .btn-ghost {
+  background: #FAF7EF;
+  border-color: #E1DACA;
+  color: #6E6A5D;
+  border-radius: 6rpx;
+}
+.page.skin-oriental .tag { background: #F4E7E2; color: #8F382B; border-radius: 4rpx; }
+.page.skin-oriental .divider { background: #E1DACA; }
+.page.skin-oriental .list-item { border-bottom-color: #E1DACA; }
+
+/* ============================================================
+   皮肤三：现代极简风—— 白底 / 深灰字 / 蓝灰强调 / 大字号 / 细线
+   ============================================================ */
+.page.skin-minimal {
+  --bg: #FFFFFF;
+  --surface: #FAFAFA;
+  --ink: #202124;
+  --ink-2: #6B6C70;
+  --ink-3: #6C6D70;
+  --accent: #526477;
+  --accent-strong: #43536A;
+  --accent-soft: #EEF1F4;
+  --line: #EEEEEE;
+  --radius: 16rpx;
+  background: #FFFFFF;
+  color: #202124;
+}
+.page.skin-minimal .card {
+  background: #FAFAFA;
+  border-color: #EEEEEE;
+  border-width: 1rpx;
+  border-radius: 16rpx;
+}
+.page.skin-minimal .hero-title {
+  color: #202124;
+  font-size: 68rpx;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.page.skin-minimal .eyebrow { color: #43536A; letter-spacing: 2rpx; }
+.page.skin-minimal .btn-primary {
+  background: #43536A;
+  color: #FFFFFF;
+  border-radius: 4rpx;
+}
+.page.skin-minimal .btn-ghost {
+  background: #FFFFFF;
+  border-color: #EEEEEE;
+  color: #6B6C70;
+  border-radius: 4rpx;
+}
+.page.skin-minimal .tag { background: #EEF1F4; color: #43536A; border-radius: 4rpx; }
+.page.skin-minimal .divider { background: #EEEEEE; }
+.page.skin-minimal .list-item { border-bottom-color: #EEEEEE; }
+
+/* ============================================================
+   首页皮肤切换卡片（三套皮肤通用结构）
+   ============================================================ */
+.skin-options {
+  display: flex;
+  flex-direction: row;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.skin-option {
+  position: relative;
+  flex: 1;
+  box-sizing: border-box;
+  padding: 20rpx 16rpx;
+  border: 2rpx solid var(--line);
+  border-radius: 16rpx;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.skin-option.active {
+  border-color: var(--accent);
+  border-width: 3rpx;
+}
+.skin-swatch {
+  width: 100%;
+  height: 56rpx;
+  border-radius: 8rpx;
+  margin-bottom: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.swatch-classic {
+  background: #F7F5F0;
+  border: 2rpx solid #E9E5DC;
+}
+.swatch-classic::after {
+  content: '荐';
+  color: #A88750;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+.swatch-oriental {
+  background: #F3EFE5;
+  border-left: 8rpx solid #A74335;
+}
+.swatch-oriental::after {
+  content: '荐';
+  color: #A74335;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+.swatch-minimal {
+  background: #FFFFFF;
+  border: 1rpx solid #EEEEEE;
+}
+.swatch-minimal::after {
+  content: '荐';
+  color: #43536A;
+  font-size: 40rpx;
+  font-weight: 700;
+}
+.skin-opt-name {
+  color: var(--ink);
+  font-size: 26rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.skin-opt-desc {
+  color: var(--ink-3);
+  font-size: 20rpx;
+  margin-top: 4rpx;
+}
+.skin-check {
+  position: absolute;
+  top: 12rpx;
+  right: 12rpx;
+  color: var(--accent-strong);
+  font-size: 18rpx;
+  font-weight: 600;
 }

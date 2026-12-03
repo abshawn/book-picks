@@ -100,7 +100,7 @@ Page<AdminData, AdminMethods>({
 
   onShow() {
     const skin = repo.getState().skin;
-    this.setData({ skinClass: skin === 'classic' ? '' : `skin-${skin}` });
+    this.setData({ skinClass: `skin-${skin}` });
     this.showList();
   },
 
