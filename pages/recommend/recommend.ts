@@ -6,7 +6,7 @@ import { DIMENSIONS } from '../../constants/rules';
 import { makeId, formatDate } from '../../services/utils';
 import { chooseCover, uploadCover } from '../../services/upload';
 
-const BUILD_TAG = 'v2.0 · 12-03';
+const BUILD_TAG = 'v2.1 · 12-03';
 
 interface ScoreView { key: DimensionKey; label: string; score: number; }
 interface ReviewView {
@@ -27,6 +27,8 @@ interface RecommendData {
   audienceIndex: number;
   title: string;
   author: string;
+  pickedBookInfo: string;
+  pickedBookColor: string;
   reason: string;
   reasonLength: number;
   question: string;
@@ -53,6 +55,8 @@ interface RecommendData {
 interface RecommendMethods {
   onAudienceChange(e: any): void;
   onRealmTagChange(e: any): void;
+  goBookSearch(): void;
+  applyPickedBook(book: { title: string; author: string; press: string; year: string; coverColor: string }): void;
   onFieldInput(e: any): void;
   onChooseCover(): void;
   onSubmit(): void;
@@ -99,6 +103,8 @@ Page<RecommendData, RecommendMethods>({
     audienceIndex: 1,
     title: '',
     author: '',
+    pickedBookInfo: '',
+    pickedBookColor: '#8A6C3C',
     reason: '',
     reasonLength: 0,
     question: '',
@@ -130,11 +136,25 @@ Page<RecommendData, RecommendMethods>({
   onAudienceChange(e: any) { this.setData({ audienceIndex: Number(e.currentTarget.dataset.index) }); },
   onRealmTagChange(e: any) { this.setData({ realmTagIndex: Number(e.currentTarget.dataset.index) }); },
 
+  goBookSearch() { wx.navigateTo({ url: '/pages/bookSearch/bookSearch' }); },
+
+  applyPickedBook(book: { title: string; author: string; press: string; year: string; coverColor: string }) {
+    const info = [book.press, book.year].filter(Boolean).join(' · ');
+    this.setData({
+      title: book.title,
+      author: book.author,
+      pickedBookInfo: info,
+      pickedBookColor: book.coverColor || '#8A6C3C',
+      draftText: '书籍信息已带出，补充理由即可提交',
+    });
+  },
+
   onFieldInput(e: any) {
     const field = e.currentTarget.dataset.field as string;
     const value = e.detail.value as string;
     const patch: any = { [field]: value, draftText: '草稿已在本机自动保存' };
     if (field === 'reason') patch.reasonLength = value.length;
+    if (field === 'title' || field === 'author') patch.pickedBookInfo = '';
     this.setData(patch);
   },
 
@@ -217,7 +237,7 @@ Page<RecommendData, RecommendMethods>({
 
   resetForm() {
     this.setData({
-      title: '', author: '', reason: '', reasonLength: 0, question: '',
+      title: '', author: '', pickedBookInfo: '', reason: '', reasonLength: 0, question: '',
       audienceIndex: 1, realmTagIndex: 1, coverLocalPath: '', coverPath: '',
       phase: 'editing', submitted: false, reviewView: null, showScores: false,
       validityStatus: '', validityReasons: [], promotedRealm: '',

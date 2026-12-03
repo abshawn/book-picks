@@ -112,3 +112,22 @@
 .skin-minimal .bottom-bar { border-top-color: #EEEEEE; }
 .skin-minimal .score-fill { background: #43536A; }
 .skin-minimal .tag.ok { background: #EEF1F4; color: #43536A; }
+
+/* ===== 搜索图书入口 + 已选书籍卡 ===== */
+.btn-search-book {
+  display: block; width: 100%; text-align: left;
+  background: #F5EFE3; color: #7C5E1E;
+  border: 2rpx solid #E4D8BE; border-radius: 12rpx;
+  padding: 16rpx 20rpx; margin-bottom: 14rpx;
+  font-size: 26rpx; font-weight: 600; line-height: 1.4;
+}
+.picked-book { display: flex; align-items: center; gap: 20rpx; margin-top: 16rpx; padding: 16rpx; background: #FAF7EF; border: 2rpx solid #EDE6D6; border-radius: 14rpx; }
+.picked-cover { width: 80rpx; height: 108rpx; border-radius: 4rpx 8rpx 8rpx 4rpx; flex-shrink: 0; color: #FFFFFF; font-size: 18rpx; font-weight: 700; padding: 10rpx 8rpx; box-sizing: border-box; overflow: hidden; line-height: 1.2; box-shadow: inset 4rpx 0 0 rgba(0,0,0,.12); }
+.picked-meta { flex: 1; min-width: 0; }
+.picked-label { display: block; font-size: 22rpx; color: #3E7A5E; font-weight: 600; margin-bottom: 6rpx; }
+.picked-author { display: block; font-size: 25rpx; color: #2E2A24; margin-bottom: 4rpx; }
+.picked-press { display: block; font-size: 21rpx; color: #9A9282; line-height: 1.4; }
+.skin-oriental .btn-search-book { background: #F4E7E2; color: #8F382B; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .picked-book { border-left: 6rpx solid #A74335; border-radius: 6rpx; }
+.skin-minimal .btn-search-book { background: transparent; color: #202124; border: none; border-bottom: 3rpx solid #43536A; border-radius: 0; padding-left: 0; }
+.skin-minimal .picked-book { border: none; border-bottom: 2rpx solid #EEEEEE; border-radius: 0; background: #FFFFFF; padding-left: 0; }

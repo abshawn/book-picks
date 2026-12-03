@@ -2,6 +2,7 @@
   "pages": [
     "pages/index/index",
     "pages/recommend/recommend",
+    "pages/bookSearch/bookSearch",
     "pages/posters/posters",
     "pages/profile/profile",
     "pages/honor/honor",

@@ -1,0 +1,66 @@
+<!-- 搜索图书 · 设计稿低模「选择书籍」。文案写死，data 只驱动动态值 -->
+<view class="page {{skinClass}}">
+  <view class="build-tag">版本 {{buildTag}}</view>
+
+  <text class="page-title">找到你想推荐的那本书</text>
+  <text class="page-sub">按书名或作者搜索，选中即带出信息</text>
+
+  <!-- 搜索框 -->
+  <view class="search-row">
+    <text class="search-icon">⌕</text>
+    <input class="search-input" placeholder="搜索书名或作者" value="{{keyword}}" bindinput="onInput" confirm-type="search" />
+    <text class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">×</text>
+  </view>
+
+  <text class="section-label">{{isFeatured ? '猜你想找' : (results.length ? '搜索结果' : '没有找到')}}</text>
+
+  <!-- 结果列表 -->
+  <view class="book-list">
+    <view class="book-card" wx:for="{{results}}" wx:key="key" data-index="{{index}}" bindtap="onPick">
+      <view class="book-cover" style="background: {{item.color}}">
+        <text class="cover-title">{{item.title}}</text>
+        <text class="cover-author">{{item.author}}</text>
+      </view>
+      <view class="book-info">
+        <text class="book-title">{{item.title}}</text>
+        <text class="book-meta">{{item.author}}{{item.press ? ' · ' + item.press : ' · 出版社待补充'}}</text>
+        <text class="book-desc">{{item.desc}}</text>
+      </view>
+      <text class="book-flag {{item.complete ? 'ok' : 'warn'}}">{{item.complete ? '即选即写' : '先补信息'}}</text>
+    </view>
+  </view>
+
+  <!-- 无结果：手动补充 -->
+  <view class="empty-card" wx:if="{{!isFeatured && !results.length}}">
+    <text class="empty-title">没找到这本书？</text>
+    <text class="empty-desc">可以手动补充书名和作者，一样能推荐。</text>
+    <button class="btn-ghost" bindtap="openFix">手动补充书籍信息</button>
+  </view>
+
+  <!-- 补充书籍信息弹层 -->
+  <view class="mask" wx:if="{{showFix}}" bindtap="closeFix">
+    <view class="fix-panel" catchtap="noop">
+      <text class="fix-title">补全这本书的信息</text>
+      <text class="fix-hint">书名、作者、出版社必填；出版年、封面可留空。</text>
+
+      <view class="fix-field">
+        <text class="fix-label">书名 *</text>
+        <input class="fix-input" placeholder="例如：置身事内" value="{{fixTitle}}" data-field="title" bindinput="onFixInput" />
+      </view>
+      <view class="fix-field">
+        <text class="fix-label">作者 *</text>
+        <input class="fix-input" placeholder="作者姓名" value="{{fixAuthor}}" data-field="author" bindinput="onFixInput" />
+      </view>
+      <view class="fix-field">
+        <text class="fix-label">出版社 *</text>
+        <input class="fix-input" placeholder="用于区分同名书的不同版本" value="{{fixPress}}" data-field="press" bindinput="onFixInput" />
+      </view>
+
+      <text class="fix-error" wx:if="{{fixError}}">{{fixError}}</text>
+      <view class="fix-actions">
+        <button class="btn-ghost" bindtap="closeFix">取消</button>
+        <button class="btn-primary" bindtap="confirmFix">确认，继续写推荐</button>
+      </view>
+    </view>
+  </view>
+</view>
