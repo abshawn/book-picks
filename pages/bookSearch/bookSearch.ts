@@ -1,6 +1,7 @@
-import { CatalogBook, searchBooks, featuredBooks } from '../../constants/bookCatalog';
+import { CatalogBook, featuredBooks } from '../../constants/bookCatalog';
+import { searchBooksOnline, normalizeRemoteBooks } from '../../services/bookSearch';
 
-const BUILD_TAG = 'v2.1 · 12-03';
+const BUILD_TAG = 'v2.2 · 12-03';
 
 interface BookView extends CatalogBook { key: string; }
 
@@ -11,6 +12,7 @@ interface SearchData {
   results: BookView[];
   searching: boolean;
   isFeatured: boolean;
+  sourceTip: string;
   showFix: boolean;
   fixTitle: string;
   fixAuthor: string;
@@ -34,6 +36,9 @@ function toViews(list: CatalogBook[]): BookView[] {
   return list.map((b, i) => ({ ...b, key: `${b.title}-${i}` }));
 }
 
+let searchTimer: any = null;
+let searchSeq = 0;
+
 Page<SearchData, SearchMethods>({
   data: {
     buildTag: BUILD_TAG,
@@ -42,6 +47,7 @@ Page<SearchData, SearchMethods>({
     results: toViews(featuredBooks()),
     searching: false,
     isFeatured: true,
+    sourceTip: '',
     showFix: false,
     fixTitle: '',
     fixAuthor: '',
@@ -61,14 +67,31 @@ Page<SearchData, SearchMethods>({
   onInput(e: any) {
     const keyword = (e.detail.value || '').trim();
     if (!keyword) {
-      this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true });
+      if (searchTimer) clearTimeout(searchTimer);
+      searchSeq++;
+      this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true, sourceTip: '' });
       return;
     }
-    this.setData({ keyword, searching: true, isFeatured: false, results: toViews(searchBooks(keyword)) });
+    this.setData({ keyword, searching: true, isFeatured: false, sourceTip: '正在搜索…' });
+
+    // 防抖 350ms + 序号防止旧请求覆盖新结果
+    const seq = ++searchSeq;
+    if (searchTimer) clearTimeout(searchTimer);
+    searchTimer = setTimeout(async () => {
+      const outcome = await searchBooksOnline(keyword);
+      if (seq !== searchSeq) return;
+      this.setData({
+        results: toViews(normalizeRemoteBooks(outcome.books)),
+        searching: false,
+        sourceTip: outcome.tip,
+      });
+    }, 350);
   },
 
   clearKeyword() {
-    this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true });
+    if (searchTimer) clearTimeout(searchTimer);
+    searchSeq++;
+    this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true, sourceTip: '' });
   },
 
   onPick(e: any) {

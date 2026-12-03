@@ -12,7 +12,10 @@
     <text class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">×</text>
   </view>
 
-  <text class="section-label">{{isFeatured ? '猜你想找' : (results.length ? '搜索结果' : '没有找到')}}</text>
+  <view class="section-row">
+    <text class="section-label">{{isFeatured ? '猜你想找' : (searching ? '搜索中…' : (results.length ? '搜索结果' : '没有找到'))}}</text>
+    <text class="source-tip" wx:if="{{sourceTip}}">{{sourceTip}}</text>
+  </view>
 
   <!-- 结果列表 -->
   <view class="book-list">
@@ -33,7 +36,7 @@
   <!-- 无结果：手动补充 -->
   <view class="empty-card" wx:if="{{!isFeatured && !results.length}}">
     <text class="empty-title">没找到这本书？</text>
-    <text class="empty-desc">可以手动补充书名和作者，一样能推荐。</text>
+    <text class="empty-desc">可以手动补充书名、作者和出版社，一样能推荐。</text>
     <button class="btn-ghost" bindtap="openFix">手动补充书籍信息</button>
   </view>
 

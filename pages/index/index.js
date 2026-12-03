@@ -4,7 +4,9 @@ const repository_1 = require("../../services/repository");
 const types_1 = require("../../models/types");
 const rules_1 = require("../../constants/rules");
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.0 · 12-03';
+const BUILD_TAG = 'v2.3 · 12-03';
+/** 皮肤 → 图标色调（对应 styles/icons.wxss 的 ico-*-<tone>） */
+const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKIN_OPTIONS = [
     { key: 'classic', name: '典雅', desc: '典雅荣誉风', swatch: 'sw-classic', bar: '#F7F5F0', bg: '#F7F5F0' },
     { key: 'oriental', name: '东方', desc: '东方修仙风', swatch: 'sw-oriental', bar: '#F3EFE5', bg: '#F3EFE5' },
@@ -48,6 +50,8 @@ Page({
         slogan: '荐一本好书，得一份荣誉，留一份心意。',
         skinClass: 'skin-classic',
         skinLabel: '典雅荣誉风',
+        iconTone: 'gold',
+        iconToneInv: 'white',
         skins: SKIN_OPTIONS,
         skinIndex: 0,
         promotable: false,
@@ -104,6 +108,8 @@ Page({
         this.setData({
             skinClass: `skin-${skin}`,
             skinLabel: types_1.SKIN_LABELS[skin] || '典雅荣誉风',
+            iconTone: TONE_OF[skin] || 'gold',
+            iconToneInv: 'white',
             skinIndex,
             isMinimal: skin === 'minimal',
             promotable,
@@ -142,6 +148,8 @@ Page({
         this.setData({
             skinClass: `skin-${option.key}`,
             skinLabel: types_1.SKIN_LABELS[option.key],
+            iconTone: TONE_OF[option.key] || 'gold',
+            iconToneInv: 'white',
             skinIndex: index,
             isMinimal: option.key === 'minimal',
         });

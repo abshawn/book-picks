@@ -1,102 +1,108 @@
-<!-- 首页 · Gate2 视觉稿还原。所有文案写死在节点，data 只驱动动态值，杜绝白屏 -->
+<!-- 首页 · 严格按 Gate2 视觉稿 HomePage 逐区块还原。文案写死，data 只驱动动态值 -->
 <view class="page skin-classic {{skinClass}}">
-  <!-- 版本标识：确认是不是新包 -->
   <view class="build-tag">版本 {{buildTag}}</view>
 
-  <!-- 1. 品牌区 -->
-  <view class="hero">
-    <view class="hero-row">
-      <view class="brand-box"><text class="brand-icon">荐</text></view>
-      <text class="hero-title">荐书</text>
-      <text class="brand-vertical" wx:if="{{skinClass !== 'skin-minimal'}}">荐一本好书</text>
+  <!-- ===== 1 品牌区：36×36 图标方框 + 标题 + 东方竖排 ===== -->
+  <view class="brand">
+    <view class="brand-row">
+      <view class="brand-box" wx:if="{{skinClass !== 'skin-minimal'}}"><view class="ico ico-book-{{iconTone}}"></view></view>
+      <text class="brand-title">荐书</text>
+      <text class="brand-vertical" wx:if="{{skinClass === 'skin-oriental'}}">荐一本好书</text>
     </view>
-    <text class="hero-slogan">荐一本好书，得一份荣誉，留一份心意。</text>
-    <text class="current-skin">当前风格：{{skinLabel}}</text>
+    <text class="brand-slogan">荐一本好书，得一份荣誉，留一份心意。</text>
   </view>
 
-  <!-- 2. 主操作按钮 -->
-  <button class="btn-primary main-cta" bindtap="goRecommend">
-    <text class="main-cta-label">推荐一本书</text>
-    <text class="main-cta-sub">写下你的理由，留下一份心意</text>
-  </button>
+  <!-- ===== 2 主按钮 Btn：label + sub + arrow ===== -->
+  <view class="main-cta" bindtap="goRecommend">
+    <view class="main-cta-text">
+      <text class="main-cta-label">推荐一本书</text>
+      <text class="main-cta-sub">写下你的理由，留下一份心意</text>
+    </view>
+    <view class="ico ico-arrow-{{iconToneInv}} main-cta-arrow"></view>
+  </view>
 
-  <!-- 3. 次级文字链 -->
+  <!-- ===== 3 次级文字链 Link ×3 ===== -->
   <view class="quick-links">
     <text class="quick-link" data-audience="child" bindtap="goRecommendFor">为孩子荐</text>
     <text class="quick-link" data-audience="parent" bindtap="goRecommendFor">为父母荐</text>
     <text class="quick-link" data-audience="friend" bindtap="goRecommendFor">为朋友荐</text>
   </view>
 
-  <!-- 4. 可晋升提示条 -->
+  <!-- ===== 4 可晋升提示条（promotable）===== -->
   <view class="promote-banner" wx:if="{{promotable}}">
-    <text class="promote-icon">★</text>
+    <view class="ico ico-star-{{iconTone}} promote-icon"></view>
     <view class="promote-body">
       <text class="promote-title">你已满足大乘晋升条件</text>
       <text class="promote-desc">{{promoteText}}</text>
     </view>
   </view>
 
-  <!-- 5. 运营活动卡 -->
+  <!-- ===== 运营活动卡（设计稿外，保留入口，弱化显示）===== -->
   <view class="activity-card" wx:if="{{hasActivity}}" bindtap="goRecommend">
     <text class="activity-tag">正在参与</text>
     <text class="activity-title">{{activityTitle}}</text>
-    <text class="activity-desc">点击进入荐书，推荐对象仍由你选择。</text>
   </view>
 
-  <!-- 6. 我的荐书 -->
-  <view class="section">
-    <text class="section-title">我的荐书</text>
-    <!-- 极简风：大数字三列 -->
-    <view class="stat-grid" wx:if="{{isMinimal}}">
+  <!-- ===== 5 我的荐书 SecTitle + 极简大数字 / 典雅境界章卡 ===== -->
+  <view class="section section-mine">
+    <view class="sec-title"><text class="sec-title-text">我的荐书</text></view>
+    <view class="stat-grid" wx:if="{{skinClass === 'skin-minimal'}}">
       <view class="stat-item" wx:for="{{stats}}" wx:key="label">
         <text class="stat-value">{{item.value}}</text>
         <text class="stat-label">{{item.label}}</text>
       </view>
     </view>
-    <text class="stat-note minimal-note" wx:if="{{isMinimal}}">{{realmText}}</text>
-    <!-- 典雅/东方：卡片 + 境界章 -->
-    <view class="card" wx:if="{{!isMinimal}}">
-      <view class="realm-badge">{{realmBadge}}</view>
-      <text class="card-line" wx:if="{{hasData}}">已荐 {{stats[0].value}} 本书</text>
-      <text class="card-line-muted" wx:if="{{hasData}}">{{stats[1].value}} 本良好 · 均分 {{stats[2].value}} · {{realmText}}</text>
-      <text class="empty" wx:if="{{!hasData}}">还没有荐书记录。从推荐第一本书开始，写下一句真心话，就算数。</text>
+    <text class="stat-note" wx:if="{{skinClass === 'skin-minimal'}}">{{realmText}}</text>
+    <view class="card" wx:if="{{skinClass !== 'skin-minimal'}}">
+      <view class="realm-badge" wx:if="{{hasData}}"><text class="realm-badge-text">{{realmBadge}}</text></view>
+      <view class="mine-body" wx:if="{{hasData}}">
+        <text class="mine-title">已荐 {{stats[0].value}} 本书</text>
+        <text class="mine-sub">{{stats[1].value}} 本良好 · 均分 {{stats[2].value}} · {{realmText}}</text>
+      </view>
+      <view class="empty-state" wx:if="{{!hasData}}">
+        <view class="empty-icon ico ico-book-{{iconTone}}"></view>
+        <text class="empty-title">还没有荐书记录</text>
+        <text class="empty-desc">从推荐第一本书开始。写下一句真心话，就算数。</text>
+      </view>
     </view>
   </view>
 
-  <!-- 7. 最近获得 -->
-  <view class="section">
-    <text class="section-title">最近获得</text>
+  <!-- ===== 6 最近获得 SecTitle + shield 图标卡 ===== -->
+  <view class="section section-honor">
+    <view class="sec-title"><text class="sec-title-text">最近获得</text></view>
     <view class="card honor-card" wx:if="{{latestHonor}}">
-      <text class="honor-icon">◆</text>
+      <view class="honor-icon"><view class="ico ico-shield-{{iconToneInv}}"></view></view>
       <view class="honor-body">
         <text class="honor-name">{{latestHonor.name}} · {{latestHonor.categoryText}}</text>
         <text class="honor-date">{{latestHonor.dateText}}</text>
       </view>
-      <text class="honor-chevron" bindtap="goHonor">›</text>
+      <view class="ico ico-chevron-{{iconTone}} honor-chevron" bindtap="goHonor"></view>
     </view>
     <view class="card" wx:if="{{!latestHonor}}">
-      <text class="empty">完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。</text>
+      <text class="empty-inline">完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。</text>
     </view>
   </view>
 
-  <!-- 8. 底部链接行 -->
+  <!-- ===== 7 底部链接行 ===== -->
   <view class="footer-links">
     <text class="footer-link" bindtap="openRules">查看规则</text>
     <text class="footer-link" bindtap="goProfile">我的荣誉档案</text>
-    <text class="footer-link" bindtap="goPosters">我的书单 ›</text>
+    <text class="footer-link footer-link-right" bindtap="goPosters">我的书单 ›</text>
   </view>
 
   <view class="dev-check" bindtap="onSelfCheck">环境自检 · 版本 {{buildTag}}</view>
 
-  <!-- 9. 规则弹层 -->
+  <!-- ===== 规则弹层 Modal：设计稿三段原文 ===== -->
   <view class="modal-mask" wx:if="{{showRules}}" bindtap="closeRules">
     <view class="modal" catchtap="noop">
-      <text class="modal-title">规则说明</text>
+      <view class="modal-head">
+        <text class="modal-title">规则说明</text>
+        <view class="ico ico-close-{{iconTone}}" bindtap="closeRules"></view>
+      </view>
       <view class="rule-block" wx:for="{{ruleSections}}" wx:key="title">
         <text class="rule-title">{{item.title}}</text>
         <text class="rule-body">{{item.body}}</text>
       </view>
-      <button class="btn-primary modal-close" bindtap="closeRules">知道了</button>
     </view>
   </view>
 </view>

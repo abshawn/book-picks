@@ -1,4 +1,5 @@
 /* 我的 · Gate2 视觉稿 A5。色值写死 */
+@import "../../styles/icons.wxss";
 
 .build-tag { font-size: 20rpx; color: #9A958A; text-align: right; margin-bottom: 12rpx; }
 .page-head { margin: 16rpx 0 28rpx; }
@@ -13,11 +14,11 @@
   background: #F5EFE3; border: 2rpx solid #E9E5DC;
   display: flex; align-items: center; justify-content: center; margin-right: 24rpx;
 }
-.avatar-text { color: #7C5E1E; font-size: 44rpx; font-weight: 600; }
+.avatar-icon { width: 52rpx; height: 52rpx; }
 .identity-body { display: flex; flex-direction: column; flex: 1; }
 .nickname { color: #282824; font-size: 32rpx; font-weight: 600; }
 .joined { color: #6F6C64; font-size: 22rpx; margin-top: 8rpx; }
-.settings-icon { color: #A88750; font-size: 34rpx; padding: 8rpx; }
+.settings-icon { width: 38rpx; height: 38rpx; flex-shrink: 0; }
 
 /* 数据区 */
 .stat-grid {
@@ -56,7 +57,8 @@
   padding: 22rpx 24rpx; margin-bottom: 14rpx;
   background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 20rpx;
 }
-.honor-seal { color: #A88750; font-size: 32rpx; margin-right: 18rpx; }
+/* 荣誉卡图标：方形底 + base64 图标（background-color 不覆盖 background-image） */
+.honor-seal { width: 68rpx; height: 68rpx; border-radius: 16rpx; background-color: #F5EFE3; border: 2rpx solid #A88750; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-right: 20rpx; }
 .honor-body { display: flex; flex-direction: column; flex: 1; }
 .honor-name { color: #282824; font-size: 27rpx; font-weight: 600; }
 .honor-cond { color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; line-height: 1.5; }
@@ -105,7 +107,8 @@
 .skin-oriental .step-dot, .skin-oriental .step-bar { background: #A74335; }
 .skin-oriental .group-title, .skin-oriental .link, .skin-oriental .footer-link { color: #8F382B; }
 .skin-oriental .gap-box { background: #F4E7E2; }
-.skin-oriental .honor-seal, .skin-oriental .timeline-icon { color: #A74335; }
+.skin-oriental .honor-seal { background-color: #F4E7E2; border-color: #A74335; border-radius: 6rpx; }
+.skin-minimal .honor-seal { background-color: #EEF1F4; border-color: #526477; border-radius: 10rpx; }
 .skin-oriental .skin-btn { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
 .skin-oriental .skin-btn.active { border-color: #A74335; background: #F4E7E2; }
 

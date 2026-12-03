@@ -24,7 +24,7 @@
       <!-- ② 书名 -->
       <view class="field-block">
         <view class="field-label"><text class="field-num">②</text><text>书名</text></view>
-        <button class="btn-search-book" bindtap="goBookSearch">⌕ 搜索图书，自动带出信息</button>
+        <button class="btn-search-book" bindtap="goBookSearch"><view class="ico ico-book-{{iconTone}} search-icon"></view>搜索图书，自动带出信息</button>
         <input class="field-input" placeholder="或直接输入书名" value="{{title}}" data-field="title" bindinput="onFieldInput" />
         <view class="picked-book" wx:if="{{pickedBookInfo}}">
           <view class="picked-cover" style="background: {{pickedBookColor}}">{{title}}</view>
@@ -100,7 +100,7 @@
   <block wx:if="{{phase === 'reviewing'}}">
     <text class="page-title">荐书</text>
     <view class="card reviewing">
-      <text class="review-icon">◌</text>
+      <view class="ico ico-refresh-{{iconTone}} review-icon"></view>
       <text class="reviewing-title">评审进行中…</text>
       <text class="reviewing-desc">正在按五维度生成评分依据</text>
     </view>
@@ -140,12 +140,12 @@
           <text class="tag ok">有效 · 可发布</text>
           <text class="tag">{{reviewView.grade}} · {{reviewView.totalScore}} 分</text>
         </view>
-        <text class="result-desc">主要优点：{{reviewView.reason}}</text>
-        <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this">改进建议：{{item}}</view>
+        <text class="result-desc"><text class="result-label">主要优点</text>：{{reviewView.reason}}</text>
+        <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this"><text class="result-label">改进建议</text>：{{item}}</view>
         <!-- 五维评分：默认收起（设计稿第二轮修订项） -->
         <view class="expand-row" bindtap="toggleScores">
           <text>{{showScores ? '收起五维详细评分' : '展开五维详细评分'}}</text>
-          <text class="expand-arrow">{{showScores ? '⌃' : '⌄'}}</text>
+          <view class="ico ico-chevron-{{iconTone}} expand-arrow {{showScores ? 'up' : ''}}"></view>
         </view>
         <block wx:if="{{showScores}}">
           <text class="score-note">每项 20 分 · 含评分依据</text>

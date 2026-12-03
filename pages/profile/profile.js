@@ -4,7 +4,8 @@ const types_1 = require("../../models/types");
 const repository_1 = require("../../services/repository");
 const rules_1 = require("../../constants/rules");
 const utils_1 = require("../../services/utils");
-const BUILD_TAG = 'v2.0 · 12-03';
+const BUILD_TAG = 'v2.3 · 12-03';
+const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKINS = [
     { key: 'classic', name: '典雅', label: '典雅荣誉风' },
     { key: 'oriental', name: '东方', label: '东方修仙风' },
@@ -18,12 +19,14 @@ function dateText(ts) {
 }
 function toHonorView(h) {
     const status = h.displayStatus || 'unachieved';
+    const icon = h.category === 'realm' ? 'shield' : h.category === 'event' ? 'clock' : 'seal';
     return {
         name: h.name,
         condition: h.conditionText || '',
         dateText: h.achievedAt ? `获得于 ${dateText(h.achievedAt)} · 规则 V1.0` : '',
         status,
         statusText: status === 'pending_open' ? '待开放' : status === 'unachieved' ? '未获得' : '',
+        icon,
     };
 }
 Page({
@@ -31,6 +34,7 @@ Page({
         buildTag: BUILD_TAG,
         skinClass: 'skin-classic',
         isMinimal: false,
+        iconTone: 'gold',
         skinLabel: '典雅荣誉风',
         skins: SKINS,
         skinIndex: 0,
@@ -94,25 +98,25 @@ Page({
         // 设计稿固定展示的待开放占位（不伪造数据）
         professional.push({
             name: '同行者', condition: '需真实采纳数据，当前阶段开放条件不具备',
-            dateText: '', status: 'pending_open', statusText: '待开放',
+            dateText: '', status: 'pending_open', statusText: '待开放', icon: 'seal',
         });
         if (!event.length) {
             event.push({
                 name: '2027 首批荐书人', condition: '需活动窗口确认，暂不开放',
-                dateText: '', status: 'pending_open', statusText: '待开放',
+                dateText: '', status: 'pending_open', statusText: '待开放', icon: 'clock',
             });
         }
         const timeline = history.slice(0, 5).map((h) => ({
             date: dateText(h.promotedAt),
             title: `晋入${h.afterRealm}`,
             desc: `${h.effectiveCount} 条有效荐书，其中 ${h.qualityStats.goodCount} 条达到良好。`,
-            icon: '◆',
+            icon: 'shield',
         }));
         if (effective.length) {
             const first = effective[effective.length - 1];
             timeline.unshift({
                 date: dateText(first.createdAt), title: '你的第一步',
-                desc: '完成第一条有效荐书，记在这里。', icon: '★',
+                desc: '完成第一条有效荐书，记在这里。', icon: 'star',
             });
         }
         const records = effective.slice(0, 5).map((b) => {
@@ -130,6 +134,7 @@ Page({
         this.setData({
             skinClass: `skin-${skin}`,
             isMinimal: skin === 'minimal',
+            iconTone: TONE_OF[skin] || 'gold',
             skinLabel: types_1.SKIN_LABELS[skin] || '典雅荣誉风',
             skinIndex,
             nickName: nick,
@@ -162,6 +167,7 @@ Page({
             skinIndex: index,
             skinClass: `skin-${option.key}`,
             isMinimal: option.key === 'minimal',
+            iconTone: TONE_OF[option.key] || 'gold',
             skinLabel: types_1.SKIN_LABELS[option.key],
         });
         wx.showToast({ title: `已切换到${types_1.SKIN_LABELS[option.key]}`, icon: 'none' });

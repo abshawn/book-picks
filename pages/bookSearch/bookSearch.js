@@ -1,10 +1,13 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 const bookCatalog_1 = require("../../constants/bookCatalog");
-const BUILD_TAG = 'v2.1 · 12-03';
+const bookSearch_1 = require("../../services/bookSearch");
+const BUILD_TAG = 'v2.2 · 12-03';
 function toViews(list) {
     return list.map((b, i) => ({ ...b, key: `${b.title}-${i}` }));
 }
+let searchTimer = null;
+let searchSeq = 0;
 Page({
     data: {
         buildTag: BUILD_TAG,
@@ -13,6 +16,7 @@ Page({
         results: toViews((0, bookCatalog_1.featuredBooks)()),
         searching: false,
         isFeatured: true,
+        sourceTip: '',
         showFix: false,
         fixTitle: '',
         fixAuthor: '',
@@ -31,13 +35,33 @@ Page({
     onInput(e) {
         const keyword = (e.detail.value || '').trim();
         if (!keyword) {
-            this.setData({ keyword: '', results: toViews((0, bookCatalog_1.featuredBooks)()), searching: false, isFeatured: true });
+            if (searchTimer)
+                clearTimeout(searchTimer);
+            searchSeq++;
+            this.setData({ keyword: '', results: toViews((0, bookCatalog_1.featuredBooks)()), searching: false, isFeatured: true, sourceTip: '' });
             return;
         }
-        this.setData({ keyword, searching: true, isFeatured: false, results: toViews((0, bookCatalog_1.searchBooks)(keyword)) });
+        this.setData({ keyword, searching: true, isFeatured: false, sourceTip: '正在搜索…' });
+        // 防抖 350ms + 序号防止旧请求覆盖新结果
+        const seq = ++searchSeq;
+        if (searchTimer)
+            clearTimeout(searchTimer);
+        searchTimer = setTimeout(async () => {
+            const outcome = await (0, bookSearch_1.searchBooksOnline)(keyword);
+            if (seq !== searchSeq)
+                return;
+            this.setData({
+                results: toViews((0, bookSearch_1.normalizeRemoteBooks)(outcome.books)),
+                searching: false,
+                sourceTip: outcome.tip,
+            });
+        }, 350);
     },
     clearKeyword() {
-        this.setData({ keyword: '', results: toViews((0, bookCatalog_1.featuredBooks)()), searching: false, isFeatured: true });
+        if (searchTimer)
+            clearTimeout(searchTimer);
+        searchSeq++;
+        this.setData({ keyword: '', results: toViews((0, bookCatalog_1.featuredBooks)()), searching: false, isFeatured: true, sourceTip: '' });
     },
     onPick(e) {
         const index = Number(e.currentTarget.dataset.index);

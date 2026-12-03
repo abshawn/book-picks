@@ -6,7 +6,8 @@ import { DIMENSIONS } from '../../constants/rules';
 import { makeId, formatDate } from '../../services/utils';
 import { chooseCover, uploadCover } from '../../services/upload';
 
-const BUILD_TAG = 'v2.1 · 12-03';
+const BUILD_TAG = 'v2.3 · 12-03';
+const TONE_OF: Record<string, string> = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 
 interface ScoreView { key: DimensionKey; label: string; score: number; }
 interface ReviewView {
@@ -22,6 +23,7 @@ interface RecommendData {
   buildTag: string;
   skinClass: string;
   isMinimal: boolean;
+  iconTone: string;
   // 7 字段
   audiences: Array<{ key: Audience; label: string }>;
   audienceIndex: number;
@@ -94,6 +96,7 @@ Page<RecommendData, RecommendMethods>({
     buildTag: BUILD_TAG,
     skinClass: 'skin-classic',
     isMinimal: false,
+    iconTone: 'gold',
     audiences: [
       { key: 'self', label: '自己' },
       { key: 'friend', label: '朋友' },
@@ -129,7 +132,7 @@ Page<RecommendData, RecommendMethods>({
     try {
       const state = repo.getState();
       const skin = (state.skin || 'classic') as 'classic' | 'oriental' | 'minimal';
-      this.setData({ skinClass: `skin-${skin}`, isMinimal: skin === 'minimal' });
+      this.setData({ skinClass: `skin-${skin}`, isMinimal: skin === 'minimal', iconTone: TONE_OF[skin] || 'gold' });
     } catch (e) { /* 静态骨架保留 */ }
   },
 

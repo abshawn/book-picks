@@ -10,7 +10,9 @@
 .search-input { flex: 1; font-size: 28rpx; color: #2E2A24; }
 .search-clear { font-size: 36rpx; color: #B0A895; padding: 0 8rpx; }
 
-.section-label { display: block; font-size: 24rpx; color: #8A8375; margin-bottom: 18rpx; }
+.section-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18rpx; }
+.section-label { font-size: 24rpx; color: #8A8375; }
+.source-tip { font-size: 21rpx; color: #A89F8C; }
 
 /* 书卡 */
 .book-list { display: flex; flex-direction: column; gap: 18rpx; }

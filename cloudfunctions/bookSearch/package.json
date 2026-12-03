@@ -1,0 +1,9 @@
+{
+  "name": "bookSearch",
+  "version": "1.0.0",
+  "description": "图书搜索：服务端代理豆瓣图书建议，返回书名/作者/年份",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

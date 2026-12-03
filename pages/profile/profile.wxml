@@ -10,12 +10,12 @@
 
   <!-- 1. 身份区 -->
   <view class="card identity">
-    <view class="avatar"><text class="avatar-text">{{initial}}</text></view>
+    <view class="avatar"><view class="ico ico-user-{{iconTone}} avatar-icon"></view></view>
     <view class="identity-body">
       <text class="nickname">{{nickName}}</text>
       <text class="joined">{{joinedText}}</text>
     </view>
-    <text class="settings-icon">⚙</text>
+    <view class="ico ico-settings-{{iconTone}} settings-icon"></view>
   </view>
 
   <!-- 2. 数据区三列 -->
@@ -54,7 +54,7 @@
 
     <text class="group-title">境界荣誉</text>
     <view class="honor-card" wx:for="{{realmHonors}}" wx:key="name">
-      <text class="honor-seal">◆</text>
+      <view class="ico ico-{{item.icon}}-{{iconTone}} honor-seal"></view>
       <view class="honor-body">
         <text class="honor-name">{{item.name}}</text>
         <text class="honor-cond">{{item.condition}}</text>
@@ -65,7 +65,7 @@
 
     <text class="group-title">专业荣誉</text>
     <view class="honor-card" wx:for="{{professionalHonors}}" wx:key="name">
-      <text class="honor-seal">◆</text>
+      <view class="ico ico-{{item.icon}}-{{iconTone}} honor-seal"></view>
       <view class="honor-body">
         <text class="honor-name">{{item.name}}</text>
         <text class="honor-cond">{{item.condition}}</text>
@@ -76,7 +76,7 @@
 
     <text class="group-title">事件荣誉</text>
     <view class="honor-card" wx:for="{{eventHonors}}" wx:key="name">
-      <text class="honor-seal">◆</text>
+      <view class="ico ico-{{item.icon}}-{{iconTone}} honor-seal"></view>
       <view class="honor-body">
         <text class="honor-name">{{item.name}}</text>
         <text class="honor-cond">{{item.condition}}</text>
@@ -92,7 +92,7 @@
     <text class="section-sub">只在你自己可见的时间轴里</text>
     <view class="timeline">
       <view class="timeline-item" wx:for="{{timeline}}" wx:key="date">
-        <text class="timeline-icon">{{item.icon}}</text>
+        <view class="ico ico-{{item.icon}}-{{iconTone}} timeline-icon"></view>
         <view class="timeline-body">
           <text class="timeline-date">{{item.date}}</text>
           <text class="timeline-title">{{item.title}}</text>

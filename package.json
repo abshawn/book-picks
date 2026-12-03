@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit false --noEmitOnError false",
-    "test": "npm run build && node tests/selftest.js && node tests/page-config-smoke.js && node tests/blank-screen-guard.js && node tests/book-search-smoke.js && node tests/page-runtime-smoke.js && node tests/cache-migration-smoke.js && node tests/cloud-pollution-smoke.js",
+    "test": "npm run build && node tests/selftest.js && node tests/page-config-smoke.js && node tests/blank-screen-guard.js && node tests/design-fidelity-smoke.js && node tests/book-search-smoke.js && node tests/book-search-online-smoke.js && node tests/page-runtime-smoke.js && node tests/cache-migration-smoke.js && node tests/cloud-pollution-smoke.js",
     "ai:eval": "node tests/ai-eval.js",
     "ai:export": "node tests/export-ai-results.js"
   },
