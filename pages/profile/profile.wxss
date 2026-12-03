@@ -1,13 +1,122 @@
-/* 我的页私有样式：进度条与皮肤预览 */
-.progress-track {
-  height: 12rpx;
-  margin-top: 16rpx;
-  border-radius: 6rpx;
-  background: var(--accent-soft);
-  overflow: hidden;
+/* 我的 · Gate2 视觉稿 A5。色值写死 */
+
+.build-tag { font-size: 20rpx; color: #9A958A; text-align: right; margin-bottom: 12rpx; }
+.page-head { margin: 16rpx 0 28rpx; }
+.page-title { display: block; color: #282824; font-size: 40rpx; font-weight: 600; letter-spacing: 4rpx; }
+.page-sub { display: block; color: #6F6C64; font-size: 24rpx; margin-top: 8rpx; }
+
+/* 身份区 */
+.card { padding: 28rpx; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 28rpx; }
+.identity { display: flex; flex-direction: row; align-items: center; }
+.avatar {
+  width: 100rpx; height: 100rpx; border-radius: 50%;
+  background: #F5EFE3; border: 2rpx solid #E9E5DC;
+  display: flex; align-items: center; justify-content: center; margin-right: 24rpx;
 }
-.progress-fill {
-  height: 100%;
-  border-radius: 6rpx;
-  background: var(--accent-strong);
+.avatar-text { color: #7C5E1E; font-size: 44rpx; font-weight: 600; }
+.identity-body { display: flex; flex-direction: column; flex: 1; }
+.nickname { color: #282824; font-size: 32rpx; font-weight: 600; }
+.joined { color: #6F6C64; font-size: 22rpx; margin-top: 8rpx; }
+.settings-icon { color: #A88750; font-size: 34rpx; padding: 8rpx; }
+
+/* 数据区 */
+.stat-grid {
+  display: flex; flex-direction: row; margin-top: 28rpx; padding: 28rpx 0;
+  background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 24rpx;
 }
+.stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.stat-value { color: #282824; font-size: 44rpx; font-weight: 700; }
+.stat-label { color: #6F6C64; font-size: 22rpx; margin-top: 8rpx; }
+
+/* 区块 */
+.section { margin-top: 44rpx; }
+.section-title { display: block; color: #282824; font-size: 32rpx; font-weight: 600; }
+.section-sub { display: block; color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; line-height: 1.6; }
+.empty { padding: 32rpx 0; color: #8A857A; font-size: 24rpx; text-align: center; }
+
+/* 境界进度 */
+.realm-steps { display: flex; flex-direction: row; align-items: center; margin-top: 28rpx; }
+.realm-step { display: flex; flex-direction: row; align-items: center; flex: 1; }
+.step-dot { width: 24rpx; height: 24rpx; border-radius: 50%; background: #E9E5DC; flex-shrink: 0; }
+.realm-step.reached .step-dot { background: #A88750; }
+.realm-step.current .step-dot { box-shadow: 0 0 0 6rpx #F5EFE3; }
+.step-name { color: #8A857A; font-size: 22rpx; margin-left: 8rpx; }
+.realm-step.reached .step-name { color: #7C5E1E; font-weight: 600; }
+.step-bar { flex: 1; height: 4rpx; background: #E9E5DC; margin: 0 8rpx; }
+.realm-step.reached .step-bar { background: #A88750; }
+.realm-now { display: block; color: #7C5E1E; font-size: 24rpx; margin-top: 20rpx; }
+.gap-box { margin-top: 16rpx; padding: 20rpx; background: #F5EFE3; border-radius: 16rpx; }
+.gap-text { color: #6F6C64; font-size: 23rpx; line-height: 1.7; }
+.link { display: block; color: #7C5E1E; font-size: 24rpx; margin-top: 20rpx; }
+
+/* 荣誉档案 */
+.group-title { display: block; color: #7C5E1E; font-size: 24rpx; font-weight: 600; margin: 28rpx 0 12rpx; }
+.honor-card {
+  display: flex; flex-direction: row; align-items: flex-start;
+  padding: 22rpx 24rpx; margin-bottom: 14rpx;
+  background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 20rpx;
+}
+.honor-seal { color: #A88750; font-size: 32rpx; margin-right: 18rpx; }
+.honor-body { display: flex; flex-direction: column; flex: 1; }
+.honor-name { color: #282824; font-size: 27rpx; font-weight: 600; }
+.honor-cond { color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; line-height: 1.5; }
+.honor-date { color: #9A958A; font-size: 20rpx; margin-top: 8rpx; }
+.honor-status { color: #A85F2C; font-size: 20rpx; padding: 4rpx 12rpx; border: 2rpx solid #E9E5DC; border-radius: 8rpx; }
+
+/* 时间轴 */
+.timeline { margin-top: 20rpx; }
+.timeline-item { display: flex; flex-direction: row; padding: 18rpx 0; border-bottom: 2rpx solid #E9E5DC; }
+.timeline-icon { color: #A88750; font-size: 28rpx; margin-right: 18rpx; }
+.timeline-body { display: flex; flex-direction: column; flex: 1; }
+.timeline-date { color: #9A958A; font-size: 20rpx; }
+.timeline-title { color: #282824; font-size: 26rpx; font-weight: 600; margin-top: 4rpx; }
+.timeline-desc { color: #6F6C64; font-size: 22rpx; margin-top: 4rpx; line-height: 1.5; }
+.timeline-empty { color: #8A857A; font-size: 24rpx; padding: 24rpx 0; }
+
+/* 记录 */
+.record-item { display: flex; flex-direction: row; align-items: center; justify-content: space-between; padding: 20rpx 0; border-bottom: 2rpx solid #E9E5DC; }
+.record-book { color: #282824; font-size: 26rpx; }
+.record-grade { color: #7C5E1E; background: #F5EFE3; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 8rpx; }
+
+/* 底部链接 + 皮肤 */
+.footer-links { margin-top: 40rpx; padding-top: 24rpx; border-top: 2rpx solid #E9E5DC; }
+.footer-link { color: #7C5E1E; font-size: 26rpx; }
+.skin-row { display: flex; flex-direction: row; margin-top: 20rpx; }
+.skin-btn {
+  flex: 1; position: relative; margin-right: 14rpx; padding: 22rpx 0;
+  text-align: center; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 16rpx;
+}
+.skin-btn.active { border-color: #A88750; border-width: 4rpx; background: #F5EFE3; }
+.skin-name { color: #282824; font-size: 26rpx; font-weight: 600; }
+.skin-default { position: absolute; top: 4rpx; right: 8rpx; color: #7C5E1E; font-size: 18rpx; }
+.skin-note { margin-top: 16rpx; }
+.sync-box { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 48rpx; }
+.sync-text { color: #9A958A; font-size: 20rpx; }
+.btn-ghost { margin-top: 0; padding: 8rpx 20rpx; border: 2rpx solid #E9E5DC; border-radius: 12rpx; background: #FFFFFF; color: #6F6C64; font-size: 22rpx; }
+
+/* ===== 三套皮肤：结构级差异 ===== */
+/* 东方修仙风 */
+.page.skin-oriental { background: #F3EFE5; border-left: 10rpx solid #A74335; padding-left: 28rpx; }
+.skin-oriental .page-title { color: #8F382B; letter-spacing: 12rpx; }
+.skin-oriental .card, .skin-oriental .stat-grid, .skin-oriental .honor-card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .avatar { background: #F4E7E2; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .avatar-text, .skin-oriental .nickname { color: #8F382B; }
+.skin-oriental .stat-value, .skin-oriental .step-name, .skin-oriental .honor-name { color: #282821; }
+.skin-oriental .step-dot, .skin-oriental .step-bar { background: #A74335; }
+.skin-oriental .group-title, .skin-oriental .link, .skin-oriental .footer-link { color: #8F382B; }
+.skin-oriental .gap-box { background: #F4E7E2; }
+.skin-oriental .honor-seal, .skin-oriental .timeline-icon { color: #A74335; }
+.skin-oriental .skin-btn { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .skin-btn.active { border-color: #A74335; background: #F4E7E2; }
+
+/* 现代极简风 */
+.page.skin-minimal { background: #FFFFFF; }
+.skin-minimal .page-title { color: #202124; font-size: 68rpx; font-weight: 700; letter-spacing: 0; }
+.skin-minimal .card, .skin-minimal .stat-grid, .skin-minimal .honor-card, .skin-minimal .skin-btn { border: none; border-bottom: 2rpx solid #EEEEEE; border-radius: 0; background: #FFFFFF; }
+.skin-minimal .avatar { background: #EEF1F4; border: none; border-radius: 0; }
+.skin-minimal .avatar-text { color: #43536A; }
+.skin-minimal .stat-value, .skin-minimal .nickname, .skin-minimal .honor-name, .skin-minimal .record-book { color: #202124; }
+.skin-minimal .group-title, .skin-minimal .link, .skin-minimal .footer-link { color: #43536A; }
+.skin-minimal .gap-box { background: #EEF1F4; }
+.skin-minimal .skin-btn.active { border-bottom: 4rpx solid #43536A; background: #EEF1F4; }
+.skin-minimal .step-dot, .skin-minimal .step-bar { background: #43536A; }

@@ -1,14 +1,149 @@
-.hero {
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-  margin-bottom: 16rpx;
+/* 首页 · Gate2 视觉稿。色值写死，规避真机 CSS 变量兼容问题 */
+
+.build-tag {
+  font-size: 20rpx;
+  color: #9A958A;
+  text-align: right;
+  margin-bottom: 12rpx;
 }
 
-.selfcheck {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 48rpx;
-  padding-top: 24rpx;
-  border-top: 2rpx solid var(--line);
+/* 1. 品牌区 */
+.hero { margin: 16rpx 0 32rpx; }
+.hero-row { display: flex; flex-direction: row; align-items: center; }
+.brand-box {
+  width: 72rpx; height: 72rpx;
+  border: 3rpx solid #A88750;
+  border-radius: 20rpx;
+  display: flex; align-items: center; justify-content: center;
+  margin-right: 24rpx;
+  background: #FFFFFF;
 }
+.brand-icon { color: #A88750; font-size: 40rpx; font-weight: 600; }
+.hero-title { color: #282824; font-size: 40rpx; font-weight: 600; letter-spacing: 4rpx; }
+.brand-vertical {
+  margin-left: auto;
+  writing-mode: vertical-rl;
+  color: #A88750;
+  font-size: 22rpx;
+  letter-spacing: 6rpx;
+}
+.hero-slogan { display: block; margin-top: 20rpx; color: #6F6C64; font-size: 26rpx; letter-spacing: 1rpx; }
+.current-skin { display: block; margin-top: 8rpx; color: #A88750; font-size: 20rpx; }
+
+/* 2. 主按钮 */
+.main-cta {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: auto; padding: 24rpx 0; line-height: 1.4;
+  background: #A88750; color: #FFFFFF; border-radius: 28rpx; font-size: 30rpx;
+}
+.main-cta-label { color: #FFFFFF; font-size: 32rpx; font-weight: 600; }
+.main-cta-sub { color: #F5EFE3; font-size: 22rpx; margin-top: 6rpx; }
+
+/* 3. 次级链接 */
+.quick-links { display: flex; flex-direction: row; justify-content: space-around; margin-top: 28rpx; }
+.quick-link { color: #7C5E1E; font-size: 24rpx; padding: 8rpx 12rpx; }
+
+/* 4. 晋升提示 */
+.promote-banner {
+  display: flex; flex-direction: row; align-items: flex-start;
+  margin-top: 24rpx; padding: 20rpx 24rpx;
+  background: #F5EFE3; border: 2rpx solid #A88750; border-radius: 16rpx;
+}
+.promote-icon { color: #A88750; font-size: 30rpx; margin-right: 16rpx; }
+.promote-body { display: flex; flex-direction: column; flex: 1; }
+.promote-title { color: #7C5E1E; font-size: 26rpx; font-weight: 600; }
+.promote-desc { color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; }
+
+/* 5. 活动卡 */
+.activity-card {
+  margin-top: 24rpx; padding: 24rpx;
+  background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 24rpx;
+  display: flex; flex-direction: column;
+}
+.activity-tag { align-self: flex-start; color: #7C5E1E; background: #F5EFE3; font-size: 20rpx; padding: 4rpx 14rpx; border-radius: 8rpx; }
+.activity-title { color: #282824; font-size: 30rpx; font-weight: 600; margin-top: 12rpx; }
+.activity-desc { color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; }
+
+/* 6. 我的荐书 */
+.section { margin-top: 40rpx; }
+.section-title { display: block; color: #282824; font-size: 30rpx; font-weight: 600; margin-bottom: 16rpx; }
+.card {
+  padding: 28rpx; background: #FFFFFF;
+  border: 2rpx solid #E9E5DC; border-radius: 28rpx;
+}
+.realm-badge {
+  display: inline-block; padding: 6rpx 20rpx; margin-bottom: 16rpx;
+  color: #7C5E1E; background: #F5EFE3; border-radius: 10rpx;
+  font-size: 24rpx; font-weight: 600;
+}
+.card-line { display: block; color: #282824; font-size: 28rpx; margin-bottom: 8rpx; }
+.card-line-muted { display: block; color: #6F6C64; font-size: 22rpx; }
+.empty { padding: 32rpx 0; color: #8A857A; font-size: 24rpx; text-align: center; }
+.stat-grid { display: flex; flex-direction: row; background: #FFFFFF; border-radius: 16rpx; padding: 28rpx 0; }
+.stat-item { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.stat-value { color: #202124; font-size: 52rpx; font-weight: 700; }
+.stat-label { color: #6B6C70; font-size: 22rpx; margin-top: 8rpx; }
+.stat-note { display: block; margin-top: 12rpx; color: #6B6C70; font-size: 22rpx; line-height: 1.6; }
+
+/* 7. 最近获得 */
+.honor-card { display: flex; flex-direction: row; align-items: center; }
+.honor-icon { color: #A88750; font-size: 36rpx; margin-right: 20rpx; }
+.honor-body { display: flex; flex-direction: column; flex: 1; }
+.honor-name { color: #282824; font-size: 28rpx; font-weight: 600; }
+.honor-date { color: #6F6C64; font-size: 22rpx; margin-top: 6rpx; }
+.honor-chevron { color: #A88750; font-size: 40rpx; padding: 0 8rpx; }
+
+/* 8. 底部链接 */
+.footer-links {
+  display: flex; flex-direction: row; justify-content: space-between;
+  margin-top: 48rpx; padding-top: 24rpx; border-top: 2rpx solid #E9E5DC;
+}
+.footer-link { color: #7C5E1E; font-size: 24rpx; }
+.dev-check { margin-top: 32rpx; color: #B0ABA0; font-size: 20rpx; text-align: center; }
+
+/* 9. 规则弹层 */
+.modal-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { width: 86%; max-height: 80vh; overflow-y: auto; background: #FFFFFF; border-radius: 24rpx; padding: 36rpx; }
+.modal-title { display: block; color: #282824; font-size: 34rpx; font-weight: 600; margin-bottom: 24rpx; }
+.rule-block { margin-bottom: 24rpx; }
+.rule-title { display: block; color: #7C5E1E; font-size: 26rpx; font-weight: 600; margin-bottom: 8rpx; }
+.rule-body { display: block; color: #6F6C64; font-size: 24rpx; line-height: 1.7; }
+.modal-close { margin-top: 16rpx; background: #A88750; color: #FFFFFF; border-radius: 20rpx; }
+
+/* ===== 三套皮肤：结构级差异 ===== */
+/* 东方修仙风：宣纸底 + 朱砂左边框 + 小圆角 + 宽字距 */
+.page.skin-oriental { background: #F3EFE5; border-left: 10rpx solid #A74335; padding-left: 28rpx; }
+.skin-oriental .brand-box { border-color: #A74335; border-radius: 6rpx; }
+.skin-oriental .brand-icon { color: #A74335; }
+.skin-oriental .hero-title { color: #8F382B; letter-spacing: 12rpx; }
+.skin-oriental .brand-vertical { color: #A74335; }
+.skin-oriental .hero-slogan { color: #6E6A5D; letter-spacing: 2rpx; }
+.skin-oriental .main-cta { background: #A74335; border-radius: 6rpx; letter-spacing: 4rpx; }
+.skin-oriental .main-cta-sub { color: #F4E7E2; }
+.skin-oriental .quick-link { color: #8F382B; }
+.skin-oriental .section-title { color: #282821; letter-spacing: 4rpx; }
+.skin-oriental .card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .realm-badge { color: #8F382B; background: #F4E7E2; border-radius: 4rpx; }
+.skin-oriental .promote-banner { background: #F4E7E2; border-color: #A74335; border-radius: 6rpx; }
+.skin-oriental .activity-card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .honor-icon, .skin-oriental .honor-chevron, .skin-oriental .footer-link { color: #8F382B; }
+
+/* 现代极简风：白底 + 无边框 + 细线分组 + 大字 */
+.page.skin-minimal { background: #FFFFFF; }
+.skin-minimal .build-tag { color: #A0A2A6; }
+.skin-minimal .brand-box { display: none; }
+.skin-minimal .hero-title { color: #202124; font-size: 68rpx; font-weight: 700; letter-spacing: 0; }
+.skin-minimal .hero-slogan { color: #6B6C70; font-size: 28rpx; }
+.skin-minimal .current-skin { color: #43536A; }
+.skin-minimal .main-cta {
+  background: transparent; border-bottom: 4rpx solid #43536A; border-radius: 0;
+  padding: 16rpx 0; align-items: flex-start;
+}
+.skin-minimal .main-cta-label { color: #202124; font-size: 44rpx; font-weight: 700; }
+.skin-minimal .main-cta-sub { color: #6B6C70; font-size: 24rpx; }
+.skin-minimal .quick-link { color: #43536A; }
+.skin-minimal .section-title { color: #202124; font-size: 34rpx; }
+.skin-minimal .card, .skin-minimal .activity-card, .skin-minimal .promote-banner { border: none; border-bottom: 2rpx solid #EEEEEE; border-radius: 0; background: #FFFFFF; }
+.skin-minimal .honor-name, .skin-minimal .card-line { color: #202124; }
+.skin-minimal .footer-links { border-top-color: #EEEEEE; }
+.skin-minimal .footer-link { color: #43536A; }

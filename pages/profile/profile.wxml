@@ -1,67 +1,140 @@
-<view class="page {{skinClass}}">
-    <text class="eyebrow">我的</text>
-    <text class="hero-title">荣誉档案</text>
+<!-- 我的 · Gate2 视觉稿 A5。文案写死，data 只驱动动态值 -->
+<view class="page skin-classic {{skinClass}}">
+  <view class="build-tag">版本 {{buildTag}}</view>
 
-    <view class="card">
-        <text class="section-title">身份</text>
-        <view class="list-item">
-            <text class="muted">当前境界</text>
-            <text class="tag">{{realmLabel}}</text>
-        </view>
-        <view class="list-item">
-            <text class="muted">加入天数</text>
-            <text class="muted">{{joinedDays}} 天</text>
-        </view>
-        <text class="micro">昵称与头像授权在后续版本接入，当前不按昵称文本匹配荣誉归属。</text>
+  <!-- 0. 标题 -->
+  <view class="page-head">
+    <text class="page-title">我的</text>
+    <text class="page-sub">荣誉档案</text>
+  </view>
+
+  <!-- 1. 身份区 -->
+  <view class="card identity">
+    <view class="avatar"><text class="avatar-text">{{initial}}</text></view>
+    <view class="identity-body">
+      <text class="nickname">{{nickName}}</text>
+      <text class="joined">{{joinedText}}</text>
+    </view>
+    <text class="settings-icon">⚙</text>
+  </view>
+
+  <!-- 2. 数据区三列 -->
+  <view class="stat-grid">
+    <view class="stat-item"><text class="stat-value">{{effectiveCount}}</text><text class="stat-label">有效荐书</text></view>
+    <view class="stat-item"><text class="stat-value">{{goodCount}}</text><text class="stat-label">良好荐书</text></view>
+    <view class="stat-item"><text class="stat-value">{{qualifiedQuestionCount}}</text><text class="stat-label">合格提问</text></view>
+  </view>
+
+  <!-- 3. 四境界进度 -->
+  <view class="section">
+    <text class="section-title">境界进度</text>
+    <text class="section-sub">成长反馈 · 与正式荣誉分开呈现</text>
+    <view class="realm-steps">
+      <view class="realm-step {{item.reached ? 'reached' : ''}} {{item.current ? 'current' : ''}}" wx:for="{{realmSteps}}" wx:key="name">
+        <view class="step-dot"></view>
+        <text class="step-name">{{item.name}}</text>
+        <view class="step-bar" wx:if="{{index < realmSteps.length - 1}}"></view>
+      </view>
+    </view>
+    <text class="realm-now">当前停在 {{realmNow}} · 境界永久保留，不降级</text>
+    <view class="gap-box">
+      <text class="gap-text">{{realmGapText}}</text>
+    </view>
+    <text class="link" bindtap="goHonor">查看晋升详情 ›</text>
+  </view>
+
+  <!-- 4. 荣誉档案 -->
+  <view class="section">
+    <text class="section-title">荣誉档案</text>
+    <text class="section-sub">成就认证 · 有明确条件与获得时间</text>
+
+    <view class="card" wx:if="{{noHonor}}">
+      <text class="empty">还没有点亮荣誉。完成第一条有效荐书后，荣誉会陆续出现在这里。</text>
     </view>
 
-    <view class="card">
-        <text class="section-title">数据</text>
-        <view class="list-item">
-            <text class="muted">有效荐书</text>
-            <text class="muted">{{effectiveCount}} 条</text>
-        </view>
-        <view class="list-item">
-            <text class="muted">良好及以上</text>
-            <text class="muted">{{goodCount}} 条</text>
-        </view>
-        <view class="list-item">
-            <text class="muted">已获荣誉</text>
-            <text class="muted">{{honorCount}} 枚</text>
-        </view>
+    <text class="group-title">境界荣誉</text>
+    <view class="honor-card" wx:for="{{realmHonors}}" wx:key="name">
+      <text class="honor-seal">◆</text>
+      <view class="honor-body">
+        <text class="honor-name">{{item.name}}</text>
+        <text class="honor-cond">{{item.condition}}</text>
+        <text class="honor-date" wx:if="{{item.dateText}}">{{item.dateText}}</text>
+      </view>
+      <text class="honor-status" wx:if="{{item.statusText}}">{{item.statusText}}</text>
     </view>
 
-    <view class="card">
-        <text class="section-title">境界进度</text>
-        <text class="muted">炼气 → 金丹 → 大乘 → 仙人。境界一旦获得永久保留，不因后续低分降级。</text>
-        <button class="btn-ghost" bindtap="goHonor">查看晋升详情</button>
-        <text class="micro">「你的第一步」只在个人成长时间轴，不做公开徽章、不进分享图。</text>
+    <text class="group-title">专业荣誉</text>
+    <view class="honor-card" wx:for="{{professionalHonors}}" wx:key="name">
+      <text class="honor-seal">◆</text>
+      <view class="honor-body">
+        <text class="honor-name">{{item.name}}</text>
+        <text class="honor-cond">{{item.condition}}</text>
+        <text class="honor-date" wx:if="{{item.dateText}}">{{item.dateText}}</text>
+      </view>
+      <text class="honor-status" wx:if="{{item.statusText}}">{{item.statusText}}</text>
     </view>
 
-    <view class="card">
-        <text class="section-title">云端同步</text>
-        <view class="list-item">
-            <text class="muted">状态</text>
-            <text class="micro">{{syncText}}</text>
+    <text class="group-title">事件荣誉</text>
+    <view class="honor-card" wx:for="{{eventHonors}}" wx:key="name">
+      <text class="honor-seal">◆</text>
+      <view class="honor-body">
+        <text class="honor-name">{{item.name}}</text>
+        <text class="honor-cond">{{item.condition}}</text>
+        <text class="honor-date" wx:if="{{item.dateText}}">{{item.dateText}}</text>
+      </view>
+      <text class="honor-status" wx:if="{{item.statusText}}">{{item.statusText}}</text>
+    </view>
+  </view>
+
+  <!-- 5. 成长时间轴 -->
+  <view class="section">
+    <text class="section-title">成长时间轴</text>
+    <text class="section-sub">只在你自己可见的时间轴里</text>
+    <view class="timeline">
+      <view class="timeline-item" wx:for="{{timeline}}" wx:key="date">
+        <text class="timeline-icon">{{item.icon}}</text>
+        <view class="timeline-body">
+          <text class="timeline-date">{{item.date}}</text>
+          <text class="timeline-title">{{item.title}}</text>
+          <text class="timeline-desc">{{item.desc}}</text>
         </view>
-        <button class="btn-ghost" bindtap="onSync" loading="{{syncing}}">立即同步</button>
-        <text class="micro">数据优先存在本机，联网后镜像到云端；离线不影响使用。</text>
+      </view>
+      <view class="timeline-empty" wx:if="{{!timeline.length}}">完成第一条有效荐书后，你的成长会记在这里。</view>
     </view>
+  </view>
 
-    <view class="card">
-        <text class="section-title">待开放荣誉</text>
-        <text class="muted">{{pendingText}}</text>
-        <text class="micro">不显示锁定倒计时，不显示虚假进度。</text>
+  <!-- 6. 记录列表 -->
+  <view class="section">
+    <text class="section-title">记录</text>
+    <text class="section-sub">有效性状态与质量等级 · 我的荐书</text>
+    <view class="record-item" wx:for="{{records}}" wx:key="book">
+      <text class="record-book">《{{item.book}}》· 给{{item.audience}}</text>
+      <text class="record-grade">{{item.grade}}</text>
     </view>
+    <view class="empty" wx:if="{{!records.length}}">还没有荐书记录。</view>
+  </view>
 
-    <view class="card">
-        <text class="section-title">视觉皮肤</text>
-        <picker mode="selector" range="{{skins}}" range-key="label" value="{{skinIndex}}" bindchange="onSkinChange">
-            <view class="list-item">
-                <text class="muted">{{skinLabel}}</text>
-                <text class="micro">点击切换</text>
-            </view>
-        </picker>
-        <text class="micro">三套皮肤展示同一份荣誉数据，只改变视觉语言，不代表荣誉等级。</text>
+  <!-- 7. 我的书单 -->
+  <view class="footer-links">
+    <text class="footer-link" bindtap="goPosters">我的书单 ›</text>
+  </view>
+
+  <!-- 8. 界面皮肤 -->
+  <view class="section">
+    <text class="section-title">界面皮肤</text>
+    <text class="section-sub">同一份荣誉数据，三种呈现；风格不代表等级</text>
+    <view class="skin-row">
+      <view class="skin-btn {{skinIndex === index ? 'active' : ''}}" wx:for="{{skins}}" wx:key="key" data-index="{{index}}" bindtap="onSkinChange">
+        <text class="skin-name">{{item.name}}</text>
+        <text class="skin-default" wx:if="{{index === 0}}">默认</text>
+      </view>
     </view>
+    <text class="section-sub skin-note">切换皮肤只改变视觉表达，荣誉名称、条件、时间与版本完全一致。</text>
+  </view>
+
+  <!-- 9. 云端同步（保留诊断入口） -->
+  <view class="sync-box">
+    <text class="sync-text">{{syncText}}</text>
+    <button class="btn-ghost" bindtap="onSync" loading="{{syncing}}">立即同步</button>
+  </view>
 </view>

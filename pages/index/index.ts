@@ -1,28 +1,45 @@
 import { repo } from '../../services/repository';
-import { SKIN_LABELS, Skin } from '../../models/types';
+import { SKIN_LABELS, Skin, Realm, Honor } from '../../models/types';
+import { REALM_ORDER, REALM_RULES, REVIEW_VERSION } from '../../constants/rules';
 
+/** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
+const BUILD_TAG = 'v2.0 · 12-03';
+
+interface StatItem { value: string; label: string; }
 interface SkinOption {
-  key: Skin;
-  name: string;
-  desc: string;
-  bg: string;
-  bar: string;
+  key: Skin; name: string; desc: string; swatch: string; bar: string; bg: string;
 }
-
+interface HonorView {
+  name: string;
+  categoryText: string;
+  dateText: string;
+}
 interface IndexData {
+  buildTag: string;
   productName: string;
   slogan: string;
   skinClass: string;
   skinLabel: string;
   skins: SkinOption[];
   skinIndex: number;
-  realmLabel: string;
-  effectiveCount: number;
-  lastHonorName: string;
+  // 可晋升提示
+  promotable: boolean;
+  promoteText: string;
+  // 我的荐书
   hasData: boolean;
+  stats: StatItem[];
+  realmText: string;
+  realmBadge: string;
+  isMinimal: boolean;
+  // 最近获得
+  latestHonor: HonorView | null;
+  noHonorText: string;
+  // 活动
   hasActivity: boolean;
   activityTitle: string;
-  selfCheckText: string;
+  // 规则弹层
+  showRules: boolean;
+  ruleSections: Array<{ title: string; body: string }>;
 }
 
 interface IndexMethods {
@@ -30,68 +47,133 @@ interface IndexMethods {
   applyNavBar(skin: Skin): void;
   onSkinChange(e: any): void;
   goRecommend(): void;
+  goRecommendFor(e: any): void;
   goProfile(): void;
-  goRules(): void;
+  goPosters(): void;
+  goHonor(): void;
+  openRules(): void;
+  closeRules(): void;
   onSelfCheck(): void;
+  noop(): void;
 }
 
-/** 三套皮肤配色：切换时同步导航栏，让视觉差异即时可见 */
 const SKIN_OPTIONS: SkinOption[] = [
-  { key: 'classic', name: '典雅荣誉风', desc: '金色 · 圆角 · 衬线感', bg: '#F7F5F0', bar: '#F7F5F0' },
-  { key: 'oriental', name: '东方修仙风', desc: '朱砂 · 宣纸 · 宽字距', bg: '#F3EFE5', bar: '#F3EFE5' },
-  { key: 'minimal', name: '现代极简风', desc: '蓝灰 · 大字 · 细线条', bg: '#FFFFFF', bar: '#FFFFFF' },
+  { key: 'classic', name: '典雅', desc: '典雅荣誉风', swatch: 'sw-classic', bar: '#F7F5F0', bg: '#F7F5F0' },
+  { key: 'oriental', name: '东方', desc: '东方修仙风', swatch: 'sw-oriental', bar: '#F3EFE5', bg: '#F3EFE5' },
+  { key: 'minimal', name: '极简', desc: '现代极简风', swatch: 'sw-minimal', bar: '#FFFFFF', bg: '#FFFFFF' },
 ];
+
+const RULE_SECTIONS = [
+  {
+    title: '什么算有效荐书',
+    body: '书籍信息真实可识别，理由由你本人撰写、有具体内容，无广告违规。写得短也可以发布，没有字数门槛。',
+  },
+  {
+    title: '质量如何评价',
+    body: '从推荐动机、内容理解、对象适配度、推荐价值、表达质量五方面打分，各 20 分。当前为规则基线评审，非 AI 正式评分。',
+  },
+  {
+    title: '荣誉如何授予',
+    body: '境界按累计有效荐书与质量自动晋升，永久保留；专业荣誉需达到对应标准。不展示获奖人数、编号或稀缺比例。',
+  },
+];
+
+/**  calculates realm progress text from real state */
+function buildRealmText(realm: string, effectiveCount: number, goodCount: number, avg: number, coverage: number): string {
+  const idx = REALM_ORDER.indexOf(realm as Realm);
+  if (idx < 0 || idx >= REALM_ORDER.length - 1) return '已达最高境界，继续写下你的荐书。';
+  const next = REALM_RULES[idx + 1];
+  const gaps: string[] = [];
+  if (effectiveCount < next.effectiveCount) gaps.push(`有效荐书还差 ${next.effectiveCount - effectiveCount} 条`);
+  if (goodCount < next.goodCount) gaps.push(`良好及以上还差 ${next.goodCount - goodCount} 条`);
+  if (avg < 85) gaps.push(`均分还差 ${85 - avg} 分`);
+  if (coverage < next.audienceCoverage) gaps.push(`对象覆盖还差 ${next.audienceCoverage - coverage} 类`);
+  return gaps.length ? `距${next.realm}：${gaps.join('、')}。` : `已满足${next.realm}晋升条件，查看荣誉详情。`;
+}
 
 Page<IndexData, IndexMethods>({
   data: {
+    buildTag: BUILD_TAG,
     productName: '荐书',
-    slogan: '荐一本好书，得一份荣誉，留一份心意',
+    slogan: '荐一本好书，得一份荣誉，留一份心意。',
     skinClass: 'skin-classic',
     skinLabel: '典雅荣誉风',
     skins: SKIN_OPTIONS,
     skinIndex: 0,
-    realmLabel: '尚未起步',
-    effectiveCount: 0,
-    lastHonorName: '',
+    promotable: false,
+    promoteText: '',
     hasData: false,
+    stats: [],
+    realmText: '',
+    realmBadge: '尚未起步',
+    isMinimal: false,
+    latestHonor: null,
+    noHonorText: '完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。',
     hasActivity: false,
     activityTitle: '',
-    selfCheckText: '',
+    showRules: false,
+    ruleSections: RULE_SECTIONS,
   },
 
   onShow() {
-    this.refresh();
+    // 抗白屏：任何异常都不能让整页空白，静态骨架已在 WXML 写死
+    try { this.refresh(); } catch (e) { /* 保留静态骨架 */ }
   },
 
   refresh() {
     const state = repo.getState();
-    const effectiveCount = state.books.filter((b) => b.validityStatus === 'valid').length;
-    const realm = state.honorHistory.length ? state.honorHistory[0].afterRealm : '';
-    const achieved = state.honors.filter((h) => h.displayStatus === 'achieved');
+    const books = state.books || [];
+    const reviews = state.reviews || [];
+    const honors = state.honors || [];
+    const history = state.honorHistory || [];
 
-    // 展示层：按服务端时间实时判定（当前本地实现，接云开发后改用服务端时间）
-    // 左闭右开 [startAt, endAt)，且状态非草稿 / 已暂停 / 已结束
+    const effective = books.filter((b) => b && b.validityStatus === 'valid');
+    const good = reviews.filter((r) => r && r.totalScore >= 70);
+    const avg = reviews.length
+      ? Math.round(reviews.reduce((s, r) => s + (r.totalScore || 0), 0) / reviews.length)
+      : 0;
+    const coverage = new Set(effective.map((b) => b.audience).filter(Boolean)).size;
+    const realm: string = history.length ? history[0].afterRealm : '炼气';
+    const achieved = honors.filter((h) => h && h.displayStatus === 'achieved');
+
+    const skin = (state.skin || 'classic') as Skin;
+    const skinIndex = Math.max(0, SKIN_OPTIONS.findIndex((s) => s.key === skin));
+
     const now = Date.now();
-    const activity = state.activities.find(
-      (a) =>
-        a.homepageEnabled &&
-        a.startAt <= now &&
-        now < a.endAt &&
-        a.status !== 'draft' &&
-        a.status !== 'paused' &&
-        a.status !== 'ended',
+    const activity = (state.activities || []).find(
+      (a) => a && a.homepageEnabled && a.startAt <= now && now < a.endAt &&
+        a.status !== 'draft' && a.status !== 'paused' && a.status !== 'ended',
     );
 
-    const skin = state.skin as Skin;
-    const skinIndex = Math.max(0, SKIN_OPTIONS.findIndex((s) => s.key === skin));
+    const promotable = effective.length >= 10 && good.length >= 7 && avg >= 85 && coverage >= 3;
+
+    let latestHonor: HonorView | null = null;
+    if (achieved.length) {
+      const h: Honor = achieved[0];
+      const d = h.achievedAt ? new Date(h.achievedAt) : null;
+      latestHonor = {
+        name: h.name,
+        categoryText: h.category === 'realm' ? '境界荣誉' : h.category === 'professional' ? '专业荣誉' : '事件荣誉',
+        dateText: d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} 授予 · 规则 V1.0` : '规则 V1.0',
+      };
+    }
+
     this.setData({
       skinClass: `skin-${skin}`,
       skinLabel: SKIN_LABELS[skin] || '典雅荣誉风',
       skinIndex,
-      realmLabel: realm || '尚未起步',
-      effectiveCount,
-      lastHonorName: achieved.length ? achieved[0].name : '',
-      hasData: effectiveCount > 0,
+      isMinimal: skin === 'minimal',
+      promotable,
+      promoteText: '你已满足大乘晋升条件 · 均分已达 85、覆盖 3 类对象，进入荣誉详情查看仪式。',
+      hasData: effective.length > 0,
+      stats: [
+        { value: String(effective.length), label: '有效荐书' },
+        { value: String(good.length), label: '达到良好' },
+        { value: String(avg), label: '平均质量分' },
+      ],
+      realmBadge: realm,
+      realmText: buildRealmText(realm, effective.length, good.length, avg, coverage),
+      latestHonor,
       hasActivity: !!activity,
       activityTitle: activity ? activity.title : '',
     });
@@ -101,61 +183,44 @@ Page<IndexData, IndexMethods>({
   applyNavBar(skin: Skin) {
     const option = SKIN_OPTIONS.find((s) => s.key === skin) || SKIN_OPTIONS[0];
     try {
-      wx.setNavigationBarColor({
-        frontColor: '#000000',
-        backgroundColor: option.bar,
-      });
+      wx.setNavigationBarColor({ frontColor: '#000000', backgroundColor: option.bar });
       wx.setBackgroundColor({ backgroundColor: option.bg });
-    } catch (e) {
-      // 低版本基础库不支持时忽略，皮肤类样式仍生效
-    }
+    } catch (e) { /* 低版本忽略 */ }
   },
 
   onSkinChange(e: any) {
     const index = Number(e.currentTarget.dataset.index);
     const option = SKIN_OPTIONS[index];
     if (!option) return;
-    repo.setSkin(option.key);
+    try { repo.setSkin(option.key); } catch (e) { /* 忽略 */ }
     this.setData({
       skinClass: `skin-${option.key}`,
-      skinLabel: option.name,
+      skinLabel: SKIN_LABELS[option.key],
       skinIndex: index,
+      isMinimal: option.key === 'minimal',
     });
     this.applyNavBar(option.key);
-    wx.showToast({ title: `已切换到${option.name}`, icon: 'none' });
+    wx.showToast({ title: `已切换到${SKIN_LABELS[option.key]}`, icon: 'none' });
   },
 
-  goRecommend() {
+  goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
+  goRecommendFor(e: any) {
+    // 次级入口：跳转荐书页，对象由用户在表单里选（设计稿：主题 ≠ 对象）
     wx.switchTab({ url: '/pages/recommend/recommend' });
   },
+  goProfile() { wx.switchTab({ url: '/pages/profile/profile' }); },
+  goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+  goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
+  openRules() { this.setData({ showRules: true }); },
+  closeRules() { this.setData({ showRules: false }); },
+  noop() { /* 遮罩点击拦截 */ },
 
-  goProfile() {
-    wx.switchTab({ url: '/pages/profile/profile' });
-  },
-
-  goRules() {
-    wx.showModal({
-      title: '荐书与荣誉规则',
-      content:
-        '① 有效性与质量分开判断：理由短不等于无效，不设字数门槛。\n' +
-        '② 评审当前为「规则基线评审」，不是 AI 评分。\n' +
-        '③ 境界按累计有效荐书与质量晋升，一旦获得永久保留。\n' +
-        '④ 未开放的荣誉只显示「待开放」，不展示获奖人数、编号或稀缺比例。',
-      showCancel: false,
-    });
-  },
-
-  /** Gate T0 云开发环境自检，保留为低频诊断入口 */
   onSelfCheck() {
-    this.setData({ selfCheckText: '检查中…' });
     wx.cloud.callFunction({
       name: 'hello',
       data: { from: 'env-check' },
-      success: (res: any) => {
-        const r = res.result || {};
-        this.setData({ selfCheckText: r.ok ? '云环境正常' : '云环境返回异常' });
-      },
-      fail: () => this.setData({ selfCheckText: '云环境不可用' }),
+      success: () => wx.showToast({ title: '云环境正常', icon: 'none' }),
+      fail: () => wx.showToast({ title: '云环境不可用', icon: 'none' }),
     });
   },
 });

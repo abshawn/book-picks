@@ -1,10 +1,9 @@
-@import "styles/tokens.wxss";
+/* 全局基础样式 · 色值写死，不依赖 CSS 变量（真机基础库兼容最稳） */
 
-/* 全局基础样式：视觉一律走 tokens 变量，页面不硬编码色值 */
 page {
   min-height: 100%;
-  background: var(--bg);
-  color: var(--ink);
+  background: #F7F5F0;
+  color: #282824;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
   font-size: 28rpx;
   line-height: 1.6;
@@ -13,21 +12,22 @@ page {
 .page {
   box-sizing: border-box;
   min-height: 100vh;
-  padding: 40rpx var(--pad) 64rpx;
-  background: var(--bg);
+  padding: 40rpx 32rpx 64rpx;
+  background: #F7F5F0;
 }
 
+/* 通用卡片（各页面可覆盖） */
 .card {
   box-sizing: border-box;
-  margin-top: var(--gap);
-  padding: var(--pad);
-  border: 2rpx solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
+  margin-top: 24rpx;
+  padding: 28rpx;
+  border: 2rpx solid #E9E5DC;
+  border-radius: 28rpx;
+  background: #FFFFFF;
 }
 
 .hero-title {
-  color: var(--ink);
+  color: #282824;
   font-size: 56rpx;
   font-weight: 600;
   line-height: 1.25;
@@ -35,50 +35,50 @@ page {
 }
 
 .eyebrow {
-  color: var(--accent-strong);
+  color: #7C5E1E;
   font-size: 22rpx;
   font-weight: 600;
   letter-spacing: 6rpx;
 }
 
 .section-title {
-  color: var(--ink);
+  color: #282824;
   font-size: 30rpx;
   font-weight: 600;
 }
 
 .muted {
-  color: var(--ink-2);
+  color: #6F6C64;
   font-size: 26rpx;
   line-height: 1.7;
 }
 
 .micro {
-  color: var(--ink-3);
+  color: #8A857A;
   font-size: 22rpx;
 }
 
 .divider {
   height: 2rpx;
   margin: 24rpx 0;
-  background: var(--line);
+  background: #E9E5DC;
 }
 
 .btn-primary {
-  margin-top: var(--gap);
+  margin-top: 24rpx;
   border-radius: 12rpx;
-  background: var(--accent-strong);
+  background: #A88750;
   color: #FFFFFF;
   font-size: 28rpx;
   font-weight: 500;
 }
 
 .btn-ghost {
-  margin-top: var(--gap);
-  border: 2rpx solid var(--line);
+  margin-top: 24rpx;
+  border: 2rpx solid #E9E5DC;
   border-radius: 12rpx;
-  background: var(--surface);
-  color: var(--ink-2);
+  background: #FFFFFF;
+  color: #6F6C64;
   font-size: 28rpx;
 }
 
@@ -86,14 +86,14 @@ page {
   display: inline-block;
   padding: 4rpx 16rpx;
   border-radius: 8rpx;
-  background: var(--accent-soft);
-  color: var(--accent-strong);
+  background: #F5EFE3;
+  color: #7C5E1E;
   font-size: 22rpx;
 }
 
 .empty {
   padding: 48rpx 0;
-  color: var(--ink-3);
+  color: #8A857A;
   font-size: 26rpx;
   text-align: center;
 }
@@ -103,7 +103,7 @@ page {
   align-items: center;
   justify-content: space-between;
   padding: 24rpx 0;
-  border-bottom: 2rpx solid var(--line);
+  border-bottom: 2rpx solid #E9E5DC;
 }
 
 button::after {

@@ -1,59 +1,114 @@
-.field {
-  width: 100%;
-  box-sizing: border-box;
-  margin-top: 20rpx;
-  padding: 20rpx 0;
-  border-bottom: 2rpx solid var(--line);
-  color: var(--ink);
-  font-size: 28rpx;
-}
+/* 荐书页 · Gate2 视觉稿 A2。色值写死 */
 
-.field-area {
-  min-height: 160rpx;
-  line-height: 1.7;
-}
+.build-tag { font-size: 20rpx; color: #9A958A; text-align: right; margin-bottom: 12rpx; }
+.draft-tip { display: flex; flex-direction: row; align-items: center; color: #8A857A; font-size: 20rpx; margin-bottom: 16rpx; }
+.draft-icon { margin-right: 8rpx; color: #A88750; font-size: 24rpx; }
+.page-title { display: block; color: #282824; font-size: 40rpx; font-weight: 600; letter-spacing: 4rpx; }
+.page-sub { display: block; color: #6F6C64; font-size: 24rpx; margin-top: 8rpx; }
 
-.score-row {
-  display: flex;
-  align-items: center;
-  margin-top: 18rpx;
+/* 表单区（给固定底栏留空间） */
+.form-area { margin-top: 28rpx; padding-bottom: 180rpx; }
+.field-block { margin-bottom: 36rpx; }
+.field-label { display: flex; flex-direction: row; align-items: center; flex-wrap: wrap; }
+.field-num { color: #A88750; font-size: 24rpx; font-weight: 600; margin-right: 10rpx; }
+.field-label > text:nth-child(2) { color: #282824; font-size: 28rpx; font-weight: 600; }
+.field-hint { color: #9A958A; font-size: 20rpx; margin-left: auto; }
+.field-desc { display: block; color: #8A857A; font-size: 22rpx; margin: 10rpx 0 16rpx; }
+.field-input {
+  width: 100%; box-sizing: border-box; margin-top: 14rpx; padding: 18rpx 0;
+  border-bottom: 2rpx solid #E9E5DC; color: #282824; font-size: 28rpx;
 }
+.field-textarea {
+  width: 100%; box-sizing: border-box; min-height: 180rpx;
+  margin-top: 14rpx; padding: 20rpx; background: #FFFFFF;
+  border: 2rpx solid #E9E5DC; border-radius: 16rpx;
+  color: #282824; font-size: 27rpx; line-height: 1.7;
+}
+.char-count { display: block; text-align: right; color: #9A958A; font-size: 20rpx; margin-top: 8rpx; }
 
-.score-row .muted {
-  width: 150rpx;
+/* 选项按钮 */
+.option-row { display: flex; flex-direction: row; margin-top: 16rpx; }
+.option {
+  flex: 1; margin-right: 12rpx; padding: 16rpx 0; text-align: center;
+  color: #6F6C64; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 16rpx; font-size: 25rpx;
 }
+.option.active { color: #7C5E1E; background: #F5EFE3; border-color: #A88750; font-weight: 600; }
 
-.score-bar {
-  flex: 1;
-  height: 12rpx;
-  margin: 0 16rpx;
-  border-radius: 6rpx;
-  background: var(--accent-soft);
-  overflow: hidden;
-}
+/* 封面 */
+.cover-btn { margin-top: 16rpx; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 16rpx; color: #6F6C64; font-size: 24rpx; }
+.cover-preview { display: block; width: 200rpx; height: 280rpx; margin-top: 18rpx; border-radius: 16rpx; background: #F5EFE3; }
 
-.score-fill {
-  height: 100%;
-  background: var(--accent-strong);
+/* 固定底栏 */
+.bottom-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; flex-direction: row; align-items: center; justify-content: space-between;
+  padding: 20rpx 32rpx; padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF; border-top: 2rpx solid #E9E5DC;
 }
+.bottom-note { display: flex; flex-direction: column; }
+.bottom-note text { color: #8A857A; font-size: 20rpx; line-height: 1.5; }
+.btn-primary { background: #A88750; color: #FFFFFF; border-radius: 20rpx; font-size: 28rpx; }
+.submit-btn { margin-top: 0; padding: 12rpx 36rpx; }
 
-.score-row .micro {
-  width: 48rpx;
-  text-align: right;
-}
+/* 评审中 */
+.card { padding: 28rpx; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 28rpx; }
+.reviewing { display: flex; flex-direction: column; align-items: center; margin-top: 60rpx; padding: 60rpx 28rpx; }
+.review-icon { color: #A88750; font-size: 72rpx; }
+.reviewing-title { color: #282824; font-size: 30rpx; font-weight: 600; margin-top: 20rpx; }
+.reviewing-desc { color: #6F6C64; font-size: 24rpx; margin-top: 10rpx; }
 
-.suggest {
-  margin-top: 12rpx;
-  color: var(--ink-2);
-  font-size: 24rpx;
-  line-height: 1.6;
-}
+/* 结果态 */
+.result-card { margin-top: 28rpx; padding: 28rpx; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 24rpx; }
+.error-card { background: #FBECE9; border-color: #E9B4AB; }
+.result-title { display: block; color: #282824; font-size: 30rpx; font-weight: 600; margin-bottom: 14rpx; }
+.error-text { display: block; color: #B23A2E; font-size: 24rpx; line-height: 1.7; }
+.result-desc { display: block; color: #6F6C64; font-size: 25rpx; line-height: 1.7; margin-top: 12rpx; }
+.tag-row { display: flex; flex-direction: row; margin-bottom: 8rpx; }
+.tag { display: inline-block; padding: 4rpx 16rpx; margin-right: 12rpx; background: #F5EFE3; color: #7C5E1E; border-radius: 8rpx; font-size: 20rpx; }
+.tag.ok { background: #E8F2E9; color: #3F6E4E; }
+.tag.warn { background: #FBECE9; color: #B23A2E; }
+.suggest { margin-top: 12rpx; color: #6F6C64; font-size: 24rpx; line-height: 1.6; }
 
-.cover-preview {
-  display: block;
-  width: 100%;
-  height: 280rpx;
-  margin-top: 20rpx;
-  border-radius: 16rpx;
-  background: var(--accent-soft);
+/* 五维评分：默认收起 */
+.expand-row {
+  display: flex; flex-direction: row; justify-content: space-between; align-items: center;
+  margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #E9E5DC;
+  color: #7C5E1E; font-size: 24rpx; font-weight: 600;
 }
+.expand-arrow { font-size: 30rpx; }
+.score-note { display: block; color: #9A958A; font-size: 20rpx; margin: 16rpx 0 8rpx; }
+.score-row { display: flex; flex-direction: row; align-items: center; margin-top: 14rpx; }
+.score-label { width: 150rpx; color: #6F6C64; font-size: 22rpx; }
+.score-bar { flex: 1; height: 12rpx; border-radius: 6rpx; background: #F5EFE3; overflow: hidden; }
+.score-fill { height: 100%; background: #A88750; }
+.score-value { width: 48rpx; text-align: right; color: #7C5E1E; font-size: 22rpx; }
+.footnote { display: block; color: #9A958A; font-size: 20rpx; line-height: 1.6; margin-top: 20rpx; }
+.promote-card { background: #F5EFE3; border-color: #A88750; }
+.link { display: block; color: #7C5E1E; font-size: 24rpx; margin-top: 16rpx; }
+.again-btn { margin-top: 40rpx; padding: 20rpx 0; }
+
+/* ===== 三套皮肤：结构级差异 ===== */
+/* 东方修仙风 */
+.page.skin-oriental { background: #F3EFE5; border-left: 10rpx solid #A74335; padding-left: 28rpx; }
+.skin-oriental .page-title { color: #8F382B; letter-spacing: 12rpx; }
+.skin-oriental .field-label > text:nth-child(2), .skin-oriental .result-title { color: #282821; letter-spacing: 2rpx; }
+.skin-oriental .field-input, .skin-oriental .field-textarea, .skin-oriental .option, .skin-oriental .card, .skin-oriental .result-card, .skin-oriental .cover-btn { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.skin-oriental .option.active { background: #F4E7E2; border-color: #A74335; color: #8F382B; }
+.skin-oriental .field-num, .skin-oriental .draft-icon, .skin-oriental .expand-row, .skin-oriental .link { color: #A74335; }
+.skin-oriental .btn-primary, .skin-oriental .submit-btn, .skin-oriental .again-btn { background: #A74335; border-radius: 6rpx; letter-spacing: 4rpx; }
+.skin-oriental .bottom-bar { border-top-color: #E1DACA; background: #FAF7EF; }
+.skin-oriental .score-fill { background: #A74335; }
+.skin-oriental .promote-card { background: #F4E7E2; border-color: #A74335; }
+
+/* 现代极简风 */
+.page.skin-minimal { background: #FFFFFF; }
+.skin-minimal .page-title { color: #202124; font-size: 68rpx; font-weight: 700; letter-spacing: 0; }
+.skin-minimal .field-label > text:nth-child(2), .skin-minimal .result-title { color: #202124; }
+.skin-minimal .field-input, .skin-minimal .field-textarea, .skin-minimal .card, .skin-minimal .result-card { border: none; border-bottom: 2rpx solid #EEEEEE; border-radius: 0; padding-left: 0; padding-right: 0; }
+.skin-minimal .field-textarea { background: #FFFFFF; }
+.skin-minimal .option { border: none; border-bottom: 2rpx solid #EEEEEE; border-radius: 0; background: #FFFFFF; }
+.skin-minimal .option.active { border-bottom: 4rpx solid #43536A; background: #FFFFFF; color: #202124; }
+.skin-minimal .btn-primary, .skin-minimal .submit-btn, .skin-minimal .again-btn { background: transparent; border-bottom: 4rpx solid #43536A; border-radius: 0; color: #202124; font-size: 36rpx; font-weight: 700; }
+.skin-minimal .bottom-bar { border-top-color: #EEEEEE; }
+.skin-minimal .score-fill { background: #43536A; }
+.skin-minimal .tag.ok { background: #EEF1F4; color: #43536A; }

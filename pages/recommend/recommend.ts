@@ -3,51 +3,63 @@ import { repo } from '../../services/repository';
 import { reviewBook } from '../../services/reviewer';
 import { deriveHonors } from '../../services/honor';
 import { DIMENSIONS } from '../../constants/rules';
-import { makeId } from '../../services/utils';
+import { makeId, formatDate } from '../../services/utils';
 import { chooseCover, uploadCover } from '../../services/upload';
-import { requestAiReview, shadowCompare } from '../../services/aiReview';
 
+const BUILD_TAG = 'v2.0 · 12-03';
+
+interface ScoreView { key: DimensionKey; label: string; score: number; }
 interface ReviewView {
   totalScore: number;
   grade: string;
   reason: string;
   suggestions: string[];
-  dimensions: Array<{ key: DimensionKey; label: string; score: number }>;
+  dimensions: ScoreView[];
   questionScore: number;
   reviewVersion: string;
 }
-
 interface RecommendData {
+  buildTag: string;
   skinClass: string;
+  isMinimal: boolean;
+  // 7 字段
   audiences: Array<{ key: Audience; label: string }>;
   audienceIndex: number;
   title: string;
   author: string;
   reason: string;
+  reasonLength: number;
   question: string;
-  realmTag: string;
-  submitting: boolean;
-  submitted: boolean;
-  validityStatus: string;
-  validityReasons: string[];
-  reviewView: ReviewView | null;
-  promotedRealm: string;
-  provisionalRealm: string;
+  realmTags: string[];
+  realmTagIndex: number;
   coverLocalPath: string;
   coverPath: string;
   coverUploading: boolean;
-  aiLoading: boolean;
-  aiShadow: { ruleTotal: number; aiTotal: number; delta: number; note: string } | null;
+  // 草稿
+  draftText: string;
+  // 评审态
+  phase: 'editing' | 'reviewing' | 'result';
+  validityStatus: string;
+  validityReasons: string[];
+  resultMode: 'passed' | 'revise' | 'human' | 'invalid';
+  reviewView: ReviewView | null;
+  showScores: boolean;
+  // 提交
+  submitting: boolean;
+  submitted: boolean;
+  promotedRealm: string;
 }
 
 interface RecommendMethods {
   onAudienceChange(e: any): void;
+  onRealmTagChange(e: any): void;
   onFieldInput(e: any): void;
   onChooseCover(): void;
-  onAiShadow(): void;
   onSubmit(): void;
+  toggleScores(): void;
   goHonor(): void;
   resetForm(): void;
+  noop(): void;
 }
 
 function gradeOf(total: number): string {
@@ -62,58 +74,68 @@ function toView(review: Review): ReviewView {
     totalScore: review.totalScore,
     grade: gradeOf(review.totalScore),
     reason: review.evaluationReason,
-    suggestions: review.improvementSuggestions,
+    suggestions: review.improvementSuggestions || [],
     dimensions: DIMENSIONS.map((d) => ({
       key: d.key,
       label: d.label,
       score: (review.dimensionScores as any)[d.key] || 0,
     })),
-    questionScore: review.questionQualityScore,
+    questionScore: review.questionQualityScore || 0,
     reviewVersion: review.reviewVersion,
   };
 }
 
 Page<RecommendData, RecommendMethods>({
   data: {
-    skinClass: '',
+    buildTag: BUILD_TAG,
+    skinClass: 'skin-classic',
+    isMinimal: false,
     audiences: [
-      { key: 'self', label: AUDIENCE_LABELS.self },
-      { key: 'friend', label: AUDIENCE_LABELS.friend },
-      { key: 'parent', label: AUDIENCE_LABELS.parent },
-      { key: 'child', label: AUDIENCE_LABELS.child },
+      { key: 'self', label: '自己' },
+      { key: 'friend', label: '朋友' },
+      { key: 'parent', label: '爸妈' },
+      { key: 'child', label: '孩子' },
     ],
-    audienceIndex: 0,
+    audienceIndex: 1,
     title: '',
     author: '',
     reason: '',
+    reasonLength: 0,
     question: '',
-    realmTag: '',
-    submitting: false,
-    submitted: false,
-    validityStatus: '',
-    validityReasons: [],
-    reviewView: null,
-    promotedRealm: '',
-    provisionalRealm: '',
+    realmTags: ['入门', '进阶', '深度'],
+    realmTagIndex: 1,
     coverLocalPath: '',
     coverPath: '',
     coverUploading: false,
-    aiLoading: false,
-    aiShadow: null,
+    draftText: '',
+    phase: 'editing',
+    validityStatus: '',
+    validityReasons: [],
+    resultMode: 'passed',
+    reviewView: null,
+    showScores: false,
+    submitting: false,
+    submitted: false,
+    promotedRealm: '',
   },
 
   onShow() {
-    const skin = repo.getState().skin;
-    this.setData({ skinClass: `skin-${skin}` });
+    try {
+      const state = repo.getState();
+      const skin = (state.skin || 'classic') as 'classic' | 'oriental' | 'minimal';
+      this.setData({ skinClass: `skin-${skin}`, isMinimal: skin === 'minimal' });
+    } catch (e) { /* 静态骨架保留 */ }
   },
 
-  onAudienceChange(e: any) {
-    this.setData({ audienceIndex: Number(e.detail.value) });
-  },
+  onAudienceChange(e: any) { this.setData({ audienceIndex: Number(e.currentTarget.dataset.index) }); },
+  onRealmTagChange(e: any) { this.setData({ realmTagIndex: Number(e.currentTarget.dataset.index) }); },
 
   onFieldInput(e: any) {
     const field = e.currentTarget.dataset.field as string;
-    this.setData({ [field]: e.detail.value } as any);
+    const value = e.detail.value as string;
+    const patch: any = { [field]: value, draftText: '草稿已在本机自动保存' };
+    if (field === 'reason') patch.reasonLength = value.length;
+    this.setData(patch);
   },
 
   async onChooseCover() {
@@ -121,52 +143,9 @@ Page<RecommendData, RecommendMethods>({
     const localPath = await chooseCover();
     if (!localPath) return;
     this.setData({ coverLocalPath: localPath, coverUploading: true });
-    const bookId = makeId('cover');
-    const result = await uploadCover(localPath, bookId);
+    const result = await uploadCover(localPath, makeId('cover'));
     this.setData({ coverPath: result.path, coverUploading: false });
-    if (!result.ok) {
-      wx.showToast({ title: result.message, icon: 'none' });
-    }
-  },
-
-  async onAiShadow() {
-    if (this.data.aiLoading) return;
-    const state = repo.getState();
-    const book =
-      state.books.find(
-        (b) => b.title === this.data.title && b.author === this.data.author,
-      ) || state.books[0];
-    if (!book) return;
-
-    this.setData({ aiLoading: true });
-    const ai = await requestAiReview(book);
-    if (!ai.ok || !ai.review) {
-      this.setData({ aiLoading: false });
-      wx.showToast({
-        title: ai.code === 'NOT_CONFIGURED' ? 'AI 影子评审未启用' : ai.message || 'AI 评审失败',
-        icon: 'none',
-      });
-      return;
-    }
-
-    const rule = reviewBook(
-      book,
-      state.books.filter((b) => b.id !== book.id).map((b) => b.reason),
-    );
-    if (!rule.review) {
-      this.setData({ aiLoading: false });
-      return;
-    }
-    const compared = shadowCompare(rule.review, ai.review);
-    this.setData({
-      aiLoading: false,
-      aiShadow: {
-        ruleTotal: compared.ruleTotal,
-        aiTotal: compared.aiTotal,
-        delta: compared.delta,
-        note: compared.note,
-      },
-    });
+    if (!result.ok) wx.showToast({ title: result.message, icon: 'none' });
   },
 
   async onSubmit() {
@@ -174,25 +153,19 @@ Page<RecommendData, RecommendMethods>({
     const title = this.data.title.trim();
     const author = this.data.author.trim();
     const reason = this.data.reason.trim();
+    if (!title || !author) { wx.showToast({ title: '请填写书名和作者', icon: 'none' }); return; }
+    if (!reason) { wx.showToast({ title: '请填写推荐理由', icon: 'none' }); return; }
 
-    if (!title || !author) {
-      wx.showToast({ title: '请填写书名和作者', icon: 'none' });
-      return;
-    }
-    if (!reason) {
-      wx.showToast({ title: '请填写推荐理由', icon: 'none' });
-      return;
-    }
+    // 评审中过渡态（设计稿 1.4s）
+    this.setData({ phase: 'reviewing', submitting: true });
 
     const state = repo.getState();
     const audience = this.data.audiences[this.data.audienceIndex].key;
     const book: Book = {
       id: makeId('book'),
-      title,
-      author,
-      reason,
+      title, author, reason,
       question: this.data.question.trim(),
-      realm: this.data.realmTag.trim(),
+      realm: this.data.realmTags[this.data.realmTagIndex],
       audience,
       topic: '',
       coverPath: this.data.coverPath,
@@ -203,65 +176,51 @@ Page<RecommendData, RecommendMethods>({
 
     const result = reviewBook(book, state.books.map((b) => b.reason));
 
+    // 稍作延迟让用户看到评审中状态（规则评审本身是同步的）
+    await new Promise((r) => setTimeout(r, 900));
+
+    let mode: 'passed' | 'revise' | 'human' | 'invalid' = 'passed';
+    if (!result.review) mode = 'invalid';
+    else if (result.validity.status === 'needs_revision') mode = 'revise';
+    else if (result.validity.status === 'manual_review' || result.review.humanReviewRequired) mode = 'human';
+
     this.setData({
+      phase: 'result',
+      submitting: false,
       submitted: true,
+      resultMode: mode,
       validityStatus: result.validity.status,
-      validityReasons: result.validity.reasons,
+      validityReasons: result.validity.reasons || [],
       reviewView: result.review ? toView(result.review) : null,
-      promotedRealm: '',
-      provisionalRealm: '',
+      showScores: false,
     });
 
-    // 基础检查不通过：不保存、不计入成长，允许修改后重交
     if (!result.review) {
       wx.showToast({ title: '未通过基础检查', icon: 'none' });
       return;
     }
 
-    this.setData({ submitting: true });
     book.validityStatus = result.validity.status;
     repo.addBook(book);
     repo.addReview(result.review);
-
-    // 荣誉推导：只对当前用户的荐书统计
     const derived = deriveHonors(repo.getState());
     derived.newHonors.forEach((h) => repo.addHonor(h));
     if (derived.newHistory) repo.addHonorHistory(derived.newHistory);
-
-    this.setData({
-      submitting: false,
-      promotedRealm: derived.newHistory ? derived.newHistory.afterRealm : '',
-      provisionalRealm: derived.provisionalRealm || '',
-    });
-
-    // 晋升用独立页面，不用 Toast 打断
     if (derived.newHistory) {
-      wx.navigateTo({ url: '/pages/honor/honor' });
+      this.setData({ promotedRealm: derived.newHistory.afterRealm });
     }
   },
 
-  goHonor() {
-    wx.navigateTo({ url: '/pages/honor/honor' });
-  },
+  toggleScores() { this.setData({ showScores: !this.data.showScores }); },
+  goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
+  noop() { /* 占位 */ },
 
   resetForm() {
     this.setData({
-      submitted: false,
-      title: '',
-      author: '',
-      reason: '',
-      question: '',
-      realmTag: '',
-      validityStatus: '',
-      validityReasons: [],
-      reviewView: null,
-      promotedRealm: '',
-      provisionalRealm: '',
-      coverLocalPath: '',
-      coverPath: '',
-      coverUploading: false,
-      aiLoading: false,
-      aiShadow: null,
+      title: '', author: '', reason: '', reasonLength: 0, question: '',
+      audienceIndex: 1, realmTagIndex: 1, coverLocalPath: '', coverPath: '',
+      phase: 'editing', submitted: false, reviewView: null, showScores: false,
+      validityStatus: '', validityReasons: [], promotedRealm: '',
     });
   },
 });

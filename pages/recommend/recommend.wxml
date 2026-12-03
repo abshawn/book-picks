@@ -1,93 +1,161 @@
-<view class="page {{skinClass}}">
-    <block wx:if="{{!submitted}}">
-        <text class="eyebrow">荐书</text>
-        <text class="hero-title">认真推荐一本书</text>
+<!-- 荐书页 · Gate2 视觉稿 A2。文案写死，data 只驱动动态值 -->
+<view class="page skin-classic {{skinClass}}">
+  <view class="build-tag">版本 {{buildTag}}</view>
 
-        <view class="card">
-            <text class="section-title">推荐对象</text>
-            <picker mode="selector" range="{{audiences}}" range-key="label" value="{{audienceIndex}}" bindchange="onAudienceChange">
-                <view class="list-item">
-                    <text class="muted">{{audiences[audienceIndex].label}}</text>
-                    <text class="micro">点击更换</text>
-                </view>
-            </picker>
+  <!-- 草稿提示 -->
+  <view class="draft-tip" wx:if="{{draftText}}">
+    <text class="draft-icon">◷</text><text>{{draftText}}</text>
+  </view>
+
+  <!-- ===== 编辑态 ===== -->
+  <block wx:if="{{phase === 'editing'}}">
+    <text class="page-title">荐书</text>
+    <text class="page-sub">认真推荐一本书</text>
+
+    <view class="form-area">
+      <!-- ① 推荐给谁 -->
+      <view class="field-block">
+        <view class="field-label"><text class="field-num">①</text><text>推荐给谁</text></view>
+        <view class="option-row">
+          <view class="option {{audienceIndex === index ? 'active' : ''}}" wx:for="{{audiences}}" wx:key="key" data-index="{{index}}" bindtap="onAudienceChange">{{item.label}}</view>
         </view>
+      </view>
 
-        <view class="card">
-            <text class="section-title">书籍信息</text>
-            <input class="field" placeholder="书名" value="{{title}}" data-field="title" bindinput="onFieldInput" />
-            <input class="field" placeholder="作者" value="{{author}}" data-field="author" bindinput="onFieldInput" />
-            <textarea class="field field-area" placeholder="推荐理由：你为什么把这本书推荐给他" value="{{reason}}" data-field="reason" bindinput="onFieldInput" />
+      <!-- ② 书名 -->
+      <view class="field-block">
+        <view class="field-label"><text class="field-num">②</text><text>书名</text></view>
+        <input class="field-input" placeholder="请输入书名" value="{{title}}" data-field="title" bindinput="onFieldInput" />
+      </view>
+
+      <!-- ③ 作者 -->
+      <view class="field-block">
+        <view class="field-label"><text class="field-num">③</text><text>作者</text></view>
+        <input class="field-input" placeholder="请输入作者" value="{{author}}" data-field="author" bindinput="onFieldInput" />
+      </view>
+
+      <!-- ④ 推荐理由 -->
+      <view class="field-block">
+        <view class="field-label">
+          <text class="field-num">④</text><text>推荐理由</text>
+          <text class="field-hint">必填 · 无字数门槛</text>
         </view>
+        <textarea class="field-textarea" placeholder="为什么想把这本书推荐给对方？写一句真心话就算数。" value="{{reason}}" data-field="reason" bindinput="onFieldInput" />
+        <text class="char-count">{{reasonLength}} 字</text>
+      </view>
 
-        <view class="card">
-            <text class="section-title">读完可以问自己的问题（选填）</text>
-            <text class="micro">招牌字段。例：如果不再需要向别人证明自己，你会怎样安排接下来的人生？</text>
-            <textarea class="field field-area" placeholder="写下你想留下的那个问题" value="{{question}}" data-field="question" bindinput="onFieldInput" />
+      <!-- ⑤ 提问特色字段 -->
+      <view class="field-block">
+        <view class="field-label">
+          <text>读完这本书，可以问自己什么？</text>
+          <text class="field-hint">选填 · 特色字段</text>
         </view>
+        <text class="field-desc">如果读完只留下一个问题，你希望它是什么？</text>
+        <textarea class="field-textarea" placeholder="例如：如果不再需要向别人证明自己，你会怎样安排接下来的人生？" value="{{question}}" data-field="question" bindinput="onFieldInput" />
+      </view>
 
-        <view class="card">
-            <text class="section-title">书的境界标签（选填）</text>
-            <input class="field" placeholder="如：入门 / 进阶 / 深读" value="{{realmTag}}" data-field="realmTag" bindinput="onFieldInput" />
+      <!-- ⑥ 书的境界标签 -->
+      <view class="field-block">
+        <view class="field-label">
+          <text class="field-num">⑥</text><text>书的境界标签</text>
+          <text class="field-hint">书的深度，非你的等级</text>
         </view>
-
-        <view class="card">
-            <text class="section-title">封面图（选填）</text>
-            <button class="btn-ghost" bindtap="onChooseCover" loading="{{coverUploading}}">{{coverLocalPath ? '重新选择封面' : '上传封面'}}</button>
-            <image wx:if="{{coverPath}}" class="cover-preview" src="{{coverPath}}" mode="aspectFill"></image>
-            <text class="micro">上传失败会保留本地图片，不影响提交荐书。</text>
+        <view class="option-row">
+          <view class="option {{realmTagIndex === index ? 'active' : ''}}" wx:for="{{realmTags}}" wx:key="*this" data-index="{{index}}" bindtap="onRealmTagChange">{{item}}</view>
         </view>
+      </view>
 
-        <button class="btn-primary" bindtap="onSubmit" loading="{{submitting}}">提交荐书</button>
-        <text class="micro">当前为规则基线评审，不是 AI 评分；有效性与质量分开判断，理由不设字数门槛。</text>
+      <!-- ⑦ 封面图片 -->
+      <view class="field-block">
+        <view class="field-label">
+          <text class="field-num">⑦</text><text>封面图片</text>
+          <text class="field-hint">选填</text>
+        </view>
+        <button class="btn-ghost cover-btn" bindtap="onChooseCover" loading="{{coverUploading}}">
+          {{coverLocalPath ? '已选择封面 · 点击更换' : '点击上传封面'}}
+        </button>
+        <image wx:if="{{coverLocalPath}}" class="cover-preview" src="{{coverLocalPath}}" mode="aspectFill"></image>
+      </view>
+    </view>
+
+    <!-- 固定底栏 -->
+    <view class="bottom-bar">
+      <view class="bottom-note">
+        <text>写得短也可发布</text>
+        <text>无字数门槛</text>
+      </view>
+      <button class="btn-primary submit-btn" bindtap="onSubmit" loading="{{submitting}}">提交评审 ›</button>
+    </view>
+  </block>
+
+  <!-- ===== 评审中 ===== -->
+  <block wx:if="{{phase === 'reviewing'}}">
+    <text class="page-title">荐书</text>
+    <view class="card reviewing">
+      <text class="review-icon">◌</text>
+      <text class="reviewing-title">评审进行中…</text>
+      <text class="reviewing-desc">正在按五维度生成评分依据</text>
+    </view>
+  </block>
+
+  <!-- ===== 结果态 ===== -->
+  <block wx:if="{{phase === 'result'}}">
+    <text class="page-title">评审结果</text>
+    <text class="page-sub">规则基线评审 · 非 AI 正式评分</text>
+
+    <!-- invalid：校验失败 -->
+    <view class="result-card error-card" wx:if="{{resultMode === 'invalid'}}">
+      <text class="result-title">有效性未通过</text>
+      <text class="error-text" wx:for="{{validityReasons}}" wx:key="*this">检出问题：{{item}}。请修改后重新提交，本次不计入成长。</text>
+    </view>
+
+    <!-- human：人工复核 -->
+    <view class="result-card" wx:if="{{resultMode === 'human'}}">
+      <text class="result-title">已保存，待人工复核</text>
+      <text class="result-desc">这条荐书暂不晋升，稍后给你结果。规则基线未能给出稳定判断。</text>
+    </view>
+
+    <!-- revise：需修改 -->
+    <view class="result-card" wx:if="{{resultMode === 'revise'}}">
+      <view class="tag-row">
+        <text class="tag ok">有效性通过</text>
+        <text class="tag warn">需修改后重交</text>
+      </view>
+      <text class="result-desc" wx:for="{{validityReasons}}" wx:key="*this">{{item}}</text>
+      <text class="result-desc">补一个你自己的具体例子会更好。</text>
+    </view>
+
+    <!-- passed：通过 -->
+    <block wx:if="{{resultMode === 'passed' && reviewView}}">
+      <view class="result-card">
+        <view class="tag-row">
+          <text class="tag ok">有效 · 可发布</text>
+          <text class="tag">{{reviewView.grade}} · {{reviewView.totalScore}} 分</text>
+        </view>
+        <text class="result-desc">主要优点：{{reviewView.reason}}</text>
+        <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this">改进建议：{{item}}</view>
+        <!-- 五维评分：默认收起（设计稿第二轮修订项） -->
+        <view class="expand-row" bindtap="toggleScores">
+          <text>{{showScores ? '收起五维详细评分' : '展开五维详细评分'}}</text>
+          <text class="expand-arrow">{{showScores ? '⌃' : '⌄'}}</text>
+        </view>
+        <block wx:if="{{showScores}}">
+          <text class="score-note">每项 20 分 · 含评分依据</text>
+          <view class="score-row" wx:for="{{reviewView.dimensions}}" wx:key="key">
+            <text class="score-label">{{item.label}}</text>
+            <view class="score-bar"><view class="score-fill" style="width: {{item.score * 5}}%"></view></view>
+            <text class="score-value">{{item.score}}</text>
+          </view>
+        </block>
+        <text class="footnote">提问质量 {{reviewView.questionScore}} 分 · 相关性/具体性/启发性/反思性/独立性五项加权。当前为本地规则模拟，尚未接入真实 AI 评审。</text>
+      </view>
+
+      <view class="result-card promote-card" wx:if="{{promotedRealm}}">
+        <text class="result-title">境界晋升：{{promotedRealm}}</text>
+        <text class="result-desc">规则基线预评估，AI 测试集验证前不正式授予。</text>
+        <text class="link" bindtap="goHonor">查看晋升详情 ›</text>
+      </view>
     </block>
 
-    <block wx:else>
-        <text class="eyebrow">评审结果</text>
-        <text class="hero-title">{{validityStatus === 'valid' ? '已记录这次荐书' : '需要修改后重交'}}</text>
-
-        <view class="card">
-            <text class="section-title">基础检查</text>
-            <text class="muted" wx:for="{{validityReasons}}" wx:key="*this">{{item}}</text>
-        </view>
-
-        <view class="card" wx:if="{{reviewView}}">
-            <view class="list-item">
-                <text class="section-title">规则基线评审</text>
-                <text class="tag">{{reviewView.totalScore}} 分 · {{reviewView.grade}}</text>
-            </view>
-            <view class="score-row" wx:for="{{reviewView.dimensions}}" wx:key="key">
-                <text class="muted">{{item.label}}</text>
-                <view class="score-bar"><view class="score-fill" style="width: {{item.score * 5}}%"></view></view>
-                <text class="micro">{{item.score}}</text>
-            </view>
-            <view class="divider"></view>
-            <text class="muted">{{reviewView.reason}}</text>
-            <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this">· {{item}}</view>
-            <view class="divider"></view>
-            <text class="micro">提问质量：{{reviewView.questionScore}} 分（≥80 计入提问匠人）</text>
-            <text class="micro">评审版本 {{reviewView.reviewVersion}} · 规则基线评审，非 AI 评分</text>
-        </view>
-
-        <view class="card" wx:if="{{promotedRealm}}">
-            <text class="section-title">境界晋升：{{promotedRealm}}</text>
-            <text class="muted" wx:if="{{provisionalRealm}}">当前为规则基线预评估，AI 测试集验证前不正式授予。</text>
-            <button class="btn-ghost" bindtap="goHonor">查看晋升详情</button>
-        </view>
-
-        <view class="card" wx:if="{{reviewView}}">
-            <text class="section-title">AI 参考分（影子模式）</text>
-            <button class="btn-ghost" bindtap="onAiShadow" loading="{{aiLoading}}">查看 AI 参考分</button>
-            <text class="micro">AI 结果只做对比展示，不写入评审记录，也不影响荣誉。</text>
-            <view wx:if="{{aiShadow}}">
-                <view class="divider"></view>
-                <view class="list-item"><text class="muted">规则基线</text><text class="muted">{{aiShadow.ruleTotal}} 分</text></view>
-                <view class="list-item"><text class="muted">AI 参考</text><text class="muted">{{aiShadow.aiTotal}} 分</text></view>
-                <view class="list-item"><text class="muted">差值</text><text class="muted">{{aiShadow.delta > 0 ? '+' : ''}}{{aiShadow.delta}} 分</text></view>
-                <text class="micro">{{aiShadow.note}}</text>
-            </view>
-        </view>
-
-        <button class="btn-primary" bindtap="resetForm">再荐一本书</button>
-    </block>
+    <button class="btn-primary again-btn" bindtap="resetForm">再荐一本书</button>
+  </block>
 </view>
