@@ -58,7 +58,6 @@ page {
   --radius: 12rpx;
   background: #F3EFE5;
   color: #282821;
-  border-left: 8rpx solid #A74335;
 }
 .page.skin-oriental .card {
   background: #FAF7EF;

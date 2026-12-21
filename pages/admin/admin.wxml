@@ -1,7 +1,9 @@
 <view class="page {{skinClass}}">
-    <text class="eyebrow">运营活动</text>
-    <text class="hero-title">活动管理</text>
-    <text class="micro">轻量工作区：列表 / 编辑 / 详情。编辑保存不改变活动状态。</text>
+    <view class="admin-header">
+        <text class="admin-eyebrow">运营活动</text>
+        <text class="admin-hero-title">活动管理</text>
+        <text class="micro">轻量工作区：预设模板 / 时间冲突校验 / 确认弹窗。编辑保存不改变活动状态。</text>
+    </view>
 
     <text class="message" wx:if="{{message}}">{{message}}</text>
 
@@ -58,15 +60,28 @@
         </view>
 
         <view class="card">
+            <text class="section-title">快速预设模板</text>
+            <text class="micro">一键带入主题、标题和说明，创建草稿</text>
+            <view class="preset-grid">
+                <view class="preset-chip" wx:for="{{presets}}" wx:key="name" data-index="{{index}}" bindtap="applyPreset">{{item.name}}</view>
+            </view>
+        </view>
+
+        <view class="card">
             <text class="section-title">时间（左闭右开 [开始, 结束)）</text>
-            <view class="list-item">
-                <text class="muted">开始</text>
-                <input type="datetime" placeholder="选择开始时间" data-field="startAt" bindinput="onFieldInput" />
-            </view>
-            <view class="list-item">
-                <text class="muted">结束</text>
-                <input type="datetime" placeholder="选择结束时间" data-field="endAt" bindinput="onFieldInput" />
-            </view>
+            <picker mode="date" value="{{startDateStr}}" data-field="startAt" bindchange="onDatePick">
+                <view class="list-item">
+                    <text class="muted">开始日期</text>
+                    <text class="date-val">{{startDateStr || '点击选择'}} ›</text>
+                </view>
+            </picker>
+            <picker mode="date" value="{{endDateStr}}" data-field="endAt" bindchange="onDatePick">
+                <view class="list-item">
+                    <text class="muted">结束日期</text>
+                    <text class="date-val">{{endDateStr || '点击选择'}} ›</text>
+                </view>
+            </picker>
+            <text class="conflict-warn" wx:if="{{conflictWarning}}">{{conflictWarning}}</text>
         </view>
 
         <view class="card">

@@ -1,6 +1,5 @@
 <!-- 我的 · Gate2 视觉稿 A5。文案写死，data 只驱动动态值 -->
-<view class="page skin-classic {{skinClass}}">
-  <view class="build-tag">版本 {{buildTag}}</view>
+<view class="page skin-classic {{skinClass}}" data-version="{{buildTag}}">
 
   <!-- 0. 标题 -->
   <view class="page-head">
@@ -125,6 +124,7 @@
     <text class="section-sub">同一份荣誉数据，三种呈现；风格不代表等级</text>
     <view class="skin-row">
       <view class="skin-btn {{skinIndex === index ? 'active' : ''}}" wx:for="{{skins}}" wx:key="key" data-index="{{index}}" bindtap="onSkinChange">
+        <view class="skin-swatch-mini swatch-mini-{{item.key}}"></view>
         <text class="skin-name">{{item.name}}</text>
         <text class="skin-default" wx:if="{{index === 0}}">默认</text>
       </view>
@@ -132,9 +132,13 @@
     <text class="section-sub skin-note">切换皮肤只改变视觉表达，荣誉名称、条件、时间与版本完全一致。</text>
   </view>
 
-  <!-- 9. 云端同步（保留诊断入口） -->
+  <!-- 9. 云端同步与管理入口 -->
   <view class="sync-box">
     <text class="sync-text">{{syncText}}</text>
-    <button class="btn-ghost" bindtap="onSync" loading="{{syncing}}">立即同步</button>
+    <button class="btn-ghost sync-btn" bindtap="onSync" loading="{{syncing}}">立即同步</button>
+  </view>
+  <view class="profile-footer-meta">
+    <text class="admin-entry" bindtap="goAdmin">运营活动管理 ›</text>
+    <text class="version-subtle">{{buildTag}}</text>
   </view>
 </view>

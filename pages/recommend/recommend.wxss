@@ -16,12 +16,13 @@
 .field-hint { color: #9A958A; font-size: 20rpx; margin-left: auto; }
 .field-desc { display: block; color: #8A857A; font-size: 22rpx; margin: 10rpx 0 16rpx; }
 .field-input {
-  width: 100%; box-sizing: border-box; margin-top: 14rpx; padding: 18rpx 0;
-  border-bottom: 2rpx solid #E9E5DC; color: #282824; font-size: 28rpx;
+  display: block; width: 100%; height: 88rpx; box-sizing: border-box;
+  margin-top: 14rpx; padding: 0 4rpx; line-height: 44rpx;
+  border-bottom: 2rpx solid #E9E5DC; color: #282824; font-size: 30rpx;
 }
 .field-textarea {
-  width: 100%; box-sizing: border-box; min-height: 180rpx;
-  margin-top: 14rpx; padding: 20rpx; background: #FFFFFF;
+  display: block; width: 100%; box-sizing: border-box; height: 220rpx; min-height: 220rpx;
+  margin-top: 14rpx; padding: 20rpx 22rpx; line-height: 1.65; background: #FFFFFF;
   border: 2rpx solid #E9E5DC; border-radius: 16rpx;
   color: #282824; font-size: 27rpx; line-height: 1.7;
 }
@@ -60,6 +61,8 @@
 
 /* 结果态 */
 .result-card { margin-top: 28rpx; padding: 28rpx; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 24rpx; }
+.ai-shadow-card { border-color: #B8C7D8; background: #F7FAFD; }
+.ai-score-fill { background: #526477; }
 .error-card { background: #FBECE9; border-color: #E9B4AB; }
 .result-title { display: block; color: #282824; font-size: 30rpx; font-weight: 600; margin-bottom: 14rpx; }
 .error-text { display: block; color: #B23A2E; font-size: 24rpx; line-height: 1.7; }
@@ -68,7 +71,11 @@
 .tag { display: inline-block; padding: 4rpx 16rpx; margin-right: 12rpx; background: #F5EFE3; color: #7C5E1E; border-radius: 8rpx; font-size: 20rpx; }
 .tag.ok { background: #E8F2E9; color: #3F6E4E; }
 .tag.warn { background: #FBECE9; color: #B23A2E; }
-.suggest { margin-top: 12rpx; color: #6F6C64; font-size: 24rpx; line-height: 1.6; }
+.tag.muted-tag { background: #ECEFF2; color: #5E6873; }
+.ai-note { font-size: 23rpx; color: #5E6873; margin-top: 8rpx; }
+.suggest-box { margin-top: 18rpx; padding: 18rpx 20rpx; background: #FAF8F3; border-radius: 12rpx; border-left: 4rpx solid #D5C5A3; }
+.suggest-box-title { display: block; font-size: 22rpx; font-weight: 600; color: #7C5E1E; margin-bottom: 8rpx; }
+.suggest { margin-top: 6rpx; color: #5C5952; font-size: 23rpx; line-height: 1.65; }
 
 /* 五维评分：默认收起 */
 .expand-row {
@@ -76,8 +83,8 @@
   margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #E9E5DC;
   color: #7C5E1E; font-size: 24rpx; font-weight: 600;
 }
-.expand-arrow { width: 26rpx; height: 26rpx; transform: rotate(180deg); }
-.expand-arrow.up { transform: rotate(0deg); }
+.expand-arrow { width: 26rpx; height: 26rpx; transform: rotate(90deg); transition: transform 0.2s ease; }
+.expand-arrow.up { transform: rotate(-90deg); }
 .result-label { color: #7C5E1E; font-weight: 600; }
 .score-note { display: block; color: #9A958A; font-size: 20rpx; margin: 16rpx 0 8rpx; }
 .score-row { display: flex; flex-direction: row; align-items: center; margin-top: 14rpx; }
@@ -92,7 +99,9 @@
 
 /* ===== 三套皮肤：结构级差异 ===== */
 /* 东方修仙风 */
-.page.skin-oriental { background: #F3EFE5; border-left: 10rpx solid #A74335; padding-left: 28rpx; }
+.page.skin-oriental { background: #F3EFE5; }
+.skin-oriental .suggest-box { background: #F4E7E2; border-left-color: #A74335; border-radius: 4rpx; }
+.skin-oriental .suggest-box-title { color: #8F382B; }
 .skin-oriental .page-title { color: #8F382B; letter-spacing: 12rpx; }
 .skin-oriental .field-label > text:nth-child(2), .skin-oriental .result-title { color: #282821; letter-spacing: 2rpx; }
 .skin-oriental .field-input, .skin-oriental .field-textarea, .skin-oriental .option, .skin-oriental .card, .skin-oriental .result-card, .skin-oriental .cover-btn { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
@@ -118,11 +127,12 @@
 
 /* ===== 搜索图书入口 + 已选书籍卡 ===== */
 .btn-search-book {
-  display: flex; align-items: center; gap: 12rpx; width: 100%; text-align: left;
+  display: flex; align-items: center; justify-content: flex-start; gap: 12rpx;
+  width: 100%; min-height: 88rpx; box-sizing: border-box; text-align: left; white-space: normal;
   background: #F5EFE3; color: #7C5E1E;
   border: 2rpx solid #E4D8BE; border-radius: 12rpx;
-  padding: 16rpx 20rpx; margin-bottom: 14rpx;
-  font-size: 26rpx; font-weight: 600; line-height: 1.4;
+  padding: 18rpx 22rpx; margin-bottom: 14rpx;
+  font-size: 27rpx; font-weight: 600; line-height: 1.5;
 }
 .picked-book { display: flex; align-items: center; gap: 20rpx; margin-top: 16rpx; padding: 16rpx; background: #FAF7EF; border: 2rpx solid #EDE6D6; border-radius: 14rpx; }
 .picked-cover { width: 80rpx; height: 108rpx; border-radius: 4rpx 8rpx 8rpx 4rpx; flex-shrink: 0; color: #FFFFFF; font-size: 18rpx; font-weight: 700; padding: 10rpx 8rpx; box-sizing: border-box; overflow: hidden; line-height: 1.2; box-shadow: inset 4rpx 0 0 rgba(0,0,0,.12); }

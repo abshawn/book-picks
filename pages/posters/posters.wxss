@@ -1,10 +1,44 @@
-.book-item {
-  padding: 20rpx 0;
-  border-bottom: 2rpx solid var(--line);
+/* 书单海报页：真实版式缩略 Mockup + 三皮肤结构差异 */
+.poster-hero {
+  margin-bottom: 12rpx;
+}
+.poster-eyebrow {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 8rpx;
+  color: #7C5E1E;
+  margin-bottom: 10rpx;
+}
+.poster-hero-title {
+  display: block;
+  font-size: 46rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 2rpx;
+  color: #282824;
+  margin-bottom: 12rpx;
+}
+.poster-hero-sub {
+  display: block;
+  font-size: 23rpx;
+  line-height: 1.65;
+  color: #6F6C64;
 }
 
+.card-head-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.book-item {
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #E9E5DC;
+}
+.book-item:last-child { border-bottom: none; }
 .book-item.selected {
-  color: var(--accent-strong);
+  color: #7C5E1E;
 }
 
 .mini {
@@ -17,7 +51,9 @@
 .poster-canvas {
   width: 750rpx;
   height: 1000rpx;
-  margin-top: 24rpx;
+  position: fixed;
+  left: -9999rpx;
+  top: -9999rpx;
 }
 
 .poster-hidden {
@@ -31,6 +67,224 @@
 .poster-preview {
   width: 100%;
   margin-top: 24rpx;
-  border: 2rpx solid var(--line);
-  border-radius: var(--radius);
+  border: 2rpx solid #E9E5DC;
+  border-radius: 20rpx;
+  box-shadow: 0 12rpx 32rpx rgba(40, 40, 36, 0.08);
 }
+
+.template-status { display: block; margin-top: 12rpx; }
+.preview-notice { display: block; margin: 16rpx 0 14rpx; text-align: center; }
+.honor-picker-wrap { display: flex; flex-direction: column; gap: 8rpx; padding: 8rpx 0; }
+.honor-picker { color: #7C5E1E; font-size: 24rpx; padding: 8rpx 0; }
+
+/* ========== 模板网格 & 真实竖版 Mockup 模型 ========== */
+.template-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+.template-card {
+  width: 48%;
+  box-sizing: border-box;
+  min-width: 0;
+  margin-bottom: 20rpx;
+  padding: 14rpx;
+  border: 2rpx solid #E9E5DC;
+  border-radius: 20rpx;
+  background: #FFFFFF;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.template-card.selected {
+  border-color: #A88750;
+  box-shadow: 0 6rpx 18rpx rgba(168, 135, 80, 0.18);
+  background: #FDFBF7;
+}
+.template-card.is-disabled {
+  opacity: 0.72;
+}
+.template-name {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #282824;
+  margin-bottom: 4rpx;
+}
+.template-desc {
+  display: block;
+  font-size: 20rpx;
+  line-height: 1.45;
+  color: #8A857A;
+}
+
+/* 3:4 比例缩略海报画框 */
+.mockup-frame {
+  position: relative;
+  height: 236rpx;
+  padding: 18rpx 16rpx;
+  margin-bottom: 14rpx;
+  box-sizing: border-box;
+  border-radius: 12rpx;
+  background: #FAF8F3;
+  border: 1rpx solid #E5DFD2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 4rpx #FAF8F3, inset 0 0 0 5rpx rgba(168, 135, 80, 0.22);
+}
+.mk-badge {
+  position: absolute;
+  top: 10rpx;
+  right: 10rpx;
+  z-index: 2;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: rgba(111, 108, 100, 0.85);
+  color: #FFFFFF;
+  font-size: 16rpx;
+  line-height: 1.4;
+}
+
+/* 通用 Mockup 元素 */
+.mk-kicker { width: 44rpx; height: 6rpx; border-radius: 3rpx; background: #A88750; margin-bottom: 14rpx; opacity: 0.85; }
+.mk-cover-box {
+  width: 68rpx;
+  height: 82rpx;
+  border-radius: 3rpx 6rpx 6rpx 3rpx;
+  background: linear-gradient(135deg, #8A6C3C 0%, #6D5229 100%);
+  position: relative;
+  margin-bottom: 12rpx;
+  box-shadow: 2rpx 4rpx 8rpx rgba(40, 40, 36, 0.14);
+}
+.mk-cover-spine { position: absolute; left: 6rpx; top: 0; bottom: 0; width: 3rpx; background: rgba(255, 255, 255, 0.28); }
+.mk-line { height: 7rpx; border-radius: 3rpx; background: #D7D1C5; margin-bottom: 7rpx; }
+.mk-line-lg { width: 78%; height: 11rpx; background: #4B4840; }
+.mk-line-sm { width: 46%; height: 6rpx; background: #C8C1B4; }
+.mk-line-full { width: 100%; }
+.mk-line-mid { width: 76%; }
+.mk-line-center-lg { width: 64%; height: 10rpx; background: #4B4840; margin: 0 auto 8rpx; }
+.mk-line-center-sm { width: 42%; height: 6rpx; background: #C8C1B4; margin: 0 auto 10rpx; }
+.mk-quote-lines { margin-top: 6rpx; }
+
+/* 身份卡 Mockup */
+.mk-id-kicker { width: 36rpx; height: 5rpx; background: #A88750; margin: 4rpx auto 12rpx; border-radius: 3rpx; }
+.mk-seal-monogram {
+  width: 58rpx;
+  height: 58rpx;
+  margin: 0 auto 12rpx;
+  border-radius: 10rpx;
+  border: 2rpx solid #A88750;
+  background: #F5EFE3;
+  color: #7C5E1E;
+  font-size: 28rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mk-id-divider { height: 1rpx; background: #E1DACA; margin: 6rpx 10rpx 10rpx; }
+.mk-id-chips { display: flex; justify-content: center; gap: 10rpx; }
+.mk-chip { width: 44rpx; height: 14rpx; border-radius: 4rpx; background: #EFE8D9; }
+
+/* 榜单型 Mockup */
+.mk-rank-ribbon {
+  align-self: flex-start;
+  padding: 2rpx 10rpx;
+  margin-bottom: 12rpx;
+  border-radius: 4rpx;
+  background: #A74335;
+  color: #FFFFFF;
+  font-size: 16rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.mk-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-bottom: 12rpx;
+  padding-bottom: 8rpx;
+  border-bottom: 1rpx solid #EAE4D8;
+}
+.mk-rank-num { font-size: 20rpx; font-weight: 700; color: #A88750; width: 20rpx; text-align: center; flex-shrink: 0; }
+.mk-rank-bars { flex: 1; min-width: 0; }
+
+/* 清单型 Mockup */
+.mk-list-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14rpx; }
+.mk-list-pill {
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  background: #EFE7D6;
+  color: #7C5E1E;
+  font-size: 16rpx;
+  font-weight: 600;
+}
+.mk-list-dot { width: 10rpx; height: 10rpx; border-radius: 50%; background: #A88750; opacity: 0.65; }
+.mk-list-row { display: flex; align-items: center; gap: 10rpx; margin-bottom: 13rpx; }
+.mk-spine-dot { width: 14rpx; height: 22rpx; border-radius: 3rpx; background: #8A6C3C; flex-shrink: 0; }
+.mk-spine-alt { background: #A74335; opacity: 0.78; }
+
+/* 底部页脚 + 二维码示意 */
+.mk-footer {
+  margin-top: auto;
+  padding-top: 8rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.mk-foot-line { width: 64rpx; height: 5rpx; border-radius: 3rpx; background: #D8D1C4; }
+.mk-qr {
+  width: 26rpx;
+  height: 26rpx;
+  border-radius: 4rpx;
+  border: 2rpx solid #C9C1B2;
+  background: repeating-linear-gradient(45deg, #D5CFC2, #D5CFC2 3rpx, #FAF8F3 3rpx, #FAF8F3 6rpx);
+}
+
+/* 模板细节区分 */
+.mockup-frame.mk-t3 { border-style: dashed; background: #F5F3EE; box-shadow: none; }
+.mockup-frame.mk-t7 .mk-rank-ribbon, .mockup-frame.mk-t8 .mk-rank-ribbon { background: #8E7F6B; }
+.mockup-frame.mk-t9 { box-shadow: inset 0 0 0 5rpx #FAF8F3, inset 0 0 0 7rpx rgba(168, 135, 80, 0.45); }
+.mockup-frame.mk-t9 .mk-rank-ribbon { background: #7C5E1E; }
+.mockup-frame.mk-t10 { background: #FCF9F2; }
+
+/* ========== 三套皮肤结构级差异 ========== */
+.page.skin-oriental { background: #F3EFE5; }
+.page.skin-oriental .poster-eyebrow { color: #A74335; letter-spacing: 12rpx; }
+.page.skin-oriental .poster-hero-title { color: #8F382B; letter-spacing: 6rpx; }
+.page.skin-oriental .card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.page.skin-oriental .book-item.selected { border-left: 6rpx solid #A74335; padding-left: 18rpx; color: #8F382B; }
+.page.skin-oriental .template-card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
+.page.skin-oriental .template-card.selected { border-color: #A74335; box-shadow: 0 6rpx 16rpx rgba(167, 67, 53, 0.14); }
+.page.skin-oriental .mockup-frame {
+  border-radius: 4rpx;
+  background: #F6F1E6;
+  border-color: #DFD5C3;
+  box-shadow: inset 0 0 0 4rpx #F6F1E6, inset 0 0 0 5rpx rgba(167, 67, 53, 0.25);
+}
+.page.skin-oriental .mk-cover-box { background: linear-gradient(135deg, #A74335 0%, #7E2E24 100%); }
+.page.skin-oriental .mk-seal-monogram { background: #A74335; border-color: #A74335; color: #FFFFFF; border-radius: 4rpx; }
+.page.skin-oriental .mk-kicker, .page.skin-oriental .mk-list-dot, .page.skin-oriental .mk-spine-dot { background: #A74335; }
+.page.skin-oriental .mk-list-pill { background: #F4E7E2; color: #8F382B; }
+.page.skin-oriental .mk-rank-num { color: #A74335; }
+.page.skin-oriental .mk-rank-ribbon { background: #8F382B; border-radius: 2rpx; }
+.page.skin-oriental .mockup-frame.mk-t7 .mk-rank-ribbon, .page.skin-oriental .mockup-frame.mk-t8 .mk-rank-ribbon { background: #8E7F6B; }
+.page.skin-oriental .honor-picker { color: #8F382B; }
+
+.page.skin-minimal { background: #FFFFFF; }
+.page.skin-minimal .poster-eyebrow { color: #43536A; letter-spacing: 4rpx; }
+.page.skin-minimal .poster-hero-title { color: #202124; font-size: 56rpx; letter-spacing: 0; font-weight: 700; }
+.page.skin-minimal .card { background: #FFFFFF; border-radius: 0; border: none; border-bottom: 2rpx solid #EEEEEE; padding-left: 0; padding-right: 0; }
+.page.skin-minimal .book-item.selected { border-bottom: 4rpx solid #43536A; color: #202124; }
+.page.skin-minimal .btn-primary { background: transparent; color: #202124; border-radius: 0; border-bottom: 4rpx solid #43536A; font-weight: 700; }
+.page.skin-minimal .template-card { border-radius: 4rpx; background: #FFFFFF; border-color: #E6E8EB; box-shadow: none; }
+.page.skin-minimal .template-card.selected { border-color: #43536A; box-shadow: inset 0 -4rpx #43536A; }
+.page.skin-minimal .mockup-frame { background: #FAFAFA; border: 1rpx solid #E6E8EB; border-radius: 2rpx; box-shadow: none; }
+.page.skin-minimal .mk-cover-box { background: linear-gradient(135deg, #526477 0%, #374657 100%); border-radius: 2rpx; }
+.page.skin-minimal .mk-seal-monogram { background: #EEF1F4; border: none; border-radius: 50%; color: #43536A; }
+.page.skin-minimal .mk-kicker, .page.skin-minimal .mk-list-dot, .page.skin-minimal .mk-spine-dot { background: #43536A; }
+.page.skin-minimal .mk-list-pill { background: #EEF1F4; color: #43536A; border-radius: 2rpx; }
+.page.skin-minimal .mk-rank-num { color: #43536A; }
+.page.skin-minimal .mk-rank-ribbon { background: #43536A; border-radius: 2rpx; }
+.page.skin-minimal .mockup-frame.mk-t7 .mk-rank-ribbon, .page.skin-minimal .mockup-frame.mk-t8 .mk-rank-ribbon { background: #8A939E; }
+.page.skin-minimal .honor-picker { color: #43536A; }

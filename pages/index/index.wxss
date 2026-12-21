@@ -53,11 +53,12 @@
 .stat-note { display:block; font-size:25rpx; color:#6B6C70; margin-top:24rpx; line-height:1.6; }
 /* 典雅/东方：Card + RealmBadge */
 .card { background:#FFFFFF; border:2rpx solid #E9E5DC; border-radius:28rpx; padding:28rpx 32rpx; }
-.realm-badge { width:88rpx; height:88rpx; border-radius:22rpx; background:#F5EFE3; border:2rpx solid #A88750; display:flex; align-items:center; justify-content:center; flex-shrink:0; float:left; margin-right:28rpx; }
+.mine-row { display:flex; align-items:flex-start; gap:24rpx; }
+.realm-badge { width:88rpx; height:88rpx; border-radius:22rpx; background:#F5EFE3; border:2rpx solid #A88750; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .realm-badge-text { font-size:26rpx; font-weight:700; letter-spacing:2rpx; color:#7C5E1E; }
-.mine-body { flex:1; }
+.mine-body { flex:1; min-width:0; }
 .mine-title { display:block; font-size:28rpx; font-weight:600; color:#282824; }
-.mine-sub { display:block; font-size:24rpx; color:#6F6C65; margin-top:6rpx; }
+.mine-sub { display:block; font-size:24rpx; color:#6F6C65; margin-top:8rpx; line-height:1.65; }
 /* 空状态 */
 .empty-state { text-align:center; padding:68rpx 36rpx; }
 .empty-icon { width:108rpx; height:108rpx; border-radius:50%; background:#F5EFE3; margin:0 auto 28rpx; }
@@ -106,9 +107,11 @@
 .page.skin-oriental .activity-tag { color:#8F382B; }
 .page.skin-oriental .activity-title { color:#282821; }
 .page.skin-oriental .sec-title-text { color:#282821; }
-.page.skin-oriental .card { background:#FAF7EF; border-color:#E1DACA; border-radius:4rpx; }
+.page.skin-oriental .card { position:relative; background:#FAF7EF; border-color:#E1DACA; border-radius:4rpx; }
+.page.skin-oriental .card::before { content:''; position:absolute; top:10rpx; right:10rpx; width:16rpx; height:16rpx; border-top:2rpx solid #A74335; border-right:2rpx solid #A74335; opacity:.65; }
+.page.skin-oriental .card::after { content:''; position:absolute; bottom:10rpx; left:10rpx; width:16rpx; height:16rpx; border-bottom:2rpx solid #A74335; border-left:2rpx solid #A74335; opacity:.65; }
 .page.skin-oriental .realm-badge { background:#A74335; border:none; border-radius:4rpx; }
-.page.skin-oriental .realm-badge-text { color:#fff; letter-spacing:6rpx; }
+.page.skin-oriental .realm-badge-text { color:#fff; letter-spacing:4rpx; }
 .page.skin-oriental .mine-title { color:#282821; }
 .page.skin-oriental .mine-sub, .page.skin-oriental .empty-desc, .page.skin-oriental .empty-inline { color:#6D685D; }
 .page.skin-oriental .empty-icon { background:#F4E7E2; }

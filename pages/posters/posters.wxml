@@ -1,16 +1,74 @@
 <view class="page {{skinClass}}">
-    <text class="eyebrow">书单</text>
-    <text class="hero-title">把书变成一张可以分享的卡片</text>
-    <text class="micro">默认只显示境界与 1 枚自选专业荣誉，也可以全部关闭。不显示获奖人数、编号或稀缺比例。</text>
+    <view class="poster-hero">
+        <text class="poster-eyebrow">书单</text>
+        <text class="poster-hero-title">把书变成一张可以分享的卡片</text>
+        <text class="poster-hero-sub">默认只显示境界与 1 枚自选专业荣誉，也可以全部关闭。不显示获奖人数、编号或稀缺比例。</text>
+    </view>
 
     <view class="card">
-        <text class="section-title">选择模板</text>
-        <picker mode="selector" range="{{templates}}" range-key="name" value="{{templateIndex}}" bindchange="onTemplateChange">
-            <view class="list-item">
-                <text class="muted">{{templates[templateIndex].name}}</text>
-                <text class="micro">{{templates[templateIndex].desc}} · 点击更换</text>
+        <view class="card-head-row">
+            <text class="section-title">选择模板</text>
+            <text class="micro">预览真实版式比例</text>
+        </view>
+        <view class="template-grid">
+            <view class="template-card {{templateIndex === index ? 'selected' : ''}} {{item.disabled ? 'is-disabled' : ''}}" wx:for="{{templates}}" wx:key="id" data-index="{{index}}" bindtap="onTemplateChange">
+                <!-- 真实版式缩略 Mockup（3:4 竖版海报） -->
+                <view class="mockup-frame mk-{{item.id}}">
+                    <view class="mk-badge" wx:if="{{item.disabled}}">待开放</view>
+                    <!-- 单本主推型 t1 -->
+                    <block wx:if="{{item.kind === 'single'}}">
+                        <view class="mk-kicker"></view>
+                        <view class="mk-cover-box"><view class="mk-cover-spine"></view></view>
+                        <view class="mk-line mk-line-lg"></view>
+                        <view class="mk-line mk-line-sm"></view>
+                        <view class="mk-quote-lines">
+                            <view class="mk-line mk-line-full"></view>
+                            <view class="mk-line mk-line-mid"></view>
+                        </view>
+                        <view class="mk-footer"><view class="mk-foot-line"></view><view class="mk-qr"></view></view>
+                    </block>
+                    <!-- 身份卡型 t10 -->
+                    <block wx:elif="{{item.kind === 'identity'}}">
+                        <view class="mk-id-kicker"></view>
+                        <view class="mk-seal-monogram">荐</view>
+                        <view class="mk-line mk-line-center-lg"></view>
+                        <view class="mk-line mk-line-center-sm"></view>
+                        <view class="mk-id-divider"></view>
+                        <view class="mk-id-chips"><view class="mk-chip"></view><view class="mk-chip"></view></view>
+                        <view class="mk-footer"><view class="mk-foot-line"></view><view class="mk-qr"></view></view>
+                    </block>
+                    <!-- 榜单/年度型 t7/t8/t9 -->
+                    <block wx:elif="{{item.kind === 'rank'}}">
+                        <view class="mk-rank-ribbon">{{item.ribbon}}</view>
+                        <view class="mk-rank-row"><view class="mk-rank-num">1</view><view class="mk-rank-bars"><view class="mk-line mk-line-full"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-rank-row"><view class="mk-rank-num">2</view><view class="mk-rank-bars"><view class="mk-line mk-line-mid"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-rank-row"><view class="mk-rank-num">3</view><view class="mk-rank-bars"><view class="mk-line mk-line-full"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-footer"><view class="mk-foot-line"></view><view class="mk-qr"></view></view>
+                    </block>
+                    <!-- 清单型 t2/t3/t4/t5/t6 -->
+                    <block wx:else>
+                        <view class="mk-list-head">
+                            <view class="mk-list-pill">{{item.tag}}</view>
+                            <view class="mk-list-dot"></view>
+                        </view>
+                        <view class="mk-list-row"><view class="mk-spine-dot"></view><view class="mk-rank-bars"><view class="mk-line mk-line-full"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-list-row"><view class="mk-spine-dot mk-spine-alt"></view><view class="mk-rank-bars"><view class="mk-line mk-line-mid"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-list-row"><view class="mk-spine-dot"></view><view class="mk-rank-bars"><view class="mk-line mk-line-full"></view><view class="mk-line mk-line-sm"></view></view></view>
+                        <view class="mk-footer"><view class="mk-foot-line"></view><view class="mk-qr"></view></view>
+                    </block>
+                </view>
+                <text class="template-name">{{item.name}}</text>
+                <text class="template-desc">{{item.desc}}</text>
             </view>
-        </picker>
+        </view>
+        <text class="micro template-status">{{templateMessage}}</text>
+    </view>
+
+    <view class="card">
+        <text class="section-title">分享表达</text>
+        <view class="book-item {{expression === 'book' ? 'selected' : ''}}" data-value="book" bindtap="onExpressionChange"><text>以书为主角</text><text class="micro">书名与推荐理由作为画面重点</text></view>
+        <view class="book-item {{expression === 'question' ? 'selected' : ''}}" data-value="question" bindtap="onExpressionChange"><text>以提问为特色</text><text class="micro">展示这条荐书填写的问题；没有问题时会明确提示未填写</text></view>
+        <view class="book-item {{expression === 'profile' ? 'selected' : ''}}" data-value="profile" bindtap="onExpressionChange"><text>以档案为主角</text><text class="micro">突出荐书档案身份与真实书目</text></view>
     </view>
 
     <view class="card">
@@ -28,14 +86,21 @@
             <text class="muted">显示境界（{{realmLabel}}）</text>
             <button class="btn-ghost mini" bindtap="toggleRealm">{{showRealm ? '关闭' : '开启'}}</button>
         </view>
-        <view class="list-item" wx:if="{{honorLabel}}">
-            <text class="muted">显示专业荣誉（{{honorLabel}}）</text>
+        <view class="list-item" wx:if="{{professionalHonors.length}}">
+            <view class="honor-picker-wrap">
+                <text class="muted">自选专业荣誉</text>
+                <picker mode="selector" range="{{professionalHonors}}" range-key="name" value="{{honorIndex < 0 ? 0 : honorIndex}}" bindchange="onHonorChange">
+                    <view class="honor-picker">{{honorLabel || '选择一枚已获得荣誉'}} ›</view>
+                </picker>
+            </view>
             <button class="btn-ghost mini" bindtap="toggleHonor">{{showHonor ? '关闭' : '开启'}}</button>
         </view>
+        <text class="micro" wx:else>还没有已获得的专业荣誉；不会展示虚构荣誉。</text>
         <text class="micro">可全部关闭；不展示全局编号、获奖人数、稀缺比例与「你的第一步」。</text>
     </view>
 
-    <button class="btn-primary" bindtap="generate" loading="{{generating}}">生成分享卡</button>
+    <text class="micro preview-notice">{{previewNotice}}</text>
+    <button class="btn-primary" bindtap="generate" loading="{{generating}}" disabled="{{!templateAvailable}}">{{posterPath ? '重新生成预览' : '生成分享卡'}}</button>
 
     <!-- 新版 canvas 节点，旧版降级节点保持隐藏 -->
     <canvas type="2d" id="poster" class="poster-canvas"></canvas>
@@ -43,5 +108,5 @@
 
     <image wx:if="{{posterPath}}" src="{{posterPath}}" class="poster-preview" mode="widthFix" />
     <button wx:if="{{posterPath}}" class="btn-ghost" bindtap="saveToAlbum">保存到相册</button>
-    <text class="micro" wx:if="{{posterPath}}">分享到朋友圈：保存图片后手动发布。小程序码位置为占位，发布后替换。</text>
+    <text class="micro" wx:if="{{posterPath}}">分享到朋友圈：保存图片后手动发布。若小程序码服务不可用，图片会保留清楚的降级标识。</text>
 </view>

@@ -1,28 +1,40 @@
 <view class="page {{skinClass}}">
-    <text class="eyebrow">晋升记录</text>
-    <text class="hero-title">{{realmLabel}}</text>
-
-    <view class="card">
-        <text class="section-title">① 达到的条件</text>
-        <text class="muted">{{conditionText}}</text>
+    <text class="eyebrow">荣誉档案 · 境界证书</text>
+    <view class="ritual-banner" wx:if="{{hasHistory}}">
+        <text class="ritual-kicker">{{ritualKicker}}</text>
+        <text class="ritual-title">{{ritualTitle}}</text>
+        <text class="ritual-desc">{{ritualDesc}}</text>
+    </view>
+    <view class="certificate">
+        <view class="certificate-kicker">荐 书 荣 誉</view>
+        <view class="realm-seal">{{sealLabel}}</view>
+        <text class="certificate-title">{{realmLabel}} · 境界荣誉</text>
+        <text class="certificate-sub">{{grantStatus}}</text>
+        <text class="certificate-meta" wx:if="{{achievementDate}}">晋升于 {{achievementDate}} · 规则 {{ruleVersion}}</text>
+        <view class="certificate-divider"></view>
+        <text class="section-title">实际达到的条件 · 可追溯</text>
+        <view class="condition-row" wx:for="{{conditionRows}}" wx:key="label">
+            <text class="condition-mark">✓</text><text class="condition-label">{{item.label}}</text><text class="condition-value">{{item.value}}</text>
+        </view>
+        <view class="empty" wx:if="{{!hasHistory}}">完成第一条有效荐书后，这里会展示真实晋升条件和时间。</view>
+        <view class="representative" wx:if="{{representativeQuote}}">
+            <text class="representative-label">代表性荐书 · 引自你自己的理由</text>
+            <text class="representative-quote">“{{representativeQuote}}”</text>
+        </view>
+        <view class="empty" wx:if="{{hasHistory && !representativeQuote}}">没有找到晋升时点以前、可引用的有效荐书记录。</view>
     </view>
 
     <view class="card">
-        <text class="section-title">② 代表性贡献</text>
-        <text class="muted" wx:if="{{representativeQuote}}">{{representativeQuote}}</text>
-        <view class="empty" wx:else>晋升时将引用一条最能说明你长期荐书的理由原文。</view>
-    </view>
-
-    <view class="card">
-        <text class="section-title">③ 当前境界分布</text>
+        <text class="section-title">荣誉分布</text>
         <text class="muted">{{distributionText}}</text>
         <text class="micro">样本不足时不展示占比、获奖人数或稀缺比例。</text>
     </view>
 
     <view class="card" wx:if="{{hasHistory}}">
-        <text class="section-title">④ 记录</text>
-        <text class="muted">晋升记录与规则版本已保存，历史荣誉不因规则调整而失效。</text>
+        <text class="section-title">晋升记录与规则留痕</text>
+        <text class="muted">晋升记录与规则版本已保存，历史荣誉永久保留，不因规则调整而失效。</text>
     </view>
 
+    <button class="btn-primary" bindtap="goShare">生成荣誉分享图</button>
     <button class="btn-ghost" bindtap="goBack">返回</button>
 </view>

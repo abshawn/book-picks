@@ -3,8 +3,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const repository_1 = require("../../services/repository");
 const types_1 = require("../../models/types");
 const rules_1 = require("../../constants/rules");
+const skin_1 = require("../../services/skin");
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.3 · 12-03';
+const BUILD_TAG = 'v2.5 · 12-20';
 /** 皮肤 → 图标色调（对应 styles/icons.wxss 的 ico-*-<tone>） */
 const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKIN_OPTIONS = [
@@ -129,12 +130,7 @@ Page({
         this.applyNavBar(skin);
     },
     applyNavBar(skin) {
-        const option = SKIN_OPTIONS.find((s) => s.key === skin) || SKIN_OPTIONS[0];
-        try {
-            wx.setNavigationBarColor({ frontColor: '#000000', backgroundColor: option.bar });
-            wx.setBackgroundColor({ backgroundColor: option.bg });
-        }
-        catch (e) { /* 低版本忽略 */ }
+        (0, skin_1.applySkinChrome)(skin);
     },
     onSkinChange(e) {
         const index = Number(e.currentTarget.dataset.index);
@@ -158,7 +154,9 @@ Page({
     },
     goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
     goRecommendFor(e) {
-        // 次级入口：跳转荐书页，对象由用户在表单里选（设计稿：主题 ≠ 对象）
+        const audience = e.currentTarget.dataset.audience;
+        const allowed = ['child', 'parent', 'friend'];
+        wx.setStorageSync('recommendAudience', allowed.includes(audience) ? audience : 'friend');
         wx.switchTab({ url: '/pages/recommend/recommend' });
     },
     goProfile() { wx.switchTab({ url: '/pages/profile/profile' }); },

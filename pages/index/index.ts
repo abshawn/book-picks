@@ -1,9 +1,10 @@
 import { repo } from '../../services/repository';
 import { SKIN_LABELS, Skin, Realm, Honor } from '../../models/types';
 import { REALM_ORDER, REALM_RULES, REVIEW_VERSION } from '../../constants/rules';
+import { applySkinChrome } from '../../services/skin';
 
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.3 · 12-03';
+const BUILD_TAG = 'v2.5 · 12-20';
 
 interface StatItem { value: string; label: string; }
 interface SkinOption {
@@ -190,11 +191,7 @@ Page<IndexData, IndexMethods>({
   },
 
   applyNavBar(skin: Skin) {
-    const option = SKIN_OPTIONS.find((s) => s.key === skin) || SKIN_OPTIONS[0];
-    try {
-      wx.setNavigationBarColor({ frontColor: '#000000', backgroundColor: option.bar });
-      wx.setBackgroundColor({ backgroundColor: option.bg });
-    } catch (e) { /* 低版本忽略 */ }
+    applySkinChrome(skin);
   },
 
   onSkinChange(e: any) {
@@ -216,7 +213,9 @@ Page<IndexData, IndexMethods>({
 
   goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
   goRecommendFor(e: any) {
-    // 次级入口：跳转荐书页，对象由用户在表单里选（设计稿：主题 ≠ 对象）
+    const audience = e.currentTarget.dataset.audience;
+    const allowed = ['child', 'parent', 'friend'];
+    wx.setStorageSync('recommendAudience', allowed.includes(audience) ? audience : 'friend');
     wx.switchTab({ url: '/pages/recommend/recommend' });
   },
   goProfile() { wx.switchTab({ url: '/pages/profile/profile' }); },

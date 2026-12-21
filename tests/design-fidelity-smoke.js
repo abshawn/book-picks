@@ -58,7 +58,7 @@ check('荐书页评审态与固定底栏', () => {
 });
 
 console.log('=== 三套皮肤组件分支 ===');
-['pages/index/index.wxss', 'pages/profile/profile.wxss', 'pages/recommend/recommend.wxss'].forEach((f) => {
+['pages/index/index.wxss', 'pages/recommend/recommend.wxss', 'pages/posters/posters.wxss', 'pages/profile/profile.wxss', 'pages/honor/honor.wxss'].forEach((f) => {
   check(f.split('/').pop() + ' 有三套皮肤分支', () => {
     const s = read(f);
     assert(s.includes('skin-oriental') && s.includes('skin-minimal'), '皮肤分支不全');

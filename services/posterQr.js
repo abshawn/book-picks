@@ -21,12 +21,19 @@ async function getPosterQrLocalPath(scene) {
             data: { scene },
         });
         const result = res && res.result;
-        if (!result || !result.ok || !result.fileID)
+        if (!result || !result.ok || !result.fileID) {
+            console.warn('[posterQr] 云函数未返回有效 fileID:', result);
             return '';
+        }
         const download = await wx.cloud.downloadFile({ fileID: result.fileID });
-        return download && download.tempFilePath ? download.tempFilePath : '';
+        if (!download || !download.tempFilePath) {
+            console.warn('[posterQr] 下载小程序码失败:', download);
+            return '';
+        }
+        return download.tempFilePath;
     }
     catch (err) {
+        console.warn('[posterQr] 获取小程序码异常:', err);
         return '';
     }
 }

@@ -1,7 +1,7 @@
 import { CatalogBook, featuredBooks } from '../../constants/bookCatalog';
 import { searchBooksOnline, normalizeRemoteBooks } from '../../services/bookSearch';
 
-const BUILD_TAG = 'v2.2 · 12-03';
+const BUILD_TAG = 'v2.4 · 12-07';
 
 interface BookView extends CatalogBook { key: string; }
 

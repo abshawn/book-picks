@@ -4,7 +4,9 @@ const types_1 = require("../../models/types");
 const repository_1 = require("../../services/repository");
 const rules_1 = require("../../constants/rules");
 const utils_1 = require("../../services/utils");
-const BUILD_TAG = 'v2.3 · 12-03';
+const cloudSync_1 = require("../../services/cloudSync");
+const skin_1 = require("../../services/skin");
+const BUILD_TAG = 'v2.5 · 12-20';
 const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKINS = [
     { key: 'classic', name: '典雅', label: '典雅荣誉风' },
@@ -86,11 +88,19 @@ Page({
         let gap = '已达最高境界，继续写下你的荐书。';
         if (next) {
             const parts = [];
-            parts.push(`有效 ${effective.length} / ${next.effectiveCount} ${effective.length >= next.effectiveCount ? '✓' : '·'}`);
-            parts.push(`良好 ${good.length} / ${next.goodCount} ${good.length >= next.goodCount ? '✓' : '·'}`);
-            parts.push(`均分 ${avg} / 85 ${avg >= 85 ? '✓' : '·'}`);
-            parts.push(`覆盖 ${coverage} / ${next.audienceCoverage} 类 ${coverage >= next.audienceCoverage ? '✓' : '·'}`);
-            gap = `下一境界 · ${next.realm}还差什么：${parts.join(' · ')}。`;
+            parts.push(`有效 ${effective.length}/${next.effectiveCount}${effective.length >= next.effectiveCount ? ' ✓' : ''}`);
+            if (next.goodCount > 0)
+                parts.push(`良好 ${good.length}/${next.goodCount}${good.length >= next.goodCount ? ' ✓' : ''}`);
+            if (next.minQualityBand && next.minQualityBand.includes('优秀')) {
+                parts.push(`均分 ${avg}/85${avg >= 85 ? ' ✓' : ''}`);
+            }
+            else if (next.minQualityBand && next.minQualityBand.includes('良好')) {
+                parts.push(`均分 ${avg}/70${avg >= 70 ? ' ✓' : ''}`);
+            }
+            if (next.audienceCoverage > 0) {
+                parts.push(`覆盖 ${coverage}/${next.audienceCoverage} 类${coverage >= next.audienceCoverage ? ' ✓' : ''}`);
+            }
+            gap = `距离「${next.realm}」还需：${parts.join(' · ')}`;
         }
         const realmHonors = honors.filter((h) => h && h.category === 'realm').map(toHonorView);
         const professional = honors.filter((h) => h && h.category === 'professional').map(toHonorView);
@@ -127,10 +137,19 @@ Page({
             return { book: b.title, audience: aud[b.audience] || '朋友', grade };
         });
         const skin = (state.skin || 'classic');
+        (0, skin_1.applySkinChrome)(skin);
         const skinIndex = Math.max(0, SKINS.findIndex((s) => s.key === skin));
         const nick = state.profile && state.profile.nickName ? state.profile.nickName : '我';
-        const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : Date.now();
-        const d = new Date(joined);
+        const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : 0;
+        const d = joined ? new Date(joined) : null;
+        const syncMeta = (0, cloudSync_1.readSyncMeta)();
+        const syncText = syncMeta.lastError
+            ? `同步失败：${syncMeta.lastError}`
+            : syncMeta.updatedAt > syncMeta.lastSyncAt
+                ? '本地有更新，等待同步'
+                : syncMeta.lastSyncAt
+                    ? `已同步 ${(0, utils_1.formatDate)(syncMeta.lastSyncAt)}`
+                    : '尚未同步';
         this.setData({
             skinClass: `skin-${skin}`,
             isMinimal: skin === 'minimal',
@@ -139,7 +158,7 @@ Page({
             skinIndex,
             nickName: nick,
             initial: nick.slice(0, 1),
-            joinedText: `${realmNow} · 加入于 ${d.getFullYear()} 年 ${d.getMonth() + 1} 月`,
+            joinedText: d ? `${realmNow} · 加入于 ${d.getFullYear()} 年 ${d.getMonth() + 1} 月` : realmNow,
             effectiveCount: effective.length,
             goodCount: good.length,
             qualifiedQuestionCount: qualifiedQ,
@@ -152,6 +171,7 @@ Page({
             noHonor: !honors.length && !history.length,
             timeline,
             records,
+            syncText,
         });
     },
     onSkinChange(e) {
@@ -163,6 +183,7 @@ Page({
             repository_1.repo.setSkin(option.key);
         }
         catch (e) { /* 忽略 */ }
+        (0, skin_1.applySkinChrome)(option.key);
         this.setData({
             skinIndex: index,
             skinClass: `skin-${option.key}`,
@@ -174,6 +195,7 @@ Page({
     },
     goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
     goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+    goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
     noop() { },
     async onSync() {
         if (this.data.syncing)

@@ -2,8 +2,10 @@ import { SKIN_LABELS, Skin, Realm } from '../../models/types';
 import { repo } from '../../services/repository';
 import { REALM_ORDER, REALM_RULES } from '../../constants/rules';
 import { formatDate } from '../../services/utils';
+import { readSyncMeta } from '../../services/cloudSync';
+import { applySkinChrome } from '../../services/skin';
 
-const BUILD_TAG = 'v2.3 · 12-03';
+const BUILD_TAG = 'v2.5 · 12-20';
 const TONE_OF: Record<string, string> = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 
 interface SkinOption { key: Skin; name: string; label: string; }
@@ -55,6 +57,7 @@ interface ProfileMethods {
   onSkinChange(e: any): void;
   goHonor(): void;
   goPosters(): void;
+  goAdmin(): void;
   onSync(): void;
   noop(): void;
 }
@@ -143,11 +146,17 @@ Page<ProfileData, ProfileMethods>({
     let gap = '已达最高境界，继续写下你的荐书。';
     if (next) {
       const parts: string[] = [];
-      parts.push(`有效 ${effective.length} / ${next.effectiveCount} ${effective.length >= next.effectiveCount ? '✓' : '·'}`);
-      parts.push(`良好 ${good.length} / ${next.goodCount} ${good.length >= next.goodCount ? '✓' : '·'}`);
-      parts.push(`均分 ${avg} / 85 ${avg >= 85 ? '✓' : '·'}`);
-      parts.push(`覆盖 ${coverage} / ${next.audienceCoverage} 类 ${coverage >= next.audienceCoverage ? '✓' : '·'}`);
-      gap = `下一境界 · ${next.realm}还差什么：${parts.join(' · ')}。`;
+      parts.push(`有效 ${effective.length}/${next.effectiveCount}${effective.length >= next.effectiveCount ? ' ✓' : ''}`);
+      if (next.goodCount > 0) parts.push(`良好 ${good.length}/${next.goodCount}${good.length >= next.goodCount ? ' ✓' : ''}`);
+      if (next.minQualityBand && next.minQualityBand.includes('优秀')) {
+        parts.push(`均分 ${avg}/85${avg >= 85 ? ' ✓' : ''}`);
+      } else if (next.minQualityBand && next.minQualityBand.includes('良好')) {
+        parts.push(`均分 ${avg}/70${avg >= 70 ? ' ✓' : ''}`);
+      }
+      if (next.audienceCoverage > 0) {
+        parts.push(`覆盖 ${coverage}/${next.audienceCoverage} 类${coverage >= next.audienceCoverage ? ' ✓' : ''}`);
+      }
+      gap = `距离「${next.realm}」还需：${parts.join(' · ')}`;
     }
 
     const realmHonors = honors.filter((h) => h && h.category === 'realm').map(toHonorView);
@@ -188,10 +197,19 @@ Page<ProfileData, ProfileMethods>({
     });
 
     const skin = (state.skin || 'classic') as Skin;
+    applySkinChrome(skin);
     const skinIndex = Math.max(0, SKINS.findIndex((s) => s.key === skin));
     const nick = state.profile && state.profile.nickName ? state.profile.nickName : '我';
-    const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : Date.now();
-    const d = new Date(joined);
+    const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : 0;
+    const d = joined ? new Date(joined) : null;
+    const syncMeta = readSyncMeta();
+    const syncText = syncMeta.lastError
+      ? `同步失败：${syncMeta.lastError}`
+      : syncMeta.updatedAt > syncMeta.lastSyncAt
+        ? '本地有更新，等待同步'
+        : syncMeta.lastSyncAt
+          ? `已同步 ${formatDate(syncMeta.lastSyncAt)}`
+          : '尚未同步';
 
     this.setData({
       skinClass: `skin-${skin}`,
@@ -201,7 +219,7 @@ Page<ProfileData, ProfileMethods>({
       skinIndex,
       nickName: nick,
       initial: nick.slice(0, 1),
-      joinedText: `${realmNow} · 加入于 ${d.getFullYear()} 年 ${d.getMonth() + 1} 月`,
+      joinedText: d ? `${realmNow} · 加入于 ${d.getFullYear()} 年 ${d.getMonth() + 1} 月` : realmNow,
       effectiveCount: effective.length,
       goodCount: good.length,
       qualifiedQuestionCount: qualifiedQ,
@@ -214,6 +232,7 @@ Page<ProfileData, ProfileMethods>({
       noHonor: !honors.length && !history.length,
       timeline,
       records,
+      syncText,
     });
   },
 
@@ -222,6 +241,7 @@ Page<ProfileData, ProfileMethods>({
     const option = SKINS[index];
     if (!option) return;
     try { repo.setSkin(option.key); } catch (e) { /* 忽略 */ }
+    applySkinChrome(option.key);
     this.setData({
       skinIndex: index,
       skinClass: `skin-${option.key}`,
@@ -234,6 +254,7 @@ Page<ProfileData, ProfileMethods>({
 
   goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
   goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+  goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
   noop() { /* 占位 */ },
 
   async onSync() {

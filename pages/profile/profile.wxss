@@ -38,12 +38,13 @@
 /* 境界进度 */
 .realm-steps { display: flex; flex-direction: row; align-items: center; margin-top: 28rpx; }
 .realm-step { display: flex; flex-direction: row; align-items: center; flex: 1; }
-.step-dot { width: 24rpx; height: 24rpx; border-radius: 50%; background: #E9E5DC; flex-shrink: 0; }
-.realm-step.reached .step-dot { background: #A88750; }
+.realm-step:last-child { flex: 0 0 auto; }
+.step-dot { width: 22rpx; height: 22rpx; border-radius: 50%; background: transparent; border: 3rpx solid #CFC8B8; box-sizing: border-box; flex-shrink: 0; }
+.realm-step.reached .step-dot { background: #A88750; border-color: #A88750; }
 .realm-step.current .step-dot { box-shadow: 0 0 0 6rpx #F5EFE3; }
-.step-name { color: #8A857A; font-size: 22rpx; margin-left: 8rpx; }
+.step-name { color: #8A857A; font-size: 22rpx; margin-left: 8rpx; white-space: nowrap; }
 .realm-step.reached .step-name { color: #7C5E1E; font-weight: 600; }
-.step-bar { flex: 1; height: 4rpx; background: #E9E5DC; margin: 0 8rpx; }
+.step-bar { flex: 1; height: 3rpx; background: #E4DED2; margin: 0 10rpx; }
 .realm-step.reached .step-bar { background: #A88750; }
 .realm-now { display: block; color: #7C5E1E; font-size: 24rpx; margin-top: 20rpx; }
 .gap-box { margin-top: 16rpx; padding: 20rpx; background: #F5EFE3; border-radius: 16rpx; }
@@ -83,30 +84,44 @@
 /* 底部链接 + 皮肤 */
 .footer-links { margin-top: 40rpx; padding-top: 24rpx; border-top: 2rpx solid #E9E5DC; }
 .footer-link { color: #7C5E1E; font-size: 26rpx; }
-.skin-row { display: flex; flex-direction: row; margin-top: 20rpx; }
+.skin-row { display: flex; flex-direction: row; gap: 14rpx; margin-top: 20rpx; }
 .skin-btn {
-  flex: 1; position: relative; margin-right: 14rpx; padding: 22rpx 0;
+  flex: 1; position: relative; padding: 18rpx 14rpx;
   text-align: center; background: #FFFFFF; border: 2rpx solid #E9E5DC; border-radius: 16rpx;
 }
-.skin-btn.active { border-color: #A88750; border-width: 4rpx; background: #F5EFE3; }
-.skin-name { color: #282824; font-size: 26rpx; font-weight: 600; }
-.skin-default { position: absolute; top: 4rpx; right: 8rpx; color: #7C5E1E; font-size: 18rpx; }
+.skin-btn:last-child { margin-right: 0; }
+.skin-btn.active { border-color: #A88750; border-width: 3rpx; background: #FBF8F2; }
+.skin-swatch-mini { width: 100%; height: 40rpx; border-radius: 8rpx; margin-bottom: 10rpx; box-sizing: border-box; }
+.swatch-mini-classic { background: #F7F5F0; border: 2rpx solid #D5C5A3; }
+.swatch-mini-oriental { background: #F3EFE5; border: 2rpx solid #A74335; border-radius: 4rpx; }
+.swatch-mini-minimal { background: #FFFFFF; border: 2rpx solid #CFD6DE; border-radius: 2rpx; }
+.skin-name { color: #282824; font-size: 25rpx; font-weight: 600; }
+.skin-default { position: absolute; top: 6rpx; right: 8rpx; color: #7C5E1E; font-size: 18rpx; }
 .skin-note { margin-top: 16rpx; }
-.sync-box { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 48rpx; }
-.sync-text { color: #9A958A; font-size: 20rpx; }
+.sync-box { display: flex; flex-direction: row; align-items: center; justify-content: space-between; margin-top: 40rpx; padding-top: 24rpx; border-top: 2rpx solid #ECE8DF; }
+.sync-text { color: #8A857A; font-size: 22rpx; }
+.sync-btn { margin: 0; padding: 0 22rpx; line-height: 58rpx; font-size: 22rpx; }
 .btn-ghost { margin-top: 0; padding: 8rpx 20rpx; border: 2rpx solid #E9E5DC; border-radius: 12rpx; background: #FFFFFF; color: #6F6C64; font-size: 22rpx; }
+.profile-footer-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 24rpx; padding-bottom: 16rpx; }
+.admin-entry { font-size: 22rpx; color: #8A857A; }
+.version-subtle { font-size: 20rpx; color: #B4AEA2; }
 
 /* ===== 三套皮肤：结构级差异 ===== */
 /* 东方修仙风 */
-.page.skin-oriental { background: #F3EFE5; border-left: 10rpx solid #A74335; padding-left: 28rpx; }
+.page.skin-oriental { background: #F3EFE5; }
 .skin-oriental .page-title { color: #8F382B; letter-spacing: 12rpx; }
 .skin-oriental .card, .skin-oriental .stat-grid, .skin-oriental .honor-card { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
 .skin-oriental .avatar { background: #F4E7E2; border-color: #E1DACA; border-radius: 6rpx; }
 .skin-oriental .avatar-text, .skin-oriental .nickname { color: #8F382B; }
-.skin-oriental .stat-value, .skin-oriental .step-name, .skin-oriental .honor-name { color: #282821; }
-.skin-oriental .step-dot, .skin-oriental .step-bar { background: #A74335; }
-.skin-oriental .group-title, .skin-oriental .link, .skin-oriental .footer-link { color: #8F382B; }
-.skin-oriental .gap-box { background: #F4E7E2; }
+.skin-oriental .stat-value, .skin-oriental .honor-name { color: #282821; }
+.skin-oriental .step-dot { background: transparent; border-color: #D2C6B2; }
+.skin-oriental .step-bar { background: #E1DACA; }
+.skin-oriental .realm-step.reached .step-dot { background: #A74335; border-color: #A74335; }
+.skin-oriental .realm-step.current .step-dot { box-shadow: 0 0 0 6rpx #F4E7E2; }
+.skin-oriental .realm-step.reached .step-name { color: #8F382B; }
+.skin-oriental .realm-step.reached .step-bar { background: #A74335; }
+.skin-oriental .group-title, .skin-oriental .link, .skin-oriental .footer-link, .skin-oriental .realm-now { color: #8F382B; }
+.skin-oriental .gap-box { background: #F4E7E2; border-radius: 4rpx; }
 .skin-oriental .honor-seal { background-color: #F4E7E2; border-color: #A74335; border-radius: 6rpx; }
 .skin-minimal .honor-seal { background-color: #EEF1F4; border-color: #526477; border-radius: 10rpx; }
 .skin-oriental .skin-btn { background: #FAF7EF; border-color: #E1DACA; border-radius: 6rpx; }
@@ -119,7 +134,12 @@
 .skin-minimal .avatar { background: #EEF1F4; border: none; border-radius: 0; }
 .skin-minimal .avatar-text { color: #43536A; }
 .skin-minimal .stat-value, .skin-minimal .nickname, .skin-minimal .honor-name, .skin-minimal .record-book { color: #202124; }
-.skin-minimal .group-title, .skin-minimal .link, .skin-minimal .footer-link { color: #43536A; }
-.skin-minimal .gap-box { background: #EEF1F4; }
+.skin-minimal .step-dot { background: transparent; border-color: #CFD6DE; }
+.skin-minimal .step-bar { background: #EAECEF; }
+.skin-minimal .realm-step.reached .step-dot { background: #43536A; border-color: #43536A; }
+.skin-minimal .realm-step.current .step-dot { box-shadow: 0 0 0 6rpx #EEF1F4; }
+.skin-minimal .realm-step.reached .step-name { color: #43536A; }
+.skin-minimal .realm-step.reached .step-bar { background: #43536A; }
+.skin-minimal .group-title, .skin-minimal .link, .skin-minimal .footer-link, .skin-minimal .realm-now { color: #43536A; }
+.skin-minimal .gap-box { background: #EEF1F4; border-radius: 4rpx; }
 .skin-minimal .skin-btn.active { border-bottom: 4rpx solid #43536A; background: #EEF1F4; }
-.skin-minimal .step-dot, .skin-minimal .step-bar { background: #43536A; }

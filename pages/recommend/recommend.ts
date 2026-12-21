@@ -5,8 +5,10 @@ import { deriveHonors } from '../../services/honor';
 import { DIMENSIONS } from '../../constants/rules';
 import { makeId, formatDate } from '../../services/utils';
 import { chooseCover, uploadCover } from '../../services/upload';
+import { applySkinChrome } from '../../services/skin';
+import { requestAiReview, AiCallResult } from '../../services/aiReview';
 
-const BUILD_TAG = 'v2.3 · 12-03';
+const BUILD_TAG = 'v2.5 · 12-20';
 const TONE_OF: Record<string, string> = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 
 interface ScoreView { key: DimensionKey; label: string; score: number; }
@@ -47,6 +49,9 @@ interface RecommendData {
   validityReasons: string[];
   resultMode: 'passed' | 'revise' | 'human' | 'invalid';
   reviewView: ReviewView | null;
+  aiReviewView: ReviewView | null;
+  aiReviewState: 'idle' | 'loading' | 'ready' | 'failed';
+  aiReviewMessage: string;
   showScores: boolean;
   // 提交
   submitting: boolean;
@@ -65,6 +70,7 @@ interface RecommendMethods {
   toggleScores(): void;
   goHonor(): void;
   resetForm(): void;
+  saveDraft(): void;
   noop(): void;
 }
 
@@ -122,6 +128,9 @@ Page<RecommendData, RecommendMethods>({
     validityReasons: [],
     resultMode: 'passed',
     reviewView: null,
+    aiReviewView: null,
+    aiReviewState: 'idle',
+    aiReviewMessage: '',
     showScores: false,
     submitting: false,
     submitted: false,
@@ -132,12 +141,26 @@ Page<RecommendData, RecommendMethods>({
     try {
       const state = repo.getState();
       const skin = (state.skin || 'classic') as 'classic' | 'oriental' | 'minimal';
+      applySkinChrome(skin);
       this.setData({ skinClass: `skin-${skin}`, isMinimal: skin === 'minimal', iconTone: TONE_OF[skin] || 'gold' });
+      const audience = wx.getStorageSync('recommendAudience');
+      const audienceIndex = this.data.audiences.findIndex((item) => item.key === audience);
+      let requestedAudienceIndex = -1;
+      if (audienceIndex >= 0) {
+        requestedAudienceIndex = audienceIndex;
+        wx.removeStorageSync('recommendAudience');
+        this.setData({ audienceIndex });
+      }
+      const draft = wx.getStorageSync('recommendDraft');
+      if (draft && this.data.phase === 'editing' && !this.data.title && !this.data.reason) {
+        const draftIndex = this.data.audiences.findIndex((item) => item.key === draft.audience);
+        this.setData({ ...draft, reasonLength: (draft.reason || '').length, audienceIndex: requestedAudienceIndex >= 0 ? requestedAudienceIndex : draftIndex >= 0 ? draftIndex : this.data.audienceIndex, draftText: '已恢复本机草稿' });
+      }
     } catch (e) { /* 静态骨架保留 */ }
   },
 
-  onAudienceChange(e: any) { this.setData({ audienceIndex: Number(e.currentTarget.dataset.index) }); },
-  onRealmTagChange(e: any) { this.setData({ realmTagIndex: Number(e.currentTarget.dataset.index) }); },
+  onAudienceChange(e: any) { this.setData({ audienceIndex: Number(e.currentTarget.dataset.index) }, () => this.saveDraft()); },
+  onRealmTagChange(e: any) { this.setData({ realmTagIndex: Number(e.currentTarget.dataset.index) }, () => this.saveDraft()); },
 
   goBookSearch() { wx.navigateTo({ url: '/pages/bookSearch/bookSearch' }); },
 
@@ -149,7 +172,7 @@ Page<RecommendData, RecommendMethods>({
       pickedBookInfo: info,
       pickedBookColor: book.coverColor || '#8A6C3C',
       draftText: '书籍信息已带出，补充理由即可提交',
-    });
+    }, () => this.saveDraft());
   },
 
   onFieldInput(e: any) {
@@ -158,16 +181,25 @@ Page<RecommendData, RecommendMethods>({
     const patch: any = { [field]: value, draftText: '草稿已在本机自动保存' };
     if (field === 'reason') patch.reasonLength = value.length;
     if (field === 'title' || field === 'author') patch.pickedBookInfo = '';
-    this.setData(patch);
+    this.setData(patch, () => this.saveDraft());
+  },
+
+  saveDraft() {
+    const { title, author, pickedBookInfo, pickedBookColor, reason, question, audienceIndex, realmTagIndex, coverLocalPath, coverPath } = this.data;
+    wx.setStorageSync('recommendDraft', {
+      title, author, pickedBookInfo, pickedBookColor, reason, question,
+      audience: this.data.audiences[audienceIndex].key,
+      realmTagIndex, coverLocalPath, coverPath,
+    });
   },
 
   async onChooseCover() {
     if (this.data.coverUploading) return;
     const localPath = await chooseCover();
     if (!localPath) return;
-    this.setData({ coverLocalPath: localPath, coverUploading: true });
+    this.setData({ coverLocalPath: localPath, coverUploading: true }, () => this.saveDraft());
     const result = await uploadCover(localPath, makeId('cover'));
-    this.setData({ coverPath: result.path, coverUploading: false });
+    this.setData({ coverPath: result.path, coverUploading: false }, () => this.saveDraft());
     if (!result.ok) wx.showToast({ title: result.message, icon: 'none' });
   },
 
@@ -198,14 +230,16 @@ Page<RecommendData, RecommendMethods>({
     };
 
     const result = reviewBook(book, state.books.map((b) => b.reason));
+    this.setData({ aiReviewState: 'loading', aiReviewView: null, aiReviewMessage: '正在请求混元模型，结果仅作参考。' });
+    const aiResult: AiCallResult = await requestAiReview(book);
 
     // 稍作延迟让用户看到评审中状态（规则评审本身是同步的）
     await new Promise((r) => setTimeout(r, 900));
 
     let mode: 'passed' | 'revise' | 'human' | 'invalid' = 'passed';
-    if (!result.review) mode = 'invalid';
+    if (result.validity.status === 'invalid') mode = 'invalid';
     else if (result.validity.status === 'needs_revision') mode = 'revise';
-    else if (result.validity.status === 'manual_review' || result.review.humanReviewRequired) mode = 'human';
+    else if (result.validity.status === 'manual_review') mode = 'human';
 
     this.setData({
       phase: 'result',
@@ -215,13 +249,20 @@ Page<RecommendData, RecommendMethods>({
       validityStatus: result.validity.status,
       validityReasons: result.validity.reasons || [],
       reviewView: result.review ? toView(result.review) : null,
+      aiReviewView: aiResult.ok && aiResult.review ? toView(aiResult.review) : null,
+      aiReviewState: aiResult.ok && aiResult.review ? 'ready' : 'failed',
+      aiReviewMessage: aiResult.ok && aiResult.review
+        ? '本次模型调用已返回；AI 结果仅作参考，不参与正式计分与荣誉。'
+        : '当前由规则基线完成正式评审（AI 影子评审暂未接入或当前不可用）。',
       showScores: false,
     });
 
     if (!result.review) {
-      wx.showToast({ title: '未通过基础检查', icon: 'none' });
+      if (result.validity.status === 'invalid') wx.showToast({ title: '未通过基础检查', icon: 'none' });
       return;
     }
+
+    wx.removeStorageSync('recommendDraft');
 
     book.validityStatus = result.validity.status;
     repo.addBook(book);
@@ -239,6 +280,7 @@ Page<RecommendData, RecommendMethods>({
   noop() { /* 占位 */ },
 
   resetForm() {
+    wx.removeStorageSync('recommendDraft');
     this.setData({
       title: '', author: '', pickedBookInfo: '', reason: '', reasonLength: 0, question: '',
       audienceIndex: 1, realmTagIndex: 1, coverLocalPath: '', coverPath: '',

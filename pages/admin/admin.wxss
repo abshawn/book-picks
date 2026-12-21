@@ -1,3 +1,26 @@
+.admin-header { margin-bottom: 12rpx; }
+.admin-eyebrow { display: block; font-size: 22rpx; font-weight: 600; letter-spacing: 6rpx; color: var(--accent-strong); margin-bottom: 8rpx; }
+.admin-hero-title { display: block; font-size: 46rpx; font-weight: 600; color: var(--ink); margin-bottom: 8rpx; }
+.preset-grid { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.preset-chip {
+  padding: 10rpx 20rpx;
+  border-radius: 999rpx;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 23rpx;
+  font-weight: 500;
+}
+.date-val { color: var(--accent-strong); font-size: 26rpx; }
+.conflict-warn {
+  display: block;
+  margin-top: 12rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 8rpx;
+  background: #FBECE9;
+  color: #B23A2E;
+  font-size: 22rpx;
+}
+
 .field {
   width: 100%;
   box-sizing: border-box;

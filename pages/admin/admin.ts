@@ -10,8 +10,24 @@ import {
   runCron,
   validateActivity,
 } from '../../services/activity';
-import { makeId } from '../../services/utils';
+import { makeId, formatDate } from '../../services/utils';
 import { chooseCover, uploadCover } from '../../services/upload';
+import { applySkinChrome } from '../../services/skin';
+
+interface ActivityPreset { name: string; topic: string; title: string; description: string; }
+
+const PRESETS: ActivityPreset[] = [
+  { name: '新春荐书', topic: '新春荐书', title: '新春第一本书，写给新的一年', description: '推荐一本开启新一年的好书，写下你真实的阅读理由。' },
+  { name: '世界读书日', topic: '世界读书日', title: '4·23 世界读书日 · 一人一书', description: '分享一本真正改变过你的书，留一个值得继续想的问题。' },
+  { name: '儿童节荐书', topic: '儿童节荐书', title: '给孩子留一本好书', description: '为孩子挑选一本值得共读或反复翻阅的书。' },
+  { name: '年度荐书', topic: '年度荐书', title: '我的年度挚爱书单', description: '回顾这一年，哪一本书最让你念念不忘？' },
+];
+
+function toDateStr(ts: number): string {
+  if (!ts || Number.isNaN(ts)) return '';
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 type View = 'list' | 'edit' | 'detail';
 
@@ -30,6 +46,10 @@ interface AdminData {
   cronLogs: string[];
   coverUploading: boolean;
   cronRunning: boolean;
+  presets: ActivityPreset[];
+  startDateStr: string;
+  endDateStr: string;
+  conflictWarning: string;
 }
 
 interface AdminMethods {
@@ -38,6 +58,10 @@ interface AdminMethods {
   editActivity(e: any): void;
   viewDetail(e: any): void;
   onFieldInput(e: any): void;
+  onDatePick(e: any): void;
+  applyPreset(e: any): void;
+  checkConflict(candidate: Activity): string;
+  confirmAction(title: string, content: string, action: string, needValidation: boolean): void;
   onTopicChange(e: any): void;
   onHomepageToggle(): void;
   saveDraft(): void;
@@ -96,10 +120,15 @@ Page<AdminData, AdminMethods>({
     cronLogs: [],
     coverUploading: false,
     cronRunning: false,
+    presets: PRESETS,
+    startDateStr: '',
+    endDateStr: '',
+    conflictWarning: '',
   },
 
   onShow() {
-    const skin = repo.getState().skin;
+    const skin = (repo.getState().skin || 'classic') as any;
+    applySkinChrome(skin);
     this.setData({ skinClass: `skin-${skin}` });
     this.showList();
   },
@@ -121,11 +150,15 @@ Page<AdminData, AdminMethods>({
   },
 
   newActivity() {
+    const editing = emptyActivity();
     this.setData({
       view: 'edit',
       isNew: true,
-      editing: emptyActivity(),
+      editing,
       topicIndex: 1,
+      startDateStr: '',
+      endDateStr: '',
+      conflictWarning: '',
       message: '',
     });
   },
@@ -138,7 +171,16 @@ Page<AdminData, AdminMethods>({
       this.setData({ message: '已结束活动为终态，只能复制，不能修改' });
       return;
     }
-    this.setData({ view: 'edit', isNew: false, editing: { ...found }, message: '' });
+    const editing = { ...found };
+    this.setData({
+      view: 'edit',
+      isNew: false,
+      editing,
+      startDateStr: toDateStr(editing.startAt),
+      endDateStr: toDateStr(editing.endAt),
+      conflictWarning: this.checkConflict(editing),
+      message: '',
+    });
   },
 
   viewDetail(e: any) {
@@ -198,16 +240,71 @@ Page<AdminData, AdminMethods>({
     this.showList();
   },
 
+  onDatePick(e: any) {
+    const field = e.currentTarget.dataset.field as 'startAt' | 'endAt';
+    const val = String(e.detail.value || '');
+    const ts = val ? new Date(`${val.replace(/-/g, '/')} ${field === 'endAt' ? '23:59:59' : '00:00:00'}`).getTime() : 0;
+    const editing = { ...this.data.editing, [field]: ts };
+    this.setData({
+      editing,
+      startDateStr: field === 'startAt' ? val : this.data.startDateStr,
+      endDateStr: field === 'endAt' ? val : this.data.endDateStr,
+      conflictWarning: this.checkConflict(editing),
+    });
+  },
+
+  applyPreset(e: any) {
+    const preset = this.data.presets[Number(e.currentTarget.dataset.index)];
+    if (!preset) return;
+    const editing = {
+      ...this.data.editing,
+      name: preset.name,
+      topic: preset.topic,
+      title: preset.title,
+      description: preset.description,
+    };
+    const topicIndex = Math.max(0, this.data.topics.indexOf(preset.topic));
+    this.setData({ editing, topicIndex, message: `已套用「${preset.name}」预设模板` });
+  },
+
+  checkConflict(candidate: Activity): string {
+    if (!candidate.startAt || !candidate.endAt || candidate.endAt <= candidate.startAt) return '';
+    const conflict = hasConflict(repo.getState().activities, candidate);
+    return conflict ? `时间冲突：与现有活动「${conflict.name}」时间窗口重叠` : '';
+  },
+
+  confirmAction(title: string, content: string, action: string, needValidation: boolean) {
+    wx.showModal({
+      title,
+      content,
+      confirmText: '确认',
+      cancelText: '取消',
+      success: (res: any) => {
+        if (res && res.confirm) this.apply(action, needValidation);
+      },
+    });
+  },
+
   publish() {
-    this.apply('publish', true);
+    const warn = this.checkConflict(this.data.editing);
+    if (warn) {
+      this.setData({ conflictWarning: warn, message: warn });
+      return;
+    }
+    this.confirmAction('确认立即发布', '发布后符合时间窗口且首页开关开启时，用户端将可见。', 'publish', true);
   },
 
   schedule() {
+    const warn = this.checkConflict(this.data.editing);
+    if (warn) {
+      this.setData({ conflictWarning: warn, message: warn });
+      return;
+    }
     this.apply('schedule', true);
   },
 
   pause() {
-    this.apply('pause', false);
+    this.confirmAction('确认暂停活动', '暂停后首页将暂不展示本活动，可随时恢复。', 'pause', false);
   },
 
   resume() {
@@ -215,7 +312,7 @@ Page<AdminData, AdminMethods>({
   },
 
   end() {
-    this.apply('end', false);
+    this.confirmAction('确认手动结束', '已结束活动为终态，无法修改或恢复，只能复制为新草稿。', 'end', false);
   },
 
   copyActivity() {

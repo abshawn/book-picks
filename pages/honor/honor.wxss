@@ -7,3 +7,73 @@
   color: var(--ink-3);
   font-size: 22rpx;
 }
+
+.ritual-banner {
+  margin: 20rpx 0 8rpx;
+  padding: 24rpx 28rpx;
+  border-radius: 20rpx;
+  background: linear-gradient(135deg, #FBF6EA 0%, #F4ECDA 100%);
+  border: 2rpx solid #DFCFAF;
+}
+.ritual-kicker { display: block; font-size: 20rpx; font-weight: 600; letter-spacing: 4rpx; color: #7C5E1E; margin-bottom: 6rpx; }
+.ritual-title { display: block; font-size: 32rpx; font-weight: 700; color: #282824; margin-bottom: 8rpx; }
+.ritual-desc { display: block; font-size: 23rpx; line-height: 1.65; color: #6F6C64; }
+.page.skin-oriental .ritual-banner { background: #F7EBE5; border-color: #C98276; border-radius: 4rpx; }
+.page.skin-oriental .ritual-kicker { color: #8F382B; }
+.page.skin-oriental .ritual-title { color: #8F382B; letter-spacing: 4rpx; }
+.page.skin-minimal .ritual-banner { background: #F5F7FA; border: none; border-left: 6rpx solid #43536A; border-radius: 0; }
+.page.skin-minimal .ritual-kicker { color: #43536A; letter-spacing: 2rpx; }
+.page.skin-minimal .ritual-title { color: #202124; }
+
+.certificate {
+  position: relative;
+  overflow: hidden;
+  margin: 24rpx 0;
+  padding: 36rpx 30rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #E9E5DC;
+  border-radius: 28rpx;
+  box-shadow: 0 8rpx 30rpx rgba(40, 40, 36, .05);
+}
+.certificate-kicker { text-align: center; color: #7C5E1E; letter-spacing: 8rpx; font-size: 22rpx; margin-bottom: 26rpx; }
+.realm-seal { display: flex; align-items: center; justify-content: center; width: 132rpx; height: 132rpx; margin: 0 auto 20rpx; border: 2rpx solid #A88750; border-radius: 22rpx; background: #F5EFE3; color: #7C5E1E; font-size: 34rpx; font-weight: 700; letter-spacing: 4rpx; }
+.certificate-title { display: block; text-align: center; color: #282824; font-size: 34rpx; font-weight: 650; letter-spacing: 3rpx; }
+.certificate-sub, .certificate-meta { display: block; text-align: center; margin-top: 12rpx; color: #6F6C64; font-size: 23rpx; }
+.certificate-divider { height: 2rpx; background: #E9E5DC; margin: 30rpx 0 24rpx; }
+.condition-row { display: flex; align-items: center; gap: 12rpx; min-height: 66rpx; border-top: 2rpx solid #F1EEE8; }
+.condition-mark { color: #7C5E1E; font-size: 25rpx; }
+.condition-label { flex: 1; color: #282824; font-size: 24rpx; }
+.condition-value { color: #6F6C64; font-size: 22rpx; }
+.representative { margin-top: 22rpx; padding: 22rpx; background: #F5EFE3; border-radius: 16rpx; }
+.representative-label { display: block; color: #7C5E1E; font-size: 21rpx; font-weight: 600; margin-bottom: 10rpx; }
+.representative-quote { display: block; color: #282824; font-size: 24rpx; line-height: 1.8; }
+.page.skin-oriental .certificate { background: #FBF7EC; border: 2rpx solid #A74335; border-radius: 4rpx; box-shadow: none; }
+.page.skin-oriental .certificate:before, .page.skin-oriental .certificate:after { content: ''; position: absolute; width: 36rpx; height: 36rpx; border-color: #A74335; border-style: solid; }
+.page.skin-oriental .certificate:before { top: 8rpx; left: 8rpx; border-width: 3rpx 0 0 3rpx; }
+.page.skin-oriental .certificate:after { right: 8rpx; bottom: 8rpx; border-width: 0 3rpx 3rpx 0; }
+.page.skin-oriental .realm-seal { border-radius: 4rpx; background: #A74335; border-color: #A74335; color: #FFF; }
+.page.skin-oriental .certificate-kicker, .page.skin-oriental .representative-label { color: #8F382B; }
+.page.skin-oriental .representative { border-left: 4rpx solid #A74335; border-radius: 0; }
+.page.skin-minimal .certificate { background: transparent; border: 0; border-bottom: 2rpx solid #E4E5E7; border-radius: 0; box-shadow: none; padding-left: 8rpx; padding-right: 8rpx; }
+.page.skin-minimal .certificate-kicker { display: none; }
+.page.skin-minimal .realm-seal { background: #EEF1F4; border: 0; border-radius: 50%; color: #43536A; }
+.page.skin-minimal .certificate-title { color: #202124; letter-spacing: 0; }
+.page.skin-minimal .representative { background: #F7F8FA; border-left: 4rpx solid #526477; border-radius: 0; }
+
+.page.skin-oriental .card {
+  border-left: 6rpx solid #A74335;
+  border-radius: 8rpx 24rpx 24rpx 8rpx;
+  background: #FAF7EF;
+}
+.page.skin-oriental .hero-title { color: #8F382B; letter-spacing: 6rpx; }
+.page.skin-oriental .section-title { color: #8F382B; }
+.page.skin-minimal .card {
+  border-radius: 8rpx;
+  box-shadow: none;
+  border-top: 0;
+  border-right: 0;
+  border-bottom: 2rpx solid #E4E5E7;
+  border-left: 0;
+}
+.page.skin-minimal .hero-title { color: #202124; letter-spacing: 0; font-weight: 600; }
+.page.skin-minimal .section-title { color: #43536A; }

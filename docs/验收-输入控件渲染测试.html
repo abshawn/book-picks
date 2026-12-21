@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>荐书页输入控件裁切验收 - v2.4</title>
+<style>
+  /* 用真实 WXSS 数值，仅把 rpx 按视口换算为 px（小程序 750rpx=屏宽，CSS 渲染等价） */
+  :root { --w: 375px; }
+  body { margin:0; background:#e8e6e0; font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; display:flex; gap:24px; padding:16px; }
+  .device { width:var(--w); background:#F7F5F0; box-sizing:border-box; padding:0 22px; position:relative; }
+  .device.narrow { --w:320px; }
+  .device::before { content:attr(data-label); display:block; font-size:11px; color:#666; padding:6px 0; }
+  .r { --u:calc(var(--w)/750); }
+
+  /* 以下规则数值逐条取自 pages/recommend/recommend.wxss */
+  .page-title { display:block; color:#282824; font-size:calc(40*var(--u)); font-weight:600; letter-spacing:calc(4*var(--u)); }
+  .page-sub { display:block; color:#6F6C64; font-size:calc(24*var(--u)); margin-top:calc(8*var(--u)); }
+  .field-block { margin-bottom:calc(36*var(--u)); }
+  .field-label { display:flex; flex-direction:row; align-items:center; flex-wrap:wrap; }
+  .field-num { color:#A88750; font-size:calc(24*var(--u)); font-weight:600; margin-right:calc(10*var(--u)); }
+  .field-label>text:nth-child(2) { color:#282824; font-size:calc(28*var(--u)); font-weight:600; }
+  .field-hint { color:#9A958A; font-size:calc(20*var(--u)); margin-left:auto; }
+  .field-input {
+    display:block; width:100%; height:calc(88*var(--u)); box-sizing:border-box;
+    margin-top:calc(14*var(--u)); padding:0 calc(4*var(--u)); line-height:calc(44*var(--u));
+    border-bottom:calc(2*var(--u)) solid #E9E5DC; color:#282824; font-size:calc(30*var(--u));
+    background:transparent;
+  }
+  .field-textarea {
+    display:block; width:100%; box-sizing:border-box; height:calc(220*var(--u)); min-height:calc(220*var(--u));
+    margin-top:calc(14*var(--u)); padding:calc(20*var(--u)) calc(22*var(--u)); line-height:1.7; background:#fff;
+    border:calc(2*var(--u)) solid #E9E5DC; border-radius:calc(16*var(--u));
+    color:#282824; font-size:calc(27*var(--u));
+  }
+  .btn-search-book {
+    display:flex; align-items:center; justify-content:flex-start; gap:calc(12*var(--u));
+    width:100%; min-height:calc(88*var(--u)); box-sizing:border-box; text-align:left; white-space:normal;
+    background:#F5EFE3; color:#7C5E1E;
+    border:calc(2*var(--u)) solid #E4D8BE; border-radius:calc(12*var(--u));
+    padding:calc(18*var(--u)) calc(22*var(--u)); margin-bottom:calc(14*var(--u));
+    font-size:calc(27*var(--u)); font-weight:600; line-height:1.5;
+  }
+  .ico-book { width:calc(30*var(--u)); height:calc(30*var(--u)); flex-shrink:0; border:calc(2*var(--u)) solid #A88750; border-radius:calc(4*var(--u)); }
+  /* 验收标记线：输入框高度区 */
+  .probe { outline:1px dashed rgba(255,0,0,.4); }
+</style>
+</head>
+<body>
+  <div class="device r" data-label="375pt 视口（iPhone 主流）">
+    <span class="page-title">荐书</span>
+    <span class="page-sub">认真推荐一本书</span>
+    <div style="height:calc(28*var(--u))"></div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">②</text><text>书名</text></div>
+      <button class="btn-search-book probe"><span class="ico-book"></span>搜索图书，自动带出信息</button>
+      <input class="field-input probe" placeholder="或直接输入书名" value="">
+    </div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">③</text><text>作者</text></div>
+      <input class="field-input probe" placeholder="请输入作者" value="">
+    </div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">④</text><text>推荐理由</text><text class="field-hint">必填 · 无字数门槛</text></div>
+      <div class="field-textarea probe">为什么想把这本书推荐给对方？写一句真心话就算数。</div>
+    </div>
+  </div>
+
+  <div class="device narrow r" data-label="320pt 视口（窄屏 iPhone SE）">
+    <span class="page-title">荐书</span>
+    <span class="page-sub">认真推荐一本书</span>
+    <div style="height:calc(28*var(--u))"></div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">②</text><text>书名</text></div>
+      <button class="btn-search-book probe"><span class="ico-book"></span>搜索图书，自动带出信息</button>
+      <input class="field-input probe" placeholder="或直接输入书名" value="">
+    </div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">③</text><text>作者</text></div>
+      <input class="field-input probe" placeholder="请输入作者" value="">
+    </div>
+    <div class="field-block">
+      <div class="field-label"><text class="field-num">④</text><text>推荐理由</text><text class="field-hint">必填 · 无字数门槛</text></div>
+      <div class="field-textarea probe">为什么想把这本书推荐给对方？写一句真心话就算数。</div>
+    </div>
+  </div>
+</body>
+</html>

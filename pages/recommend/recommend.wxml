@@ -1,6 +1,5 @@
 <!-- 荐书页 · Gate2 视觉稿 A2。文案写死，data 只驱动动态值 -->
-<view class="page skin-classic {{skinClass}}">
-  <view class="build-tag">版本 {{buildTag}}</view>
+<view class="page skin-classic {{skinClass}}" data-version="{{buildTag}}">
 
   <!-- 草稿提示 -->
   <view class="draft-tip" wx:if="{{draftText}}">
@@ -48,7 +47,7 @@
           <text class="field-num">④</text><text>推荐理由</text>
           <text class="field-hint">必填 · 无字数门槛</text>
         </view>
-        <textarea class="field-textarea" placeholder="为什么想把这本书推荐给对方？写一句真心话就算数。" value="{{reason}}" data-field="reason" bindinput="onFieldInput" />
+        <textarea class="field-textarea" placeholder="为什么想把这本书推荐给对方？写一句真心话就算数。" value="{{reason}}" data-field="reason" bindinput="onFieldInput" maxlength="-1" />
         <text class="char-count">{{reasonLength}} 字</text>
       </view>
 
@@ -59,7 +58,7 @@
           <text class="field-hint">选填 · 特色字段</text>
         </view>
         <text class="field-desc">如果读完只留下一个问题，你希望它是什么？</text>
-        <textarea class="field-textarea" placeholder="例如：如果不再需要向别人证明自己，你会怎样安排接下来的人生？" value="{{question}}" data-field="question" bindinput="onFieldInput" />
+        <textarea class="field-textarea" placeholder="例如：如果不再需要向别人证明自己，你会怎样安排接下来的人生？" value="{{question}}" data-field="question" bindinput="onFieldInput" maxlength="-1" />
       </view>
 
       <!-- ⑥ 书的境界标签 -->
@@ -111,6 +110,19 @@
     <text class="page-title">评审结果</text>
     <text class="page-sub">规则基线评审 · 非 AI 正式评分</text>
 
+    <view class="result-card ai-shadow-card">
+      <view class="tag-row"><text class="tag">AI 影子评审</text><text class="tag" wx:if="{{aiReviewState === 'ready'}}">{{aiReviewView.grade}} · {{aiReviewView.totalScore}} 分</text><text class="tag muted-tag" wx:if="{{aiReviewState === 'loading'}}">调用中</text><text class="tag muted-tag" wx:if="{{aiReviewState === 'failed'}}">暂未接入</text></view>
+      <text class="result-desc ai-note">{{aiReviewMessage}}</text>
+      <block wx:if="{{aiReviewView}}">
+        <text class="result-desc"><text class="result-label">模型评语</text>：{{aiReviewView.reason}}</text>
+        <view class="score-row" wx:for="{{aiReviewView.dimensions}}" wx:key="key">
+          <text class="score-label">{{item.label}}</text><view class="score-bar"><view class="score-fill ai-score-fill" style="width: {{item.score * 5}}%"></view></view><text class="score-value">{{item.score}} / 20</text>
+        </view>
+        <text class="result-desc">提问质量：{{aiReviewView.questionScore}} / 100</text>
+        <view class="suggest" wx:for="{{aiReviewView.suggestions}}" wx:key="*this">AI 建议：{{item}}</view>
+      </block>
+    </view>
+
     <!-- invalid：校验失败 -->
     <view class="result-card error-card" wx:if="{{resultMode === 'invalid'}}">
       <text class="result-title">有效性未通过</text>
@@ -119,18 +131,18 @@
 
     <!-- human：人工复核 -->
     <view class="result-card" wx:if="{{resultMode === 'human'}}">
-      <text class="result-title">已保存，待人工复核</text>
-      <text class="result-desc">这条荐书暂不晋升，稍后给你结果。规则基线未能给出稳定判断。</text>
+      <text class="result-title">需要人工复核</text>
+      <text class="result-desc">规则基线未能给出稳定判断。本次尚未写入荐书记录，也不会计分或触发荣誉推导。</text>
     </view>
 
     <!-- revise：需修改 -->
     <view class="result-card" wx:if="{{resultMode === 'revise'}}">
       <view class="tag-row">
-        <text class="tag ok">有效性通过</text>
+        <text class="tag warn">需要修改</text>
         <text class="tag warn">需修改后重交</text>
       </view>
       <text class="result-desc" wx:for="{{validityReasons}}" wx:key="*this">{{item}}</text>
-      <text class="result-desc">补一个你自己的具体例子会更好。</text>
+      <text class="result-desc">修改后重新提交；本次尚未写入荐书记录或成长数据。</text>
     </view>
 
     <!-- passed：通过 -->
@@ -141,7 +153,10 @@
           <text class="tag">{{reviewView.grade}} · {{reviewView.totalScore}} 分</text>
         </view>
         <text class="result-desc"><text class="result-label">主要优点</text>：{{reviewView.reason}}</text>
-        <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this"><text class="result-label">改进建议</text>：{{item}}</view>
+        <view class="suggest-box" wx:if="{{reviewView.suggestions.length}}">
+          <text class="suggest-box-title">改进建议</text>
+          <view class="suggest" wx:for="{{reviewView.suggestions}}" wx:key="*this">· {{item}}</view>
+        </view>
         <!-- 五维评分：默认收起（设计稿第二轮修订项） -->
         <view class="expand-row" bindtap="toggleScores">
           <text>{{showScores ? '收起五维详细评分' : '展开五维详细评分'}}</text>

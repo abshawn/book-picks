@@ -2,7 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 const bookCatalog_1 = require("../../constants/bookCatalog");
 const bookSearch_1 = require("../../services/bookSearch");
-const BUILD_TAG = 'v2.2 · 12-03';
+const BUILD_TAG = 'v2.4 · 12-07';
 function toViews(list) {
     return list.map((b, i) => ({ ...b, key: `${b.title}-${i}` }));
 }
