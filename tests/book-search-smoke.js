@@ -67,7 +67,7 @@ check('搜索页有手动补充入口', () => {
 });
 check('补充要求书名作者出版社三项必填', () => {
   const ts = read('pages/bookSearch/bookSearch.ts');
-  assert(ts.includes('!title || !author || !press') && ts.includes('三项都要填'));
+  assert(ts.includes('!title||!author||!press') && ts.includes('三项都要填'));
 });
 check('搜索页选中后回填并 navigateBack', () => {
   const ts = read('pages/bookSearch/bookSearch.ts');
@@ -75,7 +75,7 @@ check('搜索页选中后回填并 navigateBack', () => {
 });
 check('回填字段含书名/作者/封面色', () => {
   const ts = read('pages/bookSearch/bookSearch.ts');
-  ['title: book.title', 'author: book.author', 'coverColor: book.color'].forEach((s) => assert(ts.includes(s)));
+  ['title,author,press,year,isbn','coverColor:','#4A6178','coverPath'].forEach((s) => assert(ts.includes(s)));
 });
 
 console.log('\n=== 结果: ' + pass + ' PASS / ' + fail + ' FAIL ===');

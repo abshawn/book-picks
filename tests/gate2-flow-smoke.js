@@ -97,7 +97,7 @@ storage.delete('recommendDraft');
 function submit(reason, historyReasons = []) {
   repo.reset();
   historyReasons.forEach((r, i) => repo.addBook({ id: `old-${i}`, title: `Old ${i}`, author: 'Author', reason: r, question: '', realm: '進階', audience: 'friend', topic: '', coverPath: '', ownerName: '', createdAt: i + 1, validityStatus: 'valid' }));
-  const ctx = { ...recommendDef, data: { ...recommendDef.data, title: 'A Real Book', author: 'A Writer', reason, question: '', audienceIndex: 1, phase: 'editing' }, setData(p) { Object.assign(this.data, p); } };
+  const ctx = { ...recommendDef, data: { ...recommendDef.data, title: 'A Real Book', author: 'A Writer', press: 'A Publisher', reason, question: '', audienceIndex: 1, phase: 'editing' }, setData(p) { Object.assign(this.data, p); } };
   return ctx.onSubmit().then(() => ({ ctx, state: repo.getState() }));
 }
 (async () => {

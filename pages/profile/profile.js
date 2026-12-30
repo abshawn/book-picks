@@ -129,12 +129,12 @@ Page({
                 desc: '完成第一条有效荐书，记在这里。', icon: 'star',
             });
         }
-        const records = effective.slice(0, 5).map((b) => {
+        const records = effective.map((b) => {
             const r = reviews.find((rv) => rv && rv.recommendationId === b.id);
             const score = r ? r.totalScore : 0;
             const grade = score >= 85 ? '优秀' : score >= 70 ? '良好' : score >= 60 ? '合格' : '待提升';
-            const aud = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子' };
-            return { book: b.title, audience: aud[b.audience] || '朋友', grade };
+            const aud = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子', partner: '爱人' };
+            return { id: b.id, book: b.title, audience: aud[b.audience] || '朋友', grade, edition: [b.author, b.press, b.year].filter(Boolean).join(' · '), date: dateText(b.createdAt), reason: b.reason || '', topic: b.topic || '' };
         });
         const skin = (state.skin || 'classic');
         (0, skin_1.applySkinChrome)(skin);
@@ -194,6 +194,8 @@ Page({
         wx.showToast({ title: `已切换到${types_1.SKIN_LABELS[option.key]}`, icon: 'none' });
     },
     goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
+    openRecordCard(e) { const id = e.currentTarget.dataset.id; if (!id)
+        return; wx.setStorageSync('posterBookId', id); wx.setStorageSync('posterExpression', 'book'); wx.switchTab({ url: '/pages/posters/posters' }); },
     goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
     goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
     noop() { },

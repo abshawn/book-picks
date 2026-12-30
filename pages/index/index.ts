@@ -1,10 +1,11 @@
+import { currentFestival } from '../../services/festival';
 import { repo } from '../../services/repository';
 import { SKIN_LABELS, Skin, Realm, Honor } from '../../models/types';
 import { REALM_ORDER, REALM_RULES, REVIEW_VERSION } from '../../constants/rules';
 import { applySkinChrome } from '../../services/skin';
 
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.5 · 12-20';
+const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
 
 interface StatItem { value: string; label: string; }
 interface SkinOption {
@@ -40,6 +41,8 @@ interface IndexData {
   // 活动
   hasActivity: boolean;
   activityTitle: string;
+  activityId: string;
+  activityPrompt: string;
   // 规则弹层
   showRules: boolean;
   ruleSections: Array<{ title: string; body: string }>;
@@ -50,6 +53,7 @@ interface IndexMethods {
   applyNavBar(skin: Skin): void;
   onSkinChange(e: any): void;
   goRecommend(): void;
+  goActivity(): void;
   goRecommendFor(e: any): void;
   goProfile(): void;
   goPosters(): void;
@@ -119,6 +123,7 @@ Page<IndexData, IndexMethods>({
     noHonorText: '完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。',
     hasActivity: false,
     activityTitle: '',
+    activityId:'', activityPrompt:'',
     showRules: false,
     ruleSections: RULE_SECTIONS,
   },
@@ -153,6 +158,7 @@ Page<IndexData, IndexMethods>({
         a.status !== 'draft' && a.status !== 'paused' && a.status !== 'ended',
     );
 
+    const festival = activity ? null : currentFestival(now);
     const promotable = effective.length >= 10 && good.length >= 7 && avg >= 85 && coverage >= 3;
 
     let latestHonor: HonorView | null = null;
@@ -184,8 +190,10 @@ Page<IndexData, IndexMethods>({
       realmBadge: realm,
       realmText: buildRealmText(realm, effective.length, good.length, avg, coverage),
       latestHonor,
-      hasActivity: !!activity,
-      activityTitle: activity ? activity.title : '',
+      hasActivity: !!(activity || festival),
+      activityTitle: activity?.title || festival?.title || '',
+      activityId: activity?.id || festival?.id || '',
+      activityPrompt: activity?.description || festival?.prompt || '',
     });
     this.applyNavBar(skin);
   },
@@ -211,10 +219,11 @@ Page<IndexData, IndexMethods>({
     wx.showToast({ title: `已切换到${SKIN_LABELS[option.key]}`, icon: 'none' });
   },
 
+  goActivity() { if(!this.data.activityId)return; wx.setStorageSync('recommendActivity',{id:this.data.activityId,title:this.data.activityTitle}); wx.switchTab({url:'/pages/recommend/recommend'}); },
   goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
   goRecommendFor(e: any) {
     const audience = e.currentTarget.dataset.audience;
-    const allowed = ['child', 'parent', 'friend'];
+    const allowed = ['child', 'parent', 'friend', 'partner'];
     wx.setStorageSync('recommendAudience', allowed.includes(audience) ? audience : 'friend');
     wx.switchTab({ url: '/pages/recommend/recommend' });
   },

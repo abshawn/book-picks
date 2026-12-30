@@ -59,3 +59,17 @@
 .skin-minimal .book-card { border: none; border-bottom: 2rpx solid #E8ECF0; border-radius: 0; padding: 28rpx 0; }
 .skin-minimal .search-row { border: none; border-bottom: 4rpx solid #3A5A78; border-radius: 0; }
 .skin-minimal .btn-primary { background: #3A5A78; border-radius: 6rpx; }
+
+.intake-card { background:#fff; border:1rpx solid #e7e2d8; border-radius:20rpx; padding:28rpx; margin-top:24rpx; color:#39362e; }
+.intake-card .section-label { display:block; margin-bottom:12rpx; }
+.intake-card .btn-primary,.intake-card .btn-ghost { margin:20rpx 0 0; }
+.intake-card .page-sub { display:block; line-height:1.6; margin:10rpx 0; }
+.fix-inline .fix-field { margin:20rpx 0; }
+.crop-stage { position:relative; margin:20rpx auto; overflow:hidden; background:#ddd; }
+.crop-image { width:100%;height:100%;display:block; }
+.crop-box { position:absolute; box-sizing:border-box; border:4rpx solid #2e785d; box-shadow:0 0 0 2000rpx rgba(0,0,0,.36); }
+.crop-control { display:flex; align-items:center; gap:10rpx; font-size:24rpx; }
+.crop-control slider { flex:1; }
+.cover-toggle { display:flex;align-items:center;justify-content:space-between;font-size:24rpx;gap:10rpx;margin:18rpx 0; }
+.raw-text { display:block; white-space:pre-wrap; padding:18rpx; color:#555; background:#f5f5f5; font-size:24rpx; }
+.local-canvas { position:fixed; left:-10000rpx; top:0; width:16px; height:16px; pointer-events:none; }

@@ -143,3 +143,5 @@
 .skin-minimal .group-title, .skin-minimal .link, .skin-minimal .footer-link, .skin-minimal .realm-now { color: #43536A; }
 .skin-minimal .gap-box { background: #EEF1F4; border-radius: 4rpx; }
 .skin-minimal .skin-btn.active { border-bottom: 4rpx solid #43536A; background: #EEF1F4; }
+
+.archive-reason { display:block; white-space:pre-wrap; max-width:500rpx; line-height:1.5; }

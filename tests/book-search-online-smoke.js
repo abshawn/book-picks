@@ -85,13 +85,13 @@ check('两边都无结果 → 空（触发手动补充）', () => {
 });
 
 console.log('=== 客户端链路 ===');
-check('搜索页调用云端搜索且防抖', () => {
+check('历史云搜索服务保留，但新版页面不调用它', () => {
   const ts = fs.readFileSync(path.join(ROOT, 'pages/bookSearch/bookSearch.ts'), 'utf8');
-  assert(ts.includes('searchBooksOnline') && ts.includes('setTimeout') && ts.includes('searchSeq'));
+  assert(!ts.includes('searchBooksOnline') && ts.includes('copyKeyword') && ts.includes('onChooseScreenshot'));
 });
-check('搜索页显示来源提示与搜索中状态', () => {
+check('选书页明确提供本机识别和手动录入', () => {
   const w = fs.readFileSync(path.join(ROOT, 'pages/bookSearch/bookSearch.wxml'), 'utf8');
-  assert(w.includes('sourceTip') && w.includes('搜索中'));
+  assert(w.includes('豆瓣') && w.includes('本机识别') && w.includes('手动补充'));
 });
 check('云函数 package.json 依赖 wx-server-sdk', () => {
   const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'cloudfunctions/bookSearch/package.json'), 'utf8'));

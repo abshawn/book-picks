@@ -104,10 +104,10 @@
 
   <!-- 6. 记录列表 -->
   <view class="section">
-    <text class="section-title">记录</text>
+    <text class="section-title">我的荐书档案</text>
     <text class="section-sub">有效性状态与质量等级 · 我的荐书</text>
-    <view class="record-item" wx:for="{{records}}" wx:key="book">
-      <text class="record-book">《{{item.book}}》· 给{{item.audience}}</text>
+    <view class="record-item" wx:for="{{records}}" wx:key="id" data-id="{{item.id}}" bindtap="openRecordCard">
+      <view><text class="record-book">《{{item.book}}》· 给{{item.audience}}</text><text class="section-sub">{{item.edition}} · {{item.date}}</text><text class="section-sub" wx:if="{{item.topic}}">{{item.topic}}</text><text class="section-sub archive-reason">{{item.reason}}</text><text class="link">重新生成荐书卡 ›</text></view>
       <text class="record-grade">{{item.grade}}</text>
     </view>
     <view class="empty" wx:if="{{!records.length}}">还没有荐书记录。</view>

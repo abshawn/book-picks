@@ -1,6 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.wrapText = wrapText;
+exports.splitReasonLines = splitReasonLines;
+exports.posterHeightFor = posterHeightFor;
 exports.drawPoster = drawPoster;
 exports.pickHonor = pickHonor;
 const AUDIENCE_MAP = {
@@ -8,6 +10,7 @@ const AUDIENCE_MAP = {
     friend: '朋友',
     parent: '爸妈',
     child: '孩子',
+    partner: '爱人',
 };
 function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
     let line = '';
@@ -151,7 +154,40 @@ function drawFooter(ctx, width, height, skin, options) {
         ctx.textAlign = 'left';
     }
 }
-/** 绘制三套皮肤 + 多模板差异化分享卡（750×1000） */
+/** Wrap every character and preserve paragraph breaks for long recommendation cards. */
+function splitReasonLines(ctx, reason, width) {
+    const rows = [];
+    for (const paragraph of String(reason || '').split(/\r?\n/)) {
+        let line = '';
+        for (const char of Array.from(paragraph)) {
+            if (line && ctx.measureText(line + char).width > width) {
+                rows.push(line);
+                line = char;
+            }
+            else
+                line += char;
+        }
+        rows.push(line);
+    }
+    return rows;
+}
+const fixedTemplates = ['t2', 't4', 't5', 't6', 't9', 't10'];
+function posterHeightFor(ctx, width, book, options) {
+    if (fixedTemplates.includes(options.templateId || ''))
+        return 1000;
+    const question = options.expression === 'question';
+    ctx.font = question ? '25px sans-serif' : '27px sans-serif';
+    const rows = splitReasonLines(ctx, book.reason, width - 112);
+    const lineHeight = question ? 42 : 46;
+    return Math.min(4096, Math.max(1000, Math.ceil(518 + rows.length * lineHeight + 220)));
+}
+function drawFullReason(ctx, reason, x, y, width, height, lineHeight) {
+    const rows = splitReasonLines(ctx, reason, width);
+    const maxRows = Math.max(1, Math.floor((height - 205 - y) / lineHeight) + 1);
+    const shown = rows.length > maxRows ? [...rows.slice(0, Math.max(0, maxRows - 1)), '（篇幅有限，完整理由见荐书档案）'] : rows;
+    shown.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight));
+}
+/** Draw three native templates. Single-book canvas grows for long recommendations. */
 function drawPoster(ctx, width, height, book, options) {
     const palettes = {
         classic: { bg: '#F7F5F0', card: '#FFFFFF', ink: '#282824', muted: '#6F6C64', accent: '#A88750', accentDeep: '#7C5E1E', soft: '#F5EFE3', line: '#E7E1D6' },
@@ -287,17 +323,30 @@ function drawPoster(ctx, width, height, book, options) {
         ctx.fillRect(56, 460, width - 112, 2);
         ctx.fillStyle = skin.ink;
         ctx.font = '25px sans-serif';
-        wrapText(ctx, book.reason, 56, 518, width - 112, 42, 6);
+        drawFullReason(ctx, book.reason, 56, 518, width - 112, height, 42);
     }
     else {
         // Editorial book hero with miniature cover mockup on the left
-        drawBookCoverMock(ctx, 56, 148, 152, 210, book.title, skin.accent, skin.accentDeep);
+        if (options.coverImage) {
+            try {
+                ctx.drawImage(options.coverImage, 56, 148, 152, 210);
+            }
+            catch (_) {
+                drawBookCoverMock(ctx, 56, 148, 152, 210, book.title, skin.accent, skin.accentDeep);
+            }
+        }
+        else
+            drawBookCoverMock(ctx, 56, 148, 152, 210, book.title, skin.accent, skin.accentDeep);
         ctx.fillStyle = skin.ink;
         ctx.font = 'bold 40px sans-serif';
         wrapText(ctx, `《${book.title}》`, 236, 206, width - 292, 54, 2);
         ctx.fillStyle = skin.muted;
         ctx.font = '22px sans-serif';
-        ctx.fillText(book.author || '佚名', 236, 304);
+        ctx.fillText(book.author || '佚名', 236, 292);
+        if (book.press || book.year) {
+            ctx.font = '18px sans-serif';
+            wrapText(ctx, [book.press, book.year].filter(Boolean).join(' · '), 236, 318, width - 292, 23, 1);
+        }
         // Audience pill badge
         const audText = `荐给${AUDIENCE_MAP[book.audience] || '朋友'}`;
         ctx.fillStyle = skin.soft;
@@ -314,7 +363,7 @@ function drawPoster(ctx, width, height, book, options) {
         ctx.fillText('“', 52, 476);
         ctx.fillStyle = skin.ink;
         ctx.font = '27px sans-serif';
-        wrapText(ctx, book.reason, 56, 516, width - 112, 46, 6);
+        drawFullReason(ctx, book.reason, 56, 516, width - 112, height, 46);
     }
     drawFooter(ctx, width, height, skin, options);
 }

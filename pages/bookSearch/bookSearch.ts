@@ -1,158 +1,114 @@
-import { CatalogBook, featuredBooks } from '../../constants/bookCatalog';
-import { searchBooksOnline, normalizeRemoteBooks } from '../../services/bookSearch';
+import { canvasNode, chooseScreenshot, nativeOcrAvailable, readScreenshot, runNativeOcr, parseNativeScan, saveLocalCoverCrop, validCoverCrop, ScanTask } from '../../services/nativeOcr';
+import { SCREENSHOT_REVIEW_MESSAGES } from '../../services/metadataParser';
+import { normalizeCropRect } from '../../services/coverSuggest';
+import { validateIsbn } from '../../services/isbn';
+import type { CropRect } from '../../models/types';
 
-const BUILD_TAG = 'v2.4 · 12-07';
-
-interface BookView extends CatalogBook { key: string; }
-
+const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
+const DEFAULT_CROP: CropRect = { x: .05, y: .14, w: .25, h: .38 };
+const LOOKUP_KEY = 'bookpick.lookup.v1';
+let activeScan: ScanTask | null = null;
+let taskVersion = 0;
+type Field = 'title' | 'author' | 'press' | 'year' | 'isbn';
+interface PickedBook { title: string; author: string; press: string; year: string; isbn: string; coverColor: string; coverPath: string; coverSource?: 'screenshot_crop' }
 interface SearchData {
-  buildTag: string;
-  skinClass: string;
-  keyword: string;
-  results: BookView[];
-  searching: boolean;
-  isFeatured: boolean;
-  sourceTip: string;
-  showFix: boolean;
-  fixTitle: string;
-  fixAuthor: string;
-  fixPress: string;
-  fixError: string;
+  buildTag: string; skinClass: string; keyword: string; busy: boolean; status: string;
+  showFix: boolean; fixTitle: string; fixAuthor: string; fixPress: string; fixYear: string; fixIsbn: string; fixError: string;
+  shotPath: string; shotWidth: number; shotHeight: number; crop: CropRect; cropX: number; cropY: number; cropW: number; cropH: number;
+  cropEnabled: boolean; cropConfirmed: boolean; reviewIssue: boolean; rawText: string; showRaw: boolean;
 }
-
 interface SearchMethods {
-  onInput(e: any): void;
-  clearKeyword(): void;
-  onPick(e: any): void;
-  openFix(): void;
-  onFixInput(e: any): void;
-  confirmFix(): void;
-  closeFix(): void;
-  _returnBook(book: CatalogBook): void;
-  noop(): void;
+  onInput(e: any): void; clearKeyword(): void; copyKeyword(): void; onChooseScreenshot(): Promise<void>;
+  cancelScan(): void; openFix(): void; onFixInput(e: any): void; confirmFix(): Promise<void>; closeFix(): void;
+  toggleRaw(): void; onCropChange(e: any): void; toggleCover(e: any): void; _returnBook(book: PickedBook): void; noop(): void;
 }
-
-function toViews(list: CatalogBook[]): BookView[] {
-  return list.map((b, i) => ({ ...b, key: `${b.title}-${i}` }));
-}
-
-let searchTimer: any = null;
-let searchSeq = 0;
+function cropPatch(rect: CropRect) { const crop = normalizeCropRect(rect); return { crop, cropX: Math.round(crop.x*100), cropY: Math.round(crop.y*100), cropW: Math.round(crop.w*100), cropH: Math.round(crop.h*100) }; }
+function clearImage() { return { shotPath:'', shotWidth:0, shotHeight:0, cropEnabled:false, cropConfirmed:false, reviewIssue:false, rawText:'', showRaw:false, ...cropPatch(DEFAULT_CROP) }; }
+function stopScan() { taskVersion++; if (activeScan) activeScan.cancel(); activeScan = null; }
+function saveLookup(keyword: string) { try { wx.setStorageSync(LOOKUP_KEY, { keyword, savedAt: Date.now() }); } catch (_) {} }
 
 Page<SearchData, SearchMethods>({
-  data: {
-    buildTag: BUILD_TAG,
-    skinClass: 'skin-classic',
-    keyword: '',
-    results: toViews(featuredBooks()),
-    searching: false,
-    isFeatured: true,
-    sourceTip: '',
-    showFix: false,
-    fixTitle: '',
-    fixAuthor: '',
-    fixPress: '',
-    fixError: '',
+  data:{
+    buildTag:BUILD_TAG, skinClass:'skin-classic', keyword:'', busy:false, status:'',
+    showFix:false, fixTitle:'', fixAuthor:'', fixPress:'', fixYear:'', fixIsbn:'', fixError:'',
+    ...clearImage(),
   },
-
   onLoad() {
     try {
-      const pages = getCurrentPages();
-      const prev: any = pages[pages.length - 2];
-      const skin = prev && prev.data && prev.data.skinClass ? prev.data.skinClass : 'skin-classic';
-      this.setData({ skinClass: skin });
-    } catch (e) { /* 保留默认皮肤 */ }
+      const pages = getCurrentPages(); const prev: any = pages[pages.length-2];
+      const skin = prev?.data?.skinClass || 'skin-classic';
+      const lookup = wx.getStorageSync(LOOKUP_KEY);
+      const keyword = prev?.data?.title || (lookup && Date.now() - lookup.savedAt < 86400000 ? lookup.keyword : '') || '';
+      this.setData({ skinClass: skin, keyword: typeof keyword === 'string' ? keyword : '' });
+    } catch (_) {}
   },
-
-  onInput(e: any) {
-    const keyword = (e.detail.value || '').trim();
-    if (!keyword) {
-      if (searchTimer) clearTimeout(searchTimer);
-      searchSeq++;
-      this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true, sourceTip: '' });
-      return;
-    }
-    this.setData({ keyword, searching: true, isFeatured: false, sourceTip: '正在搜索…' });
-
-    // 防抖 350ms + 序号防止旧请求覆盖新结果
-    const seq = ++searchSeq;
-    if (searchTimer) clearTimeout(searchTimer);
-    searchTimer = setTimeout(async () => {
-      const outcome = await searchBooksOnline(keyword);
-      if (seq !== searchSeq) return;
-      this.setData({
-        results: toViews(normalizeRemoteBooks(outcome.books)),
-        searching: false,
-        sourceTip: outcome.tip,
-      });
-    }, 350);
+  onUnload() { stopScan(); try { wx.removeStorageSync(LOOKUP_KEY); } catch (_) {} },
+  onHide() { if(this.data.busy) this.cancelScan(); },
+  onInput(e: any) { const keyword=String(e.detail.value||''); this.setData({keyword}); saveLookup(keyword); },
+  clearKeyword() { this.setData({keyword:''}); saveLookup(''); },
+  copyKeyword() {
+    const keyword=this.data.keyword.trim();
+    if(!keyword){wx.showToast({title:'先输入书名',icon:'none'});return;}
+    saveLookup(keyword);
+    wx.setClipboardData({data:keyword,success:()=>wx.showToast({title:'书名已复制',icon:'success'}),fail:()=>wx.showToast({title:'复制失败，请手动搜索',icon:'none'})});
   },
-
-  clearKeyword() {
-    if (searchTimer) clearTimeout(searchTimer);
-    searchSeq++;
-    this.setData({ keyword: '', results: toViews(featuredBooks()), searching: false, isFeatured: true, sourceTip: '' });
-  },
-
-  onPick(e: any) {
-    const index = Number(e.currentTarget.dataset.index);
-    const book = this.data.results[index];
-    if (!book) return;
-    if (!book.complete) {
-      // 信息不全：进入补充页（书名/作者/出版社三项必填）
-      this.setData({
-        showFix: true,
-        fixTitle: book.title,
-        fixAuthor: book.author,
-        fixPress: book.press || '',
-        fixError: '',
-      });
-      return;
-    }
-    this._returnBook(book);
-  },
-
-  openFix() {
-    this.setData({ showFix: true, fixTitle: this.data.keyword, fixAuthor: '', fixPress: '', fixError: '' });
-  },
-
-  onFixInput(e: any) {
-    const field = e.currentTarget.dataset.field as string;
-    this.setData({ ['fix' + field.charAt(0).toUpperCase() + field.slice(1)]: e.detail.value, fixError: '' } as any);
-  },
-
-  confirmFix() {
-    const title = (this.data.fixTitle || '').trim();
-    const author = (this.data.fixAuthor || '').trim();
-    const press = (this.data.fixPress || '').trim();
-    if (!title || !author || !press) {
-      this.setData({ fixError: '书名、作者、出版社三项都要填，其余可以留空' });
-      return;
-    }
-    this._returnBook({
-      title, author, press, year: '',
-      desc: '', color: '#4A6178', complete: true,
-    });
-  },
-
-  closeFix() { this.setData({ showFix: false, fixError: '' }); },
-
-  _returnBook(book: CatalogBook) {
+  async onChooseScreenshot() {
+    if(this.data.busy) return;
+    const choosingVersion=taskVersion;
+    const path=await chooseScreenshot();
+    if(!path || choosingVersion!==taskVersion) return;
+    stopScan(); const version=taskVersion;
+    this.setData({ ...clearImage(), busy:true, status:'正在本机识别单本详情…', showFix:true, fixTitle:this.data.keyword.trim(), fixAuthor:'',fixPress:'',fixYear:'',fixIsbn:'',fixError:'' });
     try {
-      const pages = getCurrentPages();
-      const prev: any = pages[pages.length - 2];
-      if (prev && typeof prev.applyPickedBook === 'function') {
-        prev.applyPickedBook({
-          title: book.title,
-          author: book.author,
-          press: book.press,
-          year: book.year,
-          coverColor: book.color,
-        });
-      }
-    } catch (e) { /* 回填失败不阻断返回 */ }
+      if(!nativeOcrAvailable()) throw new Error('当前微信版本不支持原生图片识别，请手动录入');
+      const pixels=await readScreenshot(path);
+      if(version!==taskVersion)return;
+      const node=await canvasNode('#ocrWebgl');
+      if(version!==taskVersion)return;
+      activeScan=runNativeOcr(pixels,node);
+      const raw=await activeScan.promise;
+      if(version!==taskVersion)return;
+      const result=parseNativeScan(raw,pixels,this.data.keyword);
+      const metadata=result.metadata;
+      const issue=metadata.reviewIssue;
+      const scale=Math.min(620/pixels.width,720/pixels.height);
+      const rect=result.suggestion.rect;
+      this.setData({
+        busy:false, showFix:true, status:issue?SCREENSHOT_REVIEW_MESSAGES[issue]:'本地识别完成，请核对后确认。',
+        fixTitle:metadata.title.value||this.data.keyword.trim(),fixAuthor:issue?'':metadata.author.value,fixPress:issue?'':metadata.press.value,fixYear:issue?'':metadata.year.value,fixIsbn:issue?'':metadata.isbn.value,
+        shotPath:issue?'':path,shotWidth:Math.round(pixels.width*scale),shotHeight:Math.round(pixels.height*scale),...cropPatch(rect),
+        cropEnabled:!issue,cropConfirmed:false,reviewIssue:!!issue,rawText:raw,
+      });
+    } catch(err:any) {
+      if(version!==taskVersion)return;
+      this.setData({ ...clearImage(), busy:false, showFix:true, status:err?.message||'识别失败，请手动录入', fixTitle:this.data.keyword.trim() });
+    } finally { if(version===taskVersion)activeScan=null; }
+  },
+  cancelScan(){stopScan();this.setData({...clearImage(),busy:false,showFix:true,status:'已停止识别，请手动填写或重新选择截图。'});},
+  openFix(){stopScan();this.setData({...clearImage(),busy:false,showFix:true,status:'',fixTitle:this.data.keyword.trim(),fixAuthor:'',fixPress:'',fixYear:'',fixIsbn:'',fixError:''});},
+  onFixInput(e:any){const field=e.currentTarget.dataset.field as Field;if(!['title','author','press','year','isbn'].includes(field))return;this.setData({['fix'+field.charAt(0).toUpperCase()+field.slice(1)]:String(e.detail.value||''),fixError:''} as any);},
+  toggleRaw(){this.setData({showRaw:!this.data.showRaw});},
+  onCropChange(e:any){const key=e.currentTarget.dataset.field as keyof CropRect;if(!['x','y','w','h'].includes(key))return;const next={...this.data.crop,[key]:Number(e.detail.value)/100};this.setData({...cropPatch(next),cropConfirmed:false});},
+  toggleCover(e:any){const wanted=!!e.detail.value;if(wanted&&!validCoverCrop(this.data.crop)){this.setData({cropConfirmed:false});wx.showToast({title:'请将框缩到单本书封范围',icon:'none'});return;}this.setData({cropConfirmed:wanted});},
+  async confirmFix() {
+    if(this.data.busy)return;
+    const title=this.data.fixTitle.trim(),author=this.data.fixAuthor.trim(),press=this.data.fixPress.trim(),year=this.data.fixYear.trim(),isbn=this.data.fixIsbn.trim();
+    if(!title||!author||!press){this.setData({fixError:'书名、作者、出版社三项都要填，其余可以留空'});return;}
+    if(isbn&&!validateIsbn(isbn).valid){this.setData({fixError:'ISBN 校验未通过；请核对，或留空。'});return;}
+    let coverPath='';
+    if(this.data.cropConfirmed && this.data.cropEnabled && !this.data.reviewIssue && this.data.shotPath){
+      this.setData({busy:true,fixError:''});
+      try { const canvas=await canvasNode('#cropCanvas');coverPath=await saveLocalCoverCrop(this.data.shotPath,this.data.crop,canvas); }
+      catch(err:any){this.setData({busy:false,cropConfirmed:false,fixError:err?.message||'书封保存失败，可不保存封面'});return;}
+      this.setData({busy:false});
+    }
+    stopScan(); this.setData(clearImage());
+    this._returnBook({title,author,press,year,isbn,coverColor:'#4A6178',coverPath,coverSource:coverPath?'screenshot_crop':undefined});
+  },
+  closeFix(){stopScan();this.setData({...clearImage(),busy:false,showFix:false,fixError:'',status:''});},
+  _returnBook(book:PickedBook){
+    try { const pages=getCurrentPages();const prev:any=pages[pages.length-2];if(prev&&typeof prev.applyPickedBook==='function')prev.applyPickedBook(book); wx.removeStorageSync(LOOKUP_KEY); }catch(_){}
     wx.navigateBack();
   },
-
-  noop() { /* 占位 */ },
+  noop(){},
 });

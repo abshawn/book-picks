@@ -1,69 +1,58 @@
-<!-- 搜索图书 · 设计稿低模「选择书籍」。文案写死，data 只驱动动态值 -->
 <view class="page {{skinClass}}">
   <view class="build-tag">版本 {{buildTag}}</view>
-
-  <text class="page-title">找到你想推荐的那本书</text>
-  <text class="page-sub">按书名或作者搜索，选中即带出信息</text>
-
-  <!-- 搜索框 -->
+  <text class="page-title">确认要推荐的书</text>
+  <text class="page-sub">复制书名去豆瓣找单本详情，回来从相册识别截图，或直接手动录入。</text>
   <view class="search-row">
     <text class="search-icon">⌕</text>
-    <input class="search-input" placeholder="搜索书名或作者" value="{{keyword}}" bindinput="onInput" confirm-type="search" />
+    <input class="search-input" placeholder="输入书名" value="{{keyword}}" bindinput="onInput" />
     <text class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">×</text>
   </view>
-
-  <view class="section-row">
-    <text class="section-label">{{isFeatured ? '猜你想找' : (searching ? '搜索中…' : (results.length ? '搜索结果' : '没有找到'))}}</text>
-    <text class="source-tip" wx:if="{{sourceTip}}">{{sourceTip}}</text>
+  <view class="intake-card">
+    <text class="section-label">① 豆瓣搜索单本详情</text>
+    <text class="page-sub">复制书名后，在豆瓣或浏览器里搜索并点进目标书籍详情，截下书名、作者、出版社和书封。不要截多本书的搜索列表。</text>
+    <button class="btn-ghost" bindtap="copyKeyword">复制书名去豆瓣搜索</button>
+    <text class="page-sub">个人主体小程序不能直接嵌入豆瓣网页；已有微信读书等单本详情截图也可以直接导入。</text>
   </view>
-
-  <!-- 结果列表 -->
-  <view class="book-list">
-    <view class="book-card" wx:for="{{results}}" wx:key="key" data-index="{{index}}" bindtap="onPick">
-      <view class="book-cover" style="background: {{item.color}}">
-        <text class="cover-title">{{item.title}}</text>
-        <text class="cover-author">{{item.author}}</text>
-      </view>
-      <view class="book-info">
-        <text class="book-title">{{item.title}}</text>
-        <text class="book-meta">{{item.author}}{{item.press ? ' · ' + item.press : ' · 出版社待补充'}}</text>
-        <text class="book-desc">{{item.desc}}</text>
-      </view>
-      <text class="book-flag {{item.complete ? 'ok' : 'warn'}}">{{item.complete ? '即选即写' : '先补信息'}}</text>
-    </view>
+  <view class="intake-card">
+    <text class="section-label">② 从相册导入详情截图</text>
+    <text class="page-sub">本机识别，不上传完整截图；可核对并仅保存自行确认的裁切书封。</text>
+    <button class="btn-primary" bindtap="onChooseScreenshot" loading="{{busy}}" disabled="{{busy}}">从相册选择截图</button>
+    <button class="btn-ghost" wx:if="{{busy}}" bindtap="cancelScan">取消识别</button>
+    <text class="fix-hint" wx:if="{{status}}">{{status}}</text>
   </view>
-
-  <!-- 无结果：手动补充 -->
-  <view class="empty-card" wx:if="{{!isFeatured && !results.length}}">
-    <text class="empty-title">没找到这本书？</text>
-    <text class="empty-desc">可以手动补充书名、作者和出版社，一样能推荐。</text>
+  <view class="intake-card">
+    <text class="section-label">找不到书？手动补充</text>
     <button class="btn-ghost" bindtap="openFix">手动补充书籍信息</button>
   </view>
-
-  <!-- 补充书籍信息弹层 -->
-  <view class="mask" wx:if="{{showFix}}" bindtap="closeFix">
-    <view class="fix-panel" catchtap="noop">
-      <text class="fix-title">补全这本书的信息</text>
-      <text class="fix-hint">书名、作者、出版社必填；出版年、封面可留空。</text>
-
-      <view class="fix-field">
-        <text class="fix-label">书名 *</text>
-        <input class="fix-input" placeholder="例如：置身事内" value="{{fixTitle}}" data-field="title" bindinput="onFixInput" />
+  <view class="intake-card fix-inline" wx:if="{{showFix}}">
+    <text class="fix-title">核对这本书的信息</text>
+    <text class="fix-hint">书名、作者、出版社三项必填，出版时间、ISBN、书封选填。</text>
+    <view wx:if="{{cropEnabled && shotPath}}" class="crop-panel">
+      <text class="section-label">裁切单本书封（选填）</text>
+      <text class="fix-hint">调整框仅覆盖书封，不包含截图其他内容；确认开关默认关闭。</text>
+      <view class="crop-stage" style="width:{{shotWidth}}rpx;height:{{shotHeight}}rpx">
+        <image class="crop-image" src="{{shotPath}}" mode="scaleToFill"></image>
+        <view class="crop-box" style="left:{{crop.x*100}}%;top:{{crop.y*100}}%;width:{{crop.w*100}}%;height:{{crop.h*100}}%"></view>
       </view>
-      <view class="fix-field">
-        <text class="fix-label">作者 *</text>
-        <input class="fix-input" placeholder="作者姓名" value="{{fixAuthor}}" data-field="author" bindinput="onFixInput" />
-      </view>
-      <view class="fix-field">
-        <text class="fix-label">出版社 *</text>
-        <input class="fix-input" placeholder="用于区分同名书的不同版本" value="{{fixPress}}" data-field="press" bindinput="onFixInput" />
-      </view>
-
-      <text class="fix-error" wx:if="{{fixError}}">{{fixError}}</text>
-      <view class="fix-actions">
-        <button class="btn-ghost" bindtap="closeFix">取消</button>
-        <button class="btn-primary" bindtap="confirmFix">确认，继续写推荐</button>
-      </view>
+      <view class="crop-control"><text>左右</text><slider min="0" max="90" value="{{cropX}}" data-field="x" bindchange="onCropChange" show-value /></view>
+      <view class="crop-control"><text>上下</text><slider min="0" max="90" value="{{cropY}}" data-field="y" bindchange="onCropChange" show-value /></view>
+      <view class="crop-control"><text>宽度</text><slider min="6" max="90" value="{{cropW}}" data-field="w" bindchange="onCropChange" show-value /></view>
+      <view class="crop-control"><text>高度</text><slider min="6" max="90" value="{{cropH}}" data-field="h" bindchange="onCropChange" show-value /></view>
+      <view class="cover-toggle"><text>确认框内是单本书封，仅在本机保存</text><switch checked="{{cropConfirmed}}" bindchange="toggleCover" /></view>
+    </view>
+    <view class="fix-field"><text class="fix-label">书名 *</text><input class="fix-input" placeholder="例如：置身事内" value="{{fixTitle}}" data-field="title" bindinput="onFixInput" /></view>
+    <view class="fix-field"><text class="fix-label">作者 *</text><input class="fix-input" placeholder="作者姓名" value="{{fixAuthor}}" data-field="author" bindinput="onFixInput" /></view>
+    <view class="fix-field"><text class="fix-label">出版社 *</text><input class="fix-input" placeholder="用于区分同名书版本" value="{{fixPress}}" data-field="press" bindinput="onFixInput" /></view>
+    <view class="fix-field"><text class="fix-label">出版时间</text><input class="fix-input" placeholder="例如：2022-4（选填）" value="{{fixYear}}" data-field="year" bindinput="onFixInput" /></view>
+    <view class="fix-field"><text class="fix-label">ISBN</text><input class="fix-input" placeholder="选填（自动校验）" value="{{fixIsbn}}" data-field="isbn" bindinput="onFixInput" /></view>
+    <button class="btn-ghost" wx:if="{{rawText}}" bindtap="toggleRaw">{{showRaw ? '收起识别原文' : '查看 OCR 识别原文'}}</button>
+    <text wx:if="{{showRaw}}" class="raw-text" selectable>{{rawText}}</text>
+    <text class="fix-error" wx:if="{{fixError}}">{{fixError}}</text>
+    <view class="fix-actions">
+      <button class="btn-ghost" bindtap="closeFix">取消</button>
+      <button class="btn-primary" bindtap="confirmFix" loading="{{busy}}" disabled="{{busy}}">确认，继续写推荐</button>
     </view>
   </view>
+  <canvas type="webgl" id="ocrWebgl" class="local-canvas"></canvas>
+  <canvas type="2d" id="cropCanvas" class="local-canvas"></canvas>
 </view>

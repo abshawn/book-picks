@@ -25,6 +25,7 @@
     <text class="quick-link" data-audience="child" bindtap="goRecommendFor">为孩子荐</text>
     <text class="quick-link" data-audience="parent" bindtap="goRecommendFor">为父母荐</text>
     <text class="quick-link" data-audience="friend" bindtap="goRecommendFor">为朋友荐</text>
+    <text class="quick-link" data-audience="partner" bindtap="goRecommendFor">为爱人荐</text>
   </view>
 
   <!-- ===== 4 可晋升提示条（promotable）===== -->
@@ -37,9 +38,9 @@
   </view>
 
   <!-- ===== 运营活动卡（设计稿外，保留入口，弱化显示）===== -->
-  <view class="activity-card" wx:if="{{hasActivity}}" bindtap="goRecommend">
-    <text class="activity-tag">正在参与</text>
-    <text class="activity-title">{{activityTitle}}</text>
+  <view class="activity-card" wx:if="{{hasActivity}}" bindtap="goActivity">
+    <text class="activity-tag">正在进行 · 参加荐书活动</text>
+    <text class="activity-title">{{activityTitle}}</text><text class="activity-tag">{{activityPrompt}}</text>
   </view>
 
   <!-- ===== 5 我的荐书 SecTitle + 极简大数字 / 典雅境界章卡 ===== -->

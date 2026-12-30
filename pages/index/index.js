@@ -1,11 +1,12 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
+const festival_1 = require("../../services/festival");
 const repository_1 = require("../../services/repository");
 const types_1 = require("../../models/types");
 const rules_1 = require("../../constants/rules");
 const skin_1 = require("../../services/skin");
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.5 · 12-20';
+const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
 /** 皮肤 → 图标色调（对应 styles/icons.wxss 的 ico-*-<tone>） */
 const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKIN_OPTIONS = [
@@ -66,6 +67,7 @@ Page({
         noHonorText: '完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。',
         hasActivity: false,
         activityTitle: '',
+        activityId: '', activityPrompt: '',
         showRules: false,
         ruleSections: RULE_SECTIONS,
     },
@@ -95,6 +97,7 @@ Page({
         const now = Date.now();
         const activity = (state.activities || []).find((a) => a && a.homepageEnabled && a.startAt <= now && now < a.endAt &&
             a.status !== 'draft' && a.status !== 'paused' && a.status !== 'ended');
+        const festival = activity ? null : (0, festival_1.currentFestival)(now);
         const promotable = effective.length >= 10 && good.length >= 7 && avg >= 85 && coverage >= 3;
         let latestHonor = null;
         if (achieved.length) {
@@ -124,8 +127,10 @@ Page({
             realmBadge: realm,
             realmText: buildRealmText(realm, effective.length, good.length, avg, coverage),
             latestHonor,
-            hasActivity: !!activity,
-            activityTitle: activity ? activity.title : '',
+            hasActivity: !!(activity || festival),
+            activityTitle: activity?.title || festival?.title || '',
+            activityId: activity?.id || festival?.id || '',
+            activityPrompt: activity?.description || festival?.prompt || '',
         });
         this.applyNavBar(skin);
     },
@@ -152,10 +157,12 @@ Page({
         this.applyNavBar(option.key);
         wx.showToast({ title: `已切换到${types_1.SKIN_LABELS[option.key]}`, icon: 'none' });
     },
+    goActivity() { if (!this.data.activityId)
+        return; wx.setStorageSync('recommendActivity', { id: this.data.activityId, title: this.data.activityTitle }); wx.switchTab({ url: '/pages/recommend/recommend' }); },
     goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
     goRecommendFor(e) {
         const audience = e.currentTarget.dataset.audience;
-        const allowed = ['child', 'parent', 'friend'];
+        const allowed = ['child', 'parent', 'friend', 'partner'];
         wx.setStorageSync('recommendAudience', allowed.includes(audience) ? audience : 'friend');
         wx.switchTab({ url: '/pages/recommend/recommend' });
     },

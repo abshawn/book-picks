@@ -7,13 +7,14 @@
  */
 
 /** 推荐对象：活动主题不是推荐对象，两者独立字段 */
-export type Audience = 'self' | 'friend' | 'parent' | 'child';
+export type Audience = 'self' | 'friend' | 'parent' | 'child' | 'partner';
 
 export const AUDIENCE_LABELS: Record<Audience, string> = {
   self: '自己',
   friend: '朋友',
   parent: '爸妈',
   child: '孩子',
+  partner: '爱人',
 };
 
 /** 用户成长境界（永久保留，不降级） */
@@ -51,6 +52,11 @@ export interface Book {
   id: string;
   title: string;
   author: string;
+  /** Optional for legacy records; required when confirming a new edition. */
+  press?: string;
+  year?: string;
+  isbn?: string;
+  coverSource?: 'upload' | 'screenshot_crop';
   reason: string;
   /** 招牌字段：读完可以问自己的问题，选填 */
   question: string;
@@ -137,3 +143,7 @@ export interface AppState {
   skin: Skin;
   activities: Activity[];
 }
+
+/** Local-only screenshot geometry. Neither pixels nor the original file path enter AppState. */
+export interface CropRect { x: number; y: number; w: number; h: number }
+export interface OcrBlock { text: string; bbox: { x0: number; y0: number; x1: number; y1: number }; confidence?: number }

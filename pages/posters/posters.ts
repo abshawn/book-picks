@@ -1,7 +1,8 @@
 import { Book, Honor } from '../../models/types';
 import { repo } from '../../services/repository';
-import { drawPoster, pickHonor } from '../../services/poster';
+import { drawPoster, pickHonor, posterHeightFor } from '../../services/poster';
 import { getPosterQrLocalPath, loadQrImage, qrSceneOf } from '../../services/posterQr';
+import { loadPosterCover } from '../../services/posterCover';
 import { applySkinChrome } from '../../services/skin';
 
 const TEMPLATES = [
@@ -59,6 +60,7 @@ const AUDIENCE_TEXT: Record<string, string> = {
   friend: '朋友',
   parent: '爸妈',
   child: '孩子',
+  partner: '爱人',
 };
 
 Page<PostersData, PostersMethods>({
@@ -107,21 +109,26 @@ Page<PostersData, PostersMethods>({
     const professionalHonors = (state.honors || []).filter((h) => h.category === 'professional' && h.displayStatus === 'achieved').map((h) => ({ id: h.id, name: h.name }));
     const selectedHonorIndex = professionalHonors.findIndex((h) => (state.honorPicks || []).includes(h.id));
     const honor: Honor | null = selectedHonorIndex >= 0 ? pickHonor(state.honors, state.honorPicks) : null;
-    const selectedId = TEMPLATES[this.data.templateIndex].id;
+    const requestedBookId=wx.getStorageSync('posterBookId');
+    const requestedIndex=allBooks.findIndex(b=>b.id===requestedBookId);
+    if(requestedBookId)wx.removeStorageSync('posterBookId');
+    const templateIndex=requestedIndex>=0?TEMPLATES.findIndex(t=>t.id==='t1'):this.data.templateIndex;
+    const selectedId = TEMPLATES[templateIndex].id;
     const filtered = selectedId === 't4' ? allBooks.filter((b) => b.audience === 'friend') : selectedId === 't5' ? allBooks.filter((b) => b.audience === 'parent') : selectedId === 't6' ? allBooks.filter((b) => b.audience === 'child') : allBooks;
     const availability = this.templateAvailability(selectedId, filtered);
     this.setData({
+      templateIndex,
       skinClass: `skin-${state.skin}`,
       skin: state.skin,
-      posterPath: this.data.skin === state.skin ? this.data.posterPath : '',
-      previewDirty: this.data.skin === state.skin ? this.data.previewDirty : true,
+      posterPath: requestedIndex<0 && this.data.skin === state.skin ? this.data.posterPath : '',
+      previewDirty: requestedIndex<0 && this.data.skin === state.skin ? this.data.previewDirty : true,
       previewNotice: this.data.skin === state.skin ? this.data.previewNotice : '皮肤已变化，重新生成以更新预览。',
       ownerName: state.profile.nickName || '我',
       allBooks,
       books: filtered.map((b) => ({ id: b.id, title: b.title, author: b.author, audienceText: AUDIENCE_TEXT[b.audience] || '朋友' })),
       templateAvailable: availability.available,
       templateMessage: availability.message,
-      selectedIndex: 0,
+      selectedIndex: requestedIndex>=0?requestedIndex:0,
       realmLabel: history ? history.afterRealm : '尚未起步',
       honorLabel: honor ? honor.name : '',
       professionalHonors,
@@ -211,11 +218,12 @@ Page<PostersData, PostersMethods>({
           const book = repo.getState().books.find((b) => b.id === picked.id);
           if (book) {
             const qrImage = await loadQrImage(null, qrPath);
-            drawPoster(ctx, 750, 1000, book, { ...posterOptions, qrImage });
+            const coverImage=await loadPosterCover(null,book.coverPath);
+            drawPoster(ctx, 750, 1000, book, { ...posterOptions, qrImage,coverImage });
             ctx.draw(false, () => {
               wx.canvasToTempFilePath({
                 canvasId: 'poster-old',
-                success: (r: any) => this.setData({ posterPath: r.tempFilePath, generating: false, previewDirty: false, previewNotice: '预览与保存图片使用同一模板配置。' }),
+                success: (r: any) => this.setData({ posterPath: r.tempFilePath, generating: false, previewDirty: false, previewNotice: '兼容画布：超长理由可能显示篇幅提示，档案保留完整内容。' }),
                 fail: () => this.setData({ generating: false }),
               }, this);
             });
@@ -227,13 +235,17 @@ Page<PostersData, PostersMethods>({
         const canvas = node as any;
         canvas.width = 750;
         canvas.height = 1000;
-        const ctx = canvas.getContext('2d');
         const book = repo.getState().books.find((b) => b.id === picked.id) as Book;
         const qrImage = await loadQrImage(canvas, qrPath);
-        drawPoster(ctx, 750, 1000, book, { ...posterOptions, qrImage });
+        if(!book){this.setData({generating:false});return;}
+        const height=posterHeightFor(canvas.getContext('2d'),750,book,posterOptions);
+        canvas.height=height;
+        const ctx=canvas.getContext('2d');
+        const coverImage=await loadPosterCover(canvas,book.coverPath);
+        drawPoster(ctx, 750, height, book, { ...posterOptions, qrImage,coverImage });
         wx.canvasToTempFilePath({
           canvas: canvas,
-          success: (r: any) => this.setData({ posterPath: r.tempFilePath, generating: false, previewDirty: false, previewNotice: '预览与保存图片使用同一模板配置。' }),
+          success: (r: any) => this.setData({ posterPath: r.tempFilePath, generating: false, previewDirty: false, previewNotice: height>=4096?'超长理由可能显示篇幅提示，档案保留完整内容。':'预览与保存图片使用同一模板配置。' }),
           fail: () => this.setData({ generating: false }),
         }, this);
       });

@@ -16,7 +16,7 @@ interface HonorView {
   icon: string;
 }
 interface TimelineView { date: string; title: string; desc: string; icon: string; }
-interface RecordView { book: string; audience: string; grade: string; }
+interface RecordView { id:string; book: string; audience: string; grade: string; edition:string; date:string; reason:string; topic:string; }
 interface RealmStep { name: string; reached: boolean; current: boolean; }
 interface ProfileData {
   buildTag: string;
@@ -57,6 +57,7 @@ interface ProfileMethods {
   onSkinChange(e: any): void;
   goHonor(): void;
   goPosters(): void;
+  openRecordCard(e:any):void;
   goAdmin(): void;
   onSync(): void;
   noop(): void;
@@ -188,12 +189,12 @@ Page<ProfileData, ProfileMethods>({
       });
     }
 
-    const records: RecordView[] = effective.slice(0, 5).map((b) => {
+    const records: RecordView[] = effective.map((b) => {
       const r = reviews.find((rv) => rv && rv.recommendationId === b.id);
       const score = r ? r.totalScore : 0;
       const grade = score >= 85 ? '优秀' : score >= 70 ? '良好' : score >= 60 ? '合格' : '待提升';
-      const aud: Record<string, string> = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子' };
-      return { book: b.title, audience: aud[b.audience] || '朋友', grade };
+      const aud: Record<string, string> = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子', partner:'爱人' };
+      return { id:b.id,book: b.title, audience: aud[b.audience] || '朋友', grade, edition:[b.author,b.press,b.year].filter(Boolean).join(' · '),date:dateText(b.createdAt),reason:b.reason||'',topic:b.topic||'' };
     });
 
     const skin = (state.skin || 'classic') as Skin;
@@ -253,6 +254,7 @@ Page<ProfileData, ProfileMethods>({
   },
 
   goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
+  openRecordCard(e:any){const id=e.currentTarget.dataset.id;if(!id)return;wx.setStorageSync('posterBookId',id);wx.setStorageSync('posterExpression','book');wx.switchTab({url:'/pages/posters/posters'});},
   goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
   goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
   noop() { /* 占位 */ },

@@ -13,6 +13,7 @@ exports.AUDIENCE_LABELS = {
     friend: '朋友',
     parent: '爸妈',
     child: '孩子',
+    partner: '爱人',
 };
 exports.SKIN_LABELS = {
     classic: '典雅荣誉风',

@@ -9,7 +9,7 @@
   <!-- ===== 编辑态 ===== -->
   <block wx:if="{{phase === 'editing'}}">
     <text class="page-title">荐书</text>
-    <text class="page-sub">认真推荐一本书</text>
+    <text class="page-sub">认真推荐一本书</text><view class="draft-tip" wx:if="{{activityId}}"><text>参与 {{activityTitle}}</text><text bindtap="clearActivity">取消活动标记</text></view>
 
     <view class="form-area">
       <!-- ① 推荐给谁 -->
@@ -23,12 +23,12 @@
       <!-- ② 书名 -->
       <view class="field-block">
         <view class="field-label"><text class="field-num">②</text><text>书名</text></view>
-        <button class="btn-search-book" bindtap="goBookSearch"><view class="ico ico-book-{{iconTone}} search-icon"></view>搜索图书，自动带出信息</button>
+        <button class="btn-search-book" bindtap="goBookSearch"><view class="ico ico-book-{{iconTone}} search-icon"></view>查找书籍／从相册识别截图</button>
         <input class="field-input" placeholder="或直接输入书名" value="{{title}}" data-field="title" bindinput="onFieldInput" />
         <view class="picked-book" wx:if="{{pickedBookInfo}}">
-          <view class="picked-cover" style="background: {{pickedBookColor}}">{{title}}</view>
+          <image wx:if="{{coverLocalPath}}" class="picked-cover" src="{{coverLocalPath}}" mode="aspectFit"></image><view wx:else class="picked-cover" style="background: {{pickedBookColor}}">{{title}}</view>
           <view class="picked-meta">
-            <text class="picked-label">已选书籍 · 信息已带出</text>
+            <text class="picked-label">已核对的书籍版本</text>
             <text class="picked-author">作者 {{author}}</text>
             <text class="picked-press">{{pickedBookInfo}}</text>
           </view>
@@ -39,6 +39,14 @@
       <view class="field-block">
         <view class="field-label"><text class="field-num">③</text><text>作者</text></view>
         <input class="field-input" placeholder="请输入作者" value="{{author}}" data-field="author" bindinput="onFieldInput" />
+      </view>
+
+      <view class="field-block">
+        <view class="field-label"><text>出版社</text><text class="field-hint">必填 · 确认版本</text></view>
+        <input class="field-input" placeholder="请输入出版社" value="{{press}}" data-field="press" bindinput="onFieldInput" />
+        <view class="field-label"><text>出版时间和 ISBN</text><text class="field-hint">选填</text></view>
+        <input class="field-input" placeholder="例如：2022-4" value="{{year}}" data-field="year" bindinput="onFieldInput" />
+        <input class="field-input" placeholder="ISBN，选填" value="{{isbn}}" data-field="isbn" bindinput="onFieldInput" />
       </view>
 
       <!-- ④ 推荐理由 -->
@@ -79,9 +87,16 @@
           <text class="field-hint">选填</text>
         </view>
         <button class="btn-ghost cover-btn" bindtap="onChooseCover" loading="{{coverUploading}}">
-          {{coverLocalPath ? '已选择封面 · 点击更换' : '点击上传封面'}}
+          {{coverLocalPath ? '已选择封面 · 点击更换' : '选择书封图片（非整张截图）'}}
         </button>
-        <image wx:if="{{coverLocalPath}}" class="cover-preview" src="{{coverLocalPath}}" mode="aspectFill"></image>
+        <image wx:if="{{coverLocalPath}}" class="cover-preview" src="{{coverLocalPath}}" mode="aspectFit"></image>
+        <text class="field-desc" wx:if="{{coverSource === 'screenshot_crop'}}">仅保存你确认裁切的书封，在本机使用，不上传整张截图。</text>
+        <text class="field-desc" wx:else>手选封面沿用原小程序的封面云存储方式，请只选择书封图片。</text>
+      </view>
+      <view class="field-block">
+        <text class="field-desc">{{syncEnabled ? '本小程序沿用原云同步设置，确认发布的书目、理由等会同步至个人云档案；原截图不上传。' : '本地档案优先；当前云同步未开启。'}}</text>
+        <view class="field-label"><text>可选 AI 参考评审（默认关闭）</text><switch checked="{{aiOptIn}}" bindchange="onAiOptIn" /></view>
+        <text class="field-desc">开启后将发送书目与推荐理由至云端 AI，仅供参考；正式评审仍由本地规则完成。</text>
       </view>
     </view>
 
@@ -180,6 +195,7 @@
       </view>
     </block>
 
+    <button wx:if="{{publishedId}}" class="btn-primary again-btn" bindtap="goPublishedCard">生成我的荐书卡</button>
     <button class="btn-primary again-btn" bindtap="resetForm">再荐一本书</button>
   </block>
 </view>

@@ -123,6 +123,7 @@ function scoreDimensions(book) {
         friend: ['朋友', '他', '你', '同事'],
         parent: ['爸妈', '父母', '父亲', '母亲', '长辈'],
         child: ['孩子', '孩子', '小孩', '儿子', '女儿'],
+        partner: ['爱人', '伴侣', '妻子', '丈夫', '老婆', '老公'],
     };
     const audienceFit = scoreBySignals(`${reason} ${audienceSignals[book.audience].join(' ')}`, audienceSignals[book.audience], 8);
     const value = scoreBySignals(reason, VALUE_SIGNALS, 7);
