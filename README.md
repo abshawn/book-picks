@@ -22,7 +22,7 @@
 | 模块 | 内容 | 依据 |
 |---|---|---|
 | 首页 | 标语、推荐主入口、荐书概览、规则说明、活动卡位、环境自检 | PRD 4.1 |
-| 荐书 | 豆瓣书名复制／相册 OCR／手动录入 → 核对书名、作者、出版社（出版时间/ISBN选填）→ 写理由 → 本机规则评审 → 保存 → 荣誉 → 结果与荐书卡 | PRD 3.1 / 5.1 |
+| 荐书 | 微信读书书名复制／相册 OCR／手动录入 → 核对书名、作者、出版社（出版时间/ISBN选填）→ 写理由 → 本机规则评审 → 保存 → 荣誉 → 结果与荐书卡 | PRD 3.1 / 5.1 |
 | 评审 | 有效性与质量分离；短理由不等于无效、不设字数门槛；五维度各 20 分；提问质量独立评分（≥80 计入提问匠人）；版本化记录 | quality-evaluation.md V1.0 |
 | 荣誉 | 四境界自动晋升（只升不降）、提问匠人三阶、亲子荐书官、人生荐书人、你的第一步（仅时间轴）；AI 未验证前金丹及以上标「待开放」 | level-rules.md / honor-system.md |
 | 书单 | 10 套模板、选书、canvas 生成分享卡（含真实小程序码）、保存相册；荣誉可全关；不展示编号/人数/稀缺比例 | PRD 4.3 |
@@ -42,7 +42,8 @@
 
 ### v2.6 本机 OCR 与数据边界
 
-- 选书页：复制书名去豆瓣/浏览器，进入单本详情后系统截图、回小程序从相册选择。个人主体小程序没有直接嵌入豆瓣网页的入口；不再在选书页调用原豆瓣云端代理。原历史云函数保留，不新增外部抓取。
+- 选书页（微信小程序）：微信读书优先。复制书名后自行打开微信读书小程序或 App，进入单本详情后系统截图、回荐书从相册选择。已有其他平台的单本详情截图也可导入，缺字段可手填。Web 项目保持豆瓣搜索，不受影响。尚未验证微信读书公开小程序 AppID、搜索路径或关键词参数，因此不做假跳转、不调用未授权接口、不接受个人阅读 API Key。原历史豆瓣云搜索函数保留以兼容代码，但新版 UI 不调用。
+- 微信读书的官方 [Tencent/WeChatReading](https://github.com/Tencent/WeChatReading) Agent API 可查书目、作者、出版社和封面，但使用绑定个人身份的 API Key；按 [微信读书服务协议 §6.4](https://cdn.weread.qq.com/app/weread_user_agreement_android.html) 不可未经许可共享/转售接口数据或规模化采集。本公开小程序默认不需要阅读账号授权或凭证，不接入该 API。后续若得到经官方核验的目标 AppID 或公开小程序链接，在 `constants/bookLookup.ts` 中核验后配置目标 AppID（当前留空，因此用户界面不会显示任何跳转按钮），按微信官方 [wx.navigateToMiniProgram](https://developers.weixin.qq.com/miniprogram/dev/api/navigate/wx.navigateToMiniProgram.html) 用户点击跳转首页，并在真实手机确认成功后再启用；没有已核验搜索路径前不传关键词参数。
 - 使用微信原生 VisionKit `wx.createVKSession` 的图片 OCR 模式 2、RGBA 本机画布及 `VKSession.runOCR`。官方实现：[photo-ocr-detect](https://github.com/wechat-miniprogram/miniprogram-demo/tree/master/miniprogram/packageAPI/pages/ar/photo-ocr-detect)；[官方 API 类型](https://github.com/wechat-miniprogram/api-typings/blob/master/types/wx/lib.wx.api.d.ts)。原生 OCR 支持依赖微信基础库、设备与隐私权限声明，未承诺所有设备、费用或识别率；失败可继续手动录入。
 - 原图路径、像素、识别原文只在当前页面内存中使用，绝不写入草稿、档案或云函数。确认书封裁切开关默认关闭，仅保存用户确认的独立小图；裁切后的书封本机持久化、不会自动上传。另一设备如无法访问本机裁切文件，会使用文字封面。原手动选择封面流程沿用既有云存储，页面明确提示只选书封图片。
 - 列表/版本不一致截图会阻止自动采用字段和书封。字段均需人工核对；原有档案缺出版社等字段仍可照常显示，不回写编造数据。

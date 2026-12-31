@@ -3,8 +3,9 @@ import { SCREENSHOT_REVIEW_MESSAGES } from '../../services/metadataParser';
 import { normalizeCropRect } from '../../services/coverSuggest';
 import { validateIsbn } from '../../services/isbn';
 import type { CropRect } from '../../models/types';
+import { WEREAD_MINIPROGRAM_APP_ID, hasConfiguredWereadAppId } from '../../constants/bookLookup';
 
-const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
+const BUILD_TAG = 'v2.6 · 12-31 · 微信读书优先';
 const DEFAULT_CROP: CropRect = { x: .05, y: .14, w: .25, h: .38 };
 const LOOKUP_KEY = 'bookpick.lookup.v1';
 let activeScan: ScanTask | null = null;
@@ -12,24 +13,24 @@ let taskVersion = 0;
 type Field = 'title' | 'author' | 'press' | 'year' | 'isbn';
 interface PickedBook { title: string; author: string; press: string; year: string; isbn: string; coverColor: string; coverPath: string; coverSource?: 'screenshot_crop' }
 interface SearchData {
-  buildTag: string; skinClass: string; keyword: string; busy: boolean; status: string;
+  buildTag: string; skinClass: string; keyword: string; lookupSeed:string; lookupCopied:boolean; canOpenWeread:boolean; busy: boolean; status: string;
   showFix: boolean; fixTitle: string; fixAuthor: string; fixPress: string; fixYear: string; fixIsbn: string; fixError: string;
   shotPath: string; shotWidth: number; shotHeight: number; crop: CropRect; cropX: number; cropY: number; cropW: number; cropH: number;
   cropEnabled: boolean; cropConfirmed: boolean; reviewIssue: boolean; rawText: string; showRaw: boolean;
 }
 interface SearchMethods {
-  onInput(e: any): void; clearKeyword(): void; copyKeyword(): void; onChooseScreenshot(): Promise<void>;
+  onInput(e: any): void; clearKeyword(): void; copyKeyword(): void; openWereadHome(): void; onChooseScreenshot(): Promise<void>;
   cancelScan(): void; openFix(): void; onFixInput(e: any): void; confirmFix(): Promise<void>; closeFix(): void;
   toggleRaw(): void; onCropChange(e: any): void; toggleCover(e: any): void; _returnBook(book: PickedBook): void; noop(): void;
 }
 function cropPatch(rect: CropRect) { const crop = normalizeCropRect(rect); return { crop, cropX: Math.round(crop.x*100), cropY: Math.round(crop.y*100), cropW: Math.round(crop.w*100), cropH: Math.round(crop.h*100) }; }
 function clearImage() { return { shotPath:'', shotWidth:0, shotHeight:0, cropEnabled:false, cropConfirmed:false, reviewIssue:false, rawText:'', showRaw:false, ...cropPatch(DEFAULT_CROP) }; }
 function stopScan() { taskVersion++; if (activeScan) activeScan.cancel(); activeScan = null; }
-function saveLookup(keyword: string) { try { wx.setStorageSync(LOOKUP_KEY, { keyword, savedAt: Date.now() }); } catch (_) {} }
+function saveLookup(keyword: string, seed: string, copied=false) { try { wx.setStorageSync(LOOKUP_KEY, { keyword, seed, copied, savedAt: Date.now() }); } catch (_) {} }
 
 Page<SearchData, SearchMethods>({
   data:{
-    buildTag:BUILD_TAG, skinClass:'skin-classic', keyword:'', busy:false, status:'',
+    buildTag:BUILD_TAG, skinClass:'skin-classic', keyword:'', lookupSeed:'', lookupCopied:false,canOpenWeread:false,busy:false, status:'',
     showFix:false, fixTitle:'', fixAuthor:'', fixPress:'', fixYear:'', fixIsbn:'', fixError:'',
     ...clearImage(),
   },
@@ -38,19 +39,48 @@ Page<SearchData, SearchMethods>({
       const pages = getCurrentPages(); const prev: any = pages[pages.length-2];
       const skin = prev?.data?.skinClass || 'skin-classic';
       const lookup = wx.getStorageSync(LOOKUP_KEY);
-      const keyword = prev?.data?.title || (lookup && Date.now() - lookup.savedAt < 86400000 ? lookup.keyword : '') || '';
-      this.setData({ skinClass: skin, keyword: typeof keyword === 'string' ? keyword : '' });
+      const seed=typeof prev?.data?.title==='string'?prev.data.title:'';
+      const fresh=lookup && lookup.seed===seed && typeof lookup.keyword==='string' &&
+        typeof lookup.savedAt==='number' && Date.now()>=lookup.savedAt && Date.now()-lookup.savedAt<86400000;
+      const keyword=fresh?lookup.keyword:seed;
+      this.setData({skinClass:skin,keyword,lookupSeed:seed,lookupCopied:!!(fresh&&lookup.copied),
+        canOpenWeread:hasConfiguredWereadAppId() && typeof wx.navigateToMiniProgram==='function'});
     } catch (_) {}
   },
   onUnload() { stopScan(); try { wx.removeStorageSync(LOOKUP_KEY); } catch (_) {} },
   onHide() { if(this.data.busy) this.cancelScan(); },
-  onInput(e: any) { const keyword=String(e.detail.value||''); this.setData({keyword}); saveLookup(keyword); },
-  clearKeyword() { this.setData({keyword:''}); saveLookup(''); },
+  onInput(e: any) { const keyword=String(e.detail.value||''); this.setData({keyword,lookupCopied:false}); saveLookup(keyword,this.data.lookupSeed); },
+  clearKeyword() { this.setData({keyword:'',lookupCopied:false}); saveLookup('',this.data.lookupSeed); },
   copyKeyword() {
     const keyword=this.data.keyword.trim();
     if(!keyword){wx.showToast({title:'先输入书名',icon:'none'});return;}
-    saveLookup(keyword);
-    wx.setClipboardData({data:keyword,success:()=>wx.showToast({title:'书名已复制',icon:'success'}),fail:()=>wx.showToast({title:'复制失败，请手动搜索',icon:'none'})});
+    saveLookup(keyword,this.data.lookupSeed);
+    this.setData({lookupCopied:false});
+    // No verified public WeRead mini-program AppID/search path; do not fabricate a jump.
+    // Copy only the title; never request a WeRead account/credential or send a search query to a server.
+    wx.setClipboardData({data:keyword,
+      success:()=>{
+        if(this.data.keyword.trim()===keyword){
+          this.setData({lookupCopied:true});
+          saveLookup(keyword,this.data.lookupSeed,true);
+        }
+        wx.showToast({title:'已复制，请打开微信读书',icon:'none'});
+      },
+      fail:()=>wx.showToast({title:'复制失败，请手动输入书名',icon:'none'}),
+    });
+  },
+  openWereadHome() {
+    if(!hasConfiguredWereadAppId() || typeof wx.navigateToMiniProgram!=='function'){
+      wx.showToast({title:'请自行打开微信读书',icon:'none'});
+      return;
+    }
+    saveLookup(this.data.keyword,this.data.lookupSeed,this.data.lookupCopied);
+    // Explicit user gesture only. No unverified target search path or keyword parameters.
+    wx.navigateToMiniProgram({
+      appId:WEREAD_MINIPROGRAM_APP_ID,
+      envVersion:'release',
+      fail:()=>wx.showToast({title:'未打开，请自行打开微信读书',icon:'none'}),
+    });
   },
   async onChooseScreenshot() {
     if(this.data.busy) return;

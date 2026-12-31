@@ -1,17 +1,21 @@
 <view class="page {{skinClass}}">
   <view class="build-tag">版本 {{buildTag}}</view>
   <text class="page-title">确认要推荐的书</text>
-  <text class="page-sub">复制书名去豆瓣找单本详情，回来从相册识别截图，或直接手动录入。</text>
+  <text class="page-sub">微信读书优先：复制书名并搜索单本详情，回来从相册识别截图。已有截图可直接导入，也可手动录入。</text>
   <view class="search-row">
     <text class="search-icon">⌕</text>
     <input class="search-input" placeholder="输入书名" value="{{keyword}}" bindinput="onInput" />
     <text class="search-clear" wx:if="{{keyword}}" bindtap="clearKeyword">×</text>
   </view>
   <view class="intake-card">
-    <text class="section-label">① 豆瓣搜索单本详情</text>
-    <text class="page-sub">复制书名后，在豆瓣或浏览器里搜索并点进目标书籍详情，截下书名、作者、出版社和书封。不要截多本书的搜索列表。</text>
-    <button class="btn-ghost" bindtap="copyKeyword">复制书名去豆瓣搜索</button>
-    <text class="page-sub">个人主体小程序不能直接嵌入豆瓣网页；已有微信读书等单本详情截图也可以直接导入。</text>
+    <text class="section-label">① 在微信读书搜索单本详情</text>
+    <text class="page-sub">复制书名后，返回微信搜一搜打开「微信读书」小程序，或打开微信读书 App，粘贴书名搜索。点进目标单本详情，截图后返回「荐书」。</text>
+    <button class="btn-ghost" bindtap="copyKeyword">复制书名（用于微信读书搜索）</button>
+    <text class="lookup-copied" wx:if="{{lookupCopied}}">已复制书名，请自行打开微信读书搜索；截图后回到这里选择相册。</text>
+    <button wx:if="{{canOpenWeread}}" class="btn-ghost" bindtap="openWereadHome">打开微信读书首页</button>
+    <text class="page-sub" wx:if="{{canOpenWeread}}">打开首页后自行粘贴书名搜索，并未接入自动检索。</text>
+    <text class="page-sub" wx:else>尚未接入微信读书直接跳转或自动检索。</text>
+    <text class="page-sub">截图尽量包含书名、作者、出版社、书封；如详情未显示出版社，可查看版权信息，或稍后手动补充。不要截多本书搜索列表。</text>
   </view>
   <view class="intake-card">
     <text class="section-label">② 从相册导入详情截图</text>

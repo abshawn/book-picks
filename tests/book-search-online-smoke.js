@@ -91,7 +91,13 @@ check('历史云搜索服务保留，但新版页面不调用它', () => {
 });
 check('选书页明确提供本机识别和手动录入', () => {
   const w = fs.readFileSync(path.join(ROOT, 'pages/bookSearch/bookSearch.wxml'), 'utf8');
-  assert(w.includes('豆瓣') && w.includes('本机识别') && w.includes('手动补充'));
+  assert(w.includes('在微信读书搜索单本详情') && !w.includes('去豆瓣搜索') && w.includes('本机识别') && w.includes('手动补充'));
+  assert(w.includes('尚未接入微信读书直接跳转或自动检索'));
+  const ts=fs.readFileSync(path.join(ROOT,'pages/bookSearch/bookSearch.ts'),'utf8');
+  assert(!/wx\.(openEmbeddedMiniProgram|request)\s*\(/.test(ts));
+  assert(ts.includes('hasConfiguredWereadAppId') && ts.includes('wx.navigateToMiniProgram') && w.includes('wx:if="{{canOpenWeread}}"'));
+  assert.equal(require('../constants/bookLookup.js').WEREAD_MINIPROGRAM_APP_ID,'');
+  assert.equal(require('../constants/bookLookup.js').hasConfiguredWereadAppId(),false);
 });
 check('云函数 package.json 依赖 wx-server-sdk', () => {
   const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'cloudfunctions/bookSearch/package.json'), 'utf8'));

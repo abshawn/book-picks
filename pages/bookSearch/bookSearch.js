@@ -4,7 +4,8 @@ const nativeOcr_1 = require("../../services/nativeOcr");
 const metadataParser_1 = require("../../services/metadataParser");
 const coverSuggest_1 = require("../../services/coverSuggest");
 const isbn_1 = require("../../services/isbn");
-const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
+const bookLookup_1 = require("../../constants/bookLookup");
+const BUILD_TAG = 'v2.6 · 12-31 · 微信读书优先';
 const DEFAULT_CROP = { x: .05, y: .14, w: .25, h: .38 };
 const LOOKUP_KEY = 'bookpick.lookup.v1';
 let activeScan = null;
@@ -13,13 +14,13 @@ function cropPatch(rect) { const crop = (0, coverSuggest_1.normalizeCropRect)(re
 function clearImage() { return { shotPath: '', shotWidth: 0, shotHeight: 0, cropEnabled: false, cropConfirmed: false, reviewIssue: false, rawText: '', showRaw: false, ...cropPatch(DEFAULT_CROP) }; }
 function stopScan() { taskVersion++; if (activeScan)
     activeScan.cancel(); activeScan = null; }
-function saveLookup(keyword) { try {
-    wx.setStorageSync(LOOKUP_KEY, { keyword, savedAt: Date.now() });
+function saveLookup(keyword, seed, copied = false) { try {
+    wx.setStorageSync(LOOKUP_KEY, { keyword, seed, copied, savedAt: Date.now() });
 }
 catch (_) { } }
 Page({
     data: {
-        buildTag: BUILD_TAG, skinClass: 'skin-classic', keyword: '', busy: false, status: '',
+        buildTag: BUILD_TAG, skinClass: 'skin-classic', keyword: '', lookupSeed: '', lookupCopied: false, canOpenWeread: false, busy: false, status: '',
         showFix: false, fixTitle: '', fixAuthor: '', fixPress: '', fixYear: '', fixIsbn: '', fixError: '',
         ...clearImage(),
     },
@@ -29,8 +30,12 @@ Page({
             const prev = pages[pages.length - 2];
             const skin = prev?.data?.skinClass || 'skin-classic';
             const lookup = wx.getStorageSync(LOOKUP_KEY);
-            const keyword = prev?.data?.title || (lookup && Date.now() - lookup.savedAt < 86400000 ? lookup.keyword : '') || '';
-            this.setData({ skinClass: skin, keyword: typeof keyword === 'string' ? keyword : '' });
+            const seed = typeof prev?.data?.title === 'string' ? prev.data.title : '';
+            const fresh = lookup && lookup.seed === seed && typeof lookup.keyword === 'string' &&
+                typeof lookup.savedAt === 'number' && Date.now() >= lookup.savedAt && Date.now() - lookup.savedAt < 86400000;
+            const keyword = fresh ? lookup.keyword : seed;
+            this.setData({ skinClass: skin, keyword, lookupSeed: seed, lookupCopied: !!(fresh && lookup.copied),
+                canOpenWeread: (0, bookLookup_1.hasConfiguredWereadAppId)() && typeof wx.navigateToMiniProgram === 'function' });
         }
         catch (_) { }
     },
@@ -40,16 +45,41 @@ Page({
     catch (_) { } },
     onHide() { if (this.data.busy)
         this.cancelScan(); },
-    onInput(e) { const keyword = String(e.detail.value || ''); this.setData({ keyword }); saveLookup(keyword); },
-    clearKeyword() { this.setData({ keyword: '' }); saveLookup(''); },
+    onInput(e) { const keyword = String(e.detail.value || ''); this.setData({ keyword, lookupCopied: false }); saveLookup(keyword, this.data.lookupSeed); },
+    clearKeyword() { this.setData({ keyword: '', lookupCopied: false }); saveLookup('', this.data.lookupSeed); },
     copyKeyword() {
         const keyword = this.data.keyword.trim();
         if (!keyword) {
             wx.showToast({ title: '先输入书名', icon: 'none' });
             return;
         }
-        saveLookup(keyword);
-        wx.setClipboardData({ data: keyword, success: () => wx.showToast({ title: '书名已复制', icon: 'success' }), fail: () => wx.showToast({ title: '复制失败，请手动搜索', icon: 'none' }) });
+        saveLookup(keyword, this.data.lookupSeed);
+        this.setData({ lookupCopied: false });
+        // No verified public WeRead mini-program AppID/search path; do not fabricate a jump.
+        // Copy only the title; never request a WeRead account/credential or send a search query to a server.
+        wx.setClipboardData({ data: keyword,
+            success: () => {
+                if (this.data.keyword.trim() === keyword) {
+                    this.setData({ lookupCopied: true });
+                    saveLookup(keyword, this.data.lookupSeed, true);
+                }
+                wx.showToast({ title: '已复制，请打开微信读书', icon: 'none' });
+            },
+            fail: () => wx.showToast({ title: '复制失败，请手动输入书名', icon: 'none' }),
+        });
+    },
+    openWereadHome() {
+        if (!(0, bookLookup_1.hasConfiguredWereadAppId)() || typeof wx.navigateToMiniProgram !== 'function') {
+            wx.showToast({ title: '请自行打开微信读书', icon: 'none' });
+            return;
+        }
+        saveLookup(this.data.keyword, this.data.lookupSeed, this.data.lookupCopied);
+        // Explicit user gesture only. No unverified target search path or keyword parameters.
+        wx.navigateToMiniProgram({
+            appId: bookLookup_1.WEREAD_MINIPROGRAM_APP_ID,
+            envVersion: 'release',
+            fail: () => wx.showToast({ title: '未打开，请自行打开微信读书', icon: 'none' }),
+        });
     },
     async onChooseScreenshot() {
         if (this.data.busy)
