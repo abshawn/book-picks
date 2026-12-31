@@ -2,6 +2,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.repo = void 0;
 exports.createEmptyState = createEmptyState;
+exports.mergeLocalCloudPreservingHistory = mergeLocalCloudPreservingHistory;
 const cloudSync_1 = require("./cloudSync");
 const STORAGE_KEY = 'bookpick.state.v1';
 function createEmptyState() {
@@ -54,10 +55,10 @@ let pushTimer = null;
 let pendingPush = null;
 function scheduleCloudPush(state) {
     const meta = (0, cloudSync_1.readSyncMeta)();
-    if (!meta.enabled)
-        return;
     const updatedAt = Date.now();
     (0, cloudSync_1.writeSyncMeta)({ ...meta, updatedAt });
+    if (!meta.enabled)
+        return;
     pendingPush = { state, updatedAt };
     if (pushTimer)
         return;
@@ -65,20 +66,39 @@ function scheduleCloudPush(state) {
         pushTimer = null;
         const task = pendingPush;
         pendingPush = null;
-        if (!task)
+        if (!task || !(0, cloudSync_1.readSyncMeta)().enabled)
             return;
-        const result = await (0, cloudSync_1.pushState)(task.state, task.updatedAt);
-        const current = (0, cloudSync_1.readSyncMeta)();
-        (0, cloudSync_1.writeSyncMeta)({
-            ...current,
-            lastSyncAt: result.ok ? Date.now() : current.lastSyncAt,
-            lastError: result.ok ? '' : result.message || '云端同步失败',
-        });
+        await exports.repo.syncNow();
     }, 1000);
+}
+/** Add missing IDs in both directions. Never replace a whole user's archive simply because one device is newer. */
+function mergeLocalCloudPreservingHistory(local, remote) {
+    const combine = (current, other) => {
+        const seen = new Set(current.filter(x => x && x.id).map(x => x.id));
+        const added = [];
+        for (const value of other) {
+            if (!value)
+                continue;
+            if (value.id && seen.has(value.id))
+                continue;
+            if (value.id)
+                seen.add(value.id);
+            added.push(value);
+        }
+        return [...current, ...added];
+    };
+    return { ...local,
+        profile: local.profile.nickName ? local.profile : remote.profile,
+        books: combine(local.books, remote.books), reviews: combine(local.reviews, remote.reviews),
+        honors: combine(local.honors, remote.honors), honorHistory: combine(local.honorHistory, remote.honorHistory),
+        honorPicks: Array.from(new Set([...local.honorPicks, ...remote.honorPicks])),
+        activities: combine(local.activities, remote.activities),
+    };
 }
 class HybridRepository {
     constructor() {
         this.fallback = null;
+        this.syncTask = null;
     }
     getState() {
         try {
@@ -173,38 +193,44 @@ class HybridRepository {
         this.saveState(state);
     }
     async syncNow() {
-        const local = this.getState();
-        const meta = (0, cloudSync_1.readSyncMeta)();
+        if (!(0, cloudSync_1.readSyncMeta)().enabled)
+            return (0, cloudSync_1.readSyncMeta)();
+        if (this.syncTask)
+            return this.syncTask;
+        this.syncTask = this.syncInternal();
+        try {
+            return await this.syncTask;
+        }
+        finally {
+            this.syncTask = null;
+        }
+    }
+    async syncInternal() {
         const pulled = await (0, cloudSync_1.pullState)();
+        const meta = (0, cloudSync_1.readSyncMeta)();
+        if (!meta.enabled)
+            return meta;
         if (!pulled.ok) {
-            (0, cloudSync_1.writeSyncMeta)({ ...meta, lastError: pulled.message || '云端拉取失败' });
+            (0, cloudSync_1.writeSyncMeta)({ ...meta, lastError: pulled.message || '云端暂不可用' });
             return (0, cloudSync_1.readSyncMeta)();
         }
-        const merged = (0, cloudSync_1.mergeStates)(local, pulled.state || null, meta.updatedAt, pulled.updatedAt || 0);
-        if (merged.source === 'remote' && merged.state) {
-            // 云端数据同样可能缺字段，归一化后再落地，避免重新引入白屏
-            const safeState = normalizeState(merged.state) || createEmptyState();
-            this.fallback = safeState;
-            try {
-                wx.setStorageSync(STORAGE_KEY, safeState);
-            }
-            catch (err) {
-                // 内存态已更新
-            }
-            (0, cloudSync_1.writeSyncMeta)({
-                ...(0, cloudSync_1.readSyncMeta)(),
-                lastSyncAt: Date.now(),
-                lastError: '',
-            });
+        const local = this.getState(), remote = normalizeState(pulled.state);
+        if (pulled.state && !remote) {
+            (0, cloudSync_1.writeSyncMeta)({ ...meta, lastError: '云端旧数据格式未知，暂不覆盖' });
+            return (0, cloudSync_1.readSyncMeta)();
         }
-        else {
-            const pushed = await (0, cloudSync_1.pushState)(local, meta.updatedAt);
-            (0, cloudSync_1.writeSyncMeta)({
-                ...(0, cloudSync_1.readSyncMeta)(),
-                lastSyncAt: pushed.ok ? Date.now() : 0,
-                lastError: pushed.ok ? '' : pushed.message || '云端写入失败',
-            });
+        const merged = remote ? mergeLocalCloudPreservingHistory(local, remote) : local;
+        this.fallback = merged;
+        try {
+            wx.setStorageSync(STORAGE_KEY, merged);
         }
+        catch (_) { }
+        if (!(0, cloudSync_1.readSyncMeta)().enabled)
+            return (0, cloudSync_1.readSyncMeta)();
+        const updatedAt = Math.max(Date.now(), meta.updatedAt, pulled.updatedAt || 0);
+        const pushed = await (0, cloudSync_1.pushState)(merged, updatedAt);
+        const current = (0, cloudSync_1.readSyncMeta)();
+        (0, cloudSync_1.writeSyncMeta)({ ...current, updatedAt: Math.max(current.updatedAt, updatedAt), lastSyncAt: pushed.ok ? Date.now() : current.lastSyncAt, lastError: pushed.ok ? '' : pushed.message || '云端暂不可用' });
         return (0, cloudSync_1.readSyncMeta)();
     }
     reset() {

@@ -3,7 +3,7 @@ const assert=require('assert/strict');
 const storage=new Map();let def;let pages=[];let switchURL='',navigatedBack=0;let cloudCalls=[];let scanRaw='微信读书\n纳瓦尔宝典\n版权信息\n作者：埃里克·乔根森\n出版社：中信出版集团\n出版时间：2022年5月\nISBN：9787521741124';
 let pickedPath='wxfile://original-private.png';let timeoutMode=false;let clipboard='',clipboardFail=false,wereadLaunches=0,wereadOptions=null;
 global.Page=(x)=>{def=x;}; global.getCurrentPages=()=>pages;
-global.wx={getStorageSync:k=>storage.get(k)||'',setStorageSync:(k,v)=>storage.set(k,v),removeStorageSync:k=>storage.delete(k),setNavigationBarColor(){},setBackgroundColor(){},setTabBarStyle(){},showToast(){},setClipboardData(o){if(clipboardFail)o.fail();else{clipboard=o.data;o.success()}},switchTab(o){switchURL=o.url},navigateTo(){},navigateBack(){navigatedBack++},navigateToMiniProgram(o){wereadLaunches++;wereadOptions=o},
+global.wx={getStorageSync:k=>storage.get(k)||'',setStorageSync:(k,v)=>storage.set(k,v),removeStorageSync:k=>storage.delete(k),setNavigationBarColor(){},setBackgroundColor(){},setTabBarStyle(){},showToast(){},setClipboardData(o){if(clipboardFail)o.fail();else{clipboard=o.data;o.success()}},switchTab(o){switchURL=o.url},navigateTo(o){switchURL=o.url},navigateBack(){navigatedBack++},navigateToMiniProgram(o){wereadLaunches++;wereadOptions=o},
  cloud:null,
  chooseMedia(o){o.success({tempFiles:[{tempFilePath:pickedPath}]})},
  getImageInfo(o){o.success({width:400,height:800})},
@@ -45,12 +45,20 @@ const {posterHeightFor,drawPoster}=require('../services/poster.js');
   const restored=page('../pages/recommend/recommend.js');restored.onShow();assert.equal(restored.data.press,'中信出版集团');assert.equal(restored.data.coverPath,'wxfile://durable-crop.jpg');assert.equal(restored.data.audienceIndex,3);assert.equal(restored.data.activityId,'2027-new-year');
   await restored.onSubmit();await restored.onSubmit();
   const books=repo.getState().books;assert.equal(books.length,2);assert.equal(books[0].press,'中信出版集团');assert.equal(books[0].coverPath,'wxfile://durable-crop.jpg');assert(!JSON.stringify(books).includes(pickedPath));assert.equal(books[0].activityId,'2027-new-year');assert(books.some(b=>b.id==='old'));
-  restored.goPublishedCard();assert.equal(storage.get('posterBookId'),books[0].id);assert.equal(switchURL,'/pages/posters/posters');
+  restored.goPublishedCard();assert.equal(switchURL,'/pages/card/card?id='+encodeURIComponent(books[0].id));
   assert.equal(storage.has('recommendDraft'),false);
   const multi=page('../pages/bookSearch/bookSearch.js');pages=[restored,multi];multi.onLoad();scanRaw='搜索结果\n纳瓦尔宝典\n作者：某甲\n出版社：甲出版社\n投资宝典\n作者：某乙\n出版社：乙出版社';await multi.onChooseScreenshot();
   assert(multi.data.reviewIssue);assert.equal(multi.data.fixAuthor,'');assert.equal(multi.data.fixPress,'');assert.equal(multi.data.cropEnabled,false);assert.equal(multi.data.shotPath,'');
   await multi.confirmFix();assert.match(multi.data.fixError,/三项都要填/);
-  const fallback=page('../pages/bookSearch/bookSearch.js');pages=[restored,fallback];fallback.onLoad();const native=wx.createVKSession;delete wx.createVKSession;await fallback.onChooseScreenshot();assert(fallback.data.showFix);assert.match(fallback.data.status,/不支持/);assert.equal(fallback.data.shotPath,'');wx.createVKSession=native;
+  const fallback=page('../pages/bookSearch/bookSearch.js');pages=[restored,fallback];fallback.onLoad();const native=wx.createVKSession;delete wx.createVKSession;await fallback.onChooseScreenshot();assert(fallback.data.showFix);assert.match(fallback.data.status,/不支持/);assert.equal(fallback.data.shotPath,pickedPath);assert.equal(fallback.data.cropEnabled,true);wx.createVKSession=native;
+  const physical=page('../pages/bookSearch/bookSearch.js');restored.data.title='亲密关系';pages=[restored,physical];physical.onLoad();
+  scanRaw='社会心理学\n精品译丛\n亲密关系\n(第6版)\nIntimate Relationships 6e\nRowland S. Miller\n[美]罗兰.米勒著\n王伟平;\n彭凯平 审校\n国工信出版集具感售';
+  await physical.onChooseCoverPhoto();assert.equal(physical.data.mode,'photo');assert.equal(physical.data.fixTitle,'亲密关系（第6版）');assert.equal(physical.data.fixAuthor,'罗兰·米勒');assert.equal(physical.data.fixPress,'');assert.equal(physical.data.fixYear,'');assert.equal(physical.data.fixIsbn,'');assert.equal(physical.data.reviewIssue,false);assert(physical.data.cropEnabled);
+  await physical.confirmFix();assert.match(physical.data.fixError,/三项都要填/);
+  physical.onFixInput({currentTarget:{dataset:{field:'press'}},detail:{value:'人民邮电出版社'}});
+  physical.setData({crop:{x:.103125,y:.082064,w:.711719,h:.872216}});physical.toggleCover({detail:{value:true}});assert(physical.data.cropConfirmed);
+  await physical.confirmFix();assert.equal(restored.data.title,'亲密关系（第6版）');assert.equal(restored.data.press,'人民邮电出版社');assert.equal(restored.data.coverPath,'wxfile://durable-crop.jpg');
+  assert(!JSON.stringify([...storage.values()]).includes(pickedPath));
   assert.equal(currentFestival(Date.parse('2026-12-29T16:00:00Z')).id,'2027-new-year');assert.equal(currentFestival(Date.parse('2027-01-03T16:00:00Z')),null);
   const sample={title:'长文',author:'作者',press:'出版社',reason:'长理由内容。'.repeat(85)+'末尾完整标记',question:'',audience:'partner'};
   const opts={templateId:'t1',skin:'classic',showRealm:false,showHonor:false,realmLabel:'',honorLabel:''};

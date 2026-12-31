@@ -88,3 +88,11 @@ export async function toDisplayUrl(path: string): Promise<string> {
     return path;
   }
 }
+
+/** Local-first manual cover: compress a separately selected cover and persist it; no network. */
+export async function saveManualCoverLocal(filePath:string):Promise<string>{
+  if(!filePath)throw new Error('未选择图片');
+  let path=filePath;
+  try{const compressed:any=await wx.compressImage({src:filePath,quality:75});path=compressed?.tempFilePath||filePath;}catch(_){}
+  return new Promise((resolve,reject)=>wx.getFileSystemManager().saveFile({tempFilePath:path,success:r=>resolve(r.savedFilePath),fail:()=>reject(new Error('封面本机保存失败，请重试'))}));
+}

@@ -16,17 +16,20 @@ export interface SyncMeta {
   lastSyncAt: number
   lastError: string
   enabled: boolean
+  explicitConsent?: boolean
 }
 
 export function defaultSyncMeta(): SyncMeta {
-  return { updatedAt: 0, lastSyncAt: 0, lastError: '', enabled: true }
+  return { updatedAt: 0, lastSyncAt: 0, lastError: '', enabled: false, explicitConsent:false }
 }
 
 export function readSyncMeta(): SyncMeta {
   try {
     const raw = wx.getStorageSync(META_KEY)
     if (raw && typeof raw.updatedAt === 'number') {
-      return Object.assign(defaultSyncMeta(), raw) as SyncMeta
+      const meta=Object.assign(defaultSyncMeta(), raw) as SyncMeta;
+      // Previous versions enabled sync by default; this is not explicit consent.
+      return {...meta,enabled:meta.explicitConsent===true && meta.enabled===true}
     }
   } catch (err) {
     // 读取失败用默认值

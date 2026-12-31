@@ -44,13 +44,15 @@ check('首页用设计稿精确色值（三套皮肤背景/强调色）', () => 
   const s = read('pages/index/index.wxss');
   ['#F7F5F0', '#F3EFE5', '#A74335', '#7C5E1E', '#526477', '#43536A'].forEach((c) => assert(s.includes(c), '缺 ' + c));
 });
-check('首页实现设计稿组件：品牌方框/大数字三列/境界章/提示条', () => {
+check('首页Web式主路径：品牌、荐书、档案、四个真实对象及节日', () => {
   const w = read('pages/index/index.wxml');
-  ['brand-box', 'stat-grid', 'realm-badge', 'promote-banner', 'footer-links'].forEach((c) => assert(w.includes(c), '缺 ' + c));
+  ['brand-box','web-hero','我要荐书','查看我的','scene-grid','为爱人荐书','activity-card','footer-links'].forEach((c) => assert(w.includes(c), '缺 ' + c));
+  assert(!w.includes('你已满足大乘晋升条件'));
 });
 check('我的页八区块齐全', () => {
   const w = read('pages/profile/profile.wxml');
   ['identity', 'stat-grid', 'realm-steps', 'honor-card', 'timeline', 'record-item', 'skin-row'].forEach((c) => assert(w.includes(c), '缺 ' + c));
+  assert(w.indexOf('record-item')<w.indexOf('honor-card')&&w.includes('wx:if="{{showExtras}}"')&&!w.includes('运营活动管理 ›'));
 });
 check('荐书页评审态与固定底栏', () => {
   const w = read('pages/recommend/recommend.wxml');

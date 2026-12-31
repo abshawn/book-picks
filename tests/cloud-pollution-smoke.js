@@ -51,6 +51,7 @@ async function run() {
   cloudState = { books: [], reviews: [], honors: [] };
   storage.clear();
   repo.fallback = null;
+  storage.set(SYNC_KEY,{updatedAt:0,enabled:true,explicitConsent:true});
   await repo.syncNow();
 
   // App 启动后拉取云端数据落地
@@ -87,6 +88,7 @@ async function run() {
   };
   storage.clear();
   repo.fallback = null;
+  storage.set(SYNC_KEY,{updatedAt:0,enabled:true,explicitConsent:true});
   await repo.syncNow();
   let fails2 = 0;
   for (const rel of pages) {

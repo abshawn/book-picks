@@ -11,6 +11,7 @@ exports.extOf = extOf;
 exports.chooseCover = chooseCover;
 exports.uploadCover = uploadCover;
 exports.toDisplayUrl = toDisplayUrl;
+exports.saveManualCoverLocal = saveManualCoverLocal;
 /** 云存储路径：covers/<用户标识>/<业务Id>.<扩展名> */
 function coverCloudPath(owner, businessId, ext) {
     const safeOwner = (owner || 'me').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 32) || 'me';
@@ -83,4 +84,16 @@ async function toDisplayUrl(path) {
     catch (err) {
         return path;
     }
+}
+/** Local-first manual cover: compress a separately selected cover and persist it; no network. */
+async function saveManualCoverLocal(filePath) {
+    if (!filePath)
+        throw new Error('未选择图片');
+    let path = filePath;
+    try {
+        const compressed = await wx.compressImage({ src: filePath, quality: 75 });
+        path = compressed?.tempFilePath || filePath;
+    }
+    catch (_) { }
+    return new Promise((resolve, reject) => wx.getFileSystemManager().saveFile({ tempFilePath: path, success: r => resolve(r.savedFilePath), fail: () => reject(new Error('封面本机保存失败，请重试')) }));
 }

@@ -1,97 +1,29 @@
-<!-- 首页 · 严格按 Gate2 视觉稿 HomePage 逐区块还原。文案写死，data 只驱动动态值 -->
-<view class="page skin-classic {{skinClass}}" data-version="{{buildTag}}">
-
-  <!-- ===== 1 品牌区：36×36 图标方框 + 标题 + 东方竖排 ===== -->
+<view class="page skin-classic {{skinClass}} web-home" data-version="{{buildTag}}">
   <view class="brand">
-    <view class="brand-row">
-      <view class="brand-box" wx:if="{{skinClass !== 'skin-minimal'}}"><view class="ico ico-book-{{iconTone}}"></view></view>
-      <text class="brand-title">荐书</text>
-      <text class="brand-vertical" wx:if="{{skinClass === 'skin-oriental'}}">荐一本好书</text>
-    </view>
-    <text class="brand-slogan">荐一本好书，得一份荣誉，留一份心意。</text>
+    <view class="brand-row"><view class="brand-box"><view class="ico ico-book-{{iconTone}}"></view></view><text class="brand-title">荐书 BookRecs</text></view>
+    <text class="brand-slogan">我来推荐一本书</text>
   </view>
-
-  <!-- ===== 2 主按钮 Btn：label + sub + arrow ===== -->
-  <view class="main-cta" bindtap="goRecommend">
-    <view class="main-cta-text">
-      <text class="main-cta-label">推荐一本书</text>
-      <text class="main-cta-sub">写下你的理由，留下一份心意</text>
-    </view>
-    <view class="ico ico-arrow-{{iconToneInv}} main-cta-arrow"></view>
-  </view>
-
-  <!-- ===== 3 次级文字链 Link ×3 ===== -->
-  <view class="quick-links">
-    <text class="quick-link" data-audience="child" bindtap="goRecommendFor">为孩子荐</text>
-    <text class="quick-link" data-audience="parent" bindtap="goRecommendFor">为父母荐</text>
-    <text class="quick-link" data-audience="friend" bindtap="goRecommendFor">为朋友荐</text>
-    <text class="quick-link" data-audience="partner" bindtap="goRecommendFor">为爱人荐</text>
-  </view>
-
-  <!-- ===== 4 可晋升提示条（promotable）===== -->
-  <view class="promote-banner" wx:if="{{promotable}}">
-    <view class="ico ico-star-{{iconTone}} promote-icon"></view>
-    <view class="promote-body">
-      <text class="promote-title">你已满足大乘晋升条件</text>
-      <text class="promote-desc">{{promoteText}}</text>
-    </view>
-  </view>
-
-  <!-- ===== 运营活动卡（设计稿外，保留入口，弱化显示）===== -->
   <view class="activity-card" wx:if="{{hasActivity}}" bindtap="goActivity">
-    <text class="activity-tag">正在进行 · 参加荐书活动</text>
-    <text class="activity-title">{{activityTitle}}</text><text class="activity-tag">{{activityPrompt}}</text>
+    <text class="activity-tag">正在进行 · 参加荐书活动</text><text class="activity-title">{{activityTitle}}</text><text class="activity-tag">{{activityPrompt}}</text>
   </view>
-
-  <!-- ===== 5 我的荐书 SecTitle + 极简大数字 / 典雅境界章卡 ===== -->
-  <view class="section section-mine">
-    <view class="sec-title"><text class="sec-title-text">我的荐书</text></view>
-    <view class="stat-grid" wx:if="{{skinClass === 'skin-minimal'}}">
-      <view class="stat-item" wx:for="{{stats}}" wx:key="label">
-        <text class="stat-value">{{item.value}}</text>
-        <text class="stat-label">{{item.label}}</text>
-      </view>
-    </view>
-    <text class="stat-note" wx:if="{{skinClass === 'skin-minimal'}}">{{realmText}}</text>
-    <view class="card mine-card" wx:if="{{skinClass !== 'skin-minimal'}}">
-      <view class="mine-row" wx:if="{{hasData}}">
-        <view class="realm-badge"><text class="realm-badge-text">{{realmBadge}}</text></view>
-        <view class="mine-body">
-          <text class="mine-title">已荐 {{stats[0].value}} 本书</text>
-          <text class="mine-sub">{{stats[1].value}} 本良好 · 均分 {{stats[2].value}} · {{realmText}}</text>
-        </view>
-      </view>
-      <view class="empty-state" wx:if="{{!hasData}}">
-        <view class="empty-icon ico ico-book-{{iconTone}}"></view>
-        <text class="empty-title">还没有荐书记录</text>
-        <text class="empty-desc">从推荐第一本书开始。写下一句真心话，就算数。</text>
-      </view>
-    </view>
+  <view class="web-hero">
+    <text class="hero-kicker">个人荐书工具 · 书与理由是主角</text>
+    <text class="hero-title">荐一本好书，
+让每次认真推荐都被看见、被记住。</text>
+    <text class="hero-desc">选一本书，写下你想推荐的理由，生成一张愿意发到朋友圈的荐书卡。</text>
+    <button class="hero-primary" bindtap="goRecommend">我要荐书 ›</button>
+    <text class="hero-archive" bindtap="goProfile">查看我的 {{recordCount}} 条荐书档案 ›</text>
   </view>
-
-  <!-- ===== 6 最近获得 SecTitle + shield 图标卡 ===== -->
-  <view class="section section-honor">
-    <view class="sec-title"><text class="sec-title-text">最近获得</text></view>
-    <view class="card honor-card" wx:if="{{latestHonor}}">
-      <view class="honor-icon"><view class="ico ico-shield-{{iconToneInv}}"></view></view>
-      <view class="honor-body">
-        <text class="honor-name">{{latestHonor.name}} · {{latestHonor.categoryText}}</text>
-        <text class="honor-date">{{latestHonor.dateText}}</text>
-      </view>
-      <view class="ico ico-chevron-{{iconTone}} honor-chevron" bindtap="goHonor"></view>
-    </view>
-    <view class="card" wx:if="{{!latestHonor}}">
-      <text class="empty-inline">完成第一条有效荐书后，这里会出现你的第一份荣誉。它只记在你的成长时间轴里。</text>
-    </view>
+  <view class="resume-card" wx:if="{{draftExists}}" bindtap="goRecommend"><text>继续上次未完成的荐书</text><text>本机草稿 ›</text></view>
+  <text class="scene-heading">或者，为某个人推荐</text>
+  <view class="scene-grid">
+    <view class="scene-card" data-audience="child" bindtap="goRecommendFor"><text>为孩子荐书</text><text class="scene-desc">为他的成长</text></view>
+    <view class="scene-card" data-audience="parent" bindtap="goRecommendFor"><text>为父母荐书</text><text class="scene-desc">表达一份关心</text></view>
+    <view class="scene-card" data-audience="friend" bindtap="goRecommendFor"><text>为朋友荐书</text><text class="scene-desc">说说心里话</text></view>
+    <view class="scene-card" data-audience="partner" bindtap="goRecommendFor"><text>为爱人荐书</text><text class="scene-desc">把话放进书里</text></view>
   </view>
-
-  <!-- ===== 7 底部链接行 ===== -->
-  <view class="footer-links">
-    <text class="footer-link" bindtap="openRules">查看规则</text>
-    <text class="footer-link" bindtap="goProfile">我的荣誉档案</text>
-    <text class="footer-link footer-link-right" bindtap="goPosters">我的书单 ›</text>
-  </view>
-
+  <view class="footer-links"><text class="footer-link" bindtap="openRules">了解规则</text><text class="footer-link" bindtap="goProfile">我的档案</text></view>
+  <text class="version-subtle">{{buildTag}} · 档案本机优先</text>
   <!-- ===== 规则弹层 Modal：设计稿三段原文 ===== -->
   <view class="modal-mask" wx:if="{{showRules}}" bindtap="closeRules">
     <view class="modal" catchtap="noop">

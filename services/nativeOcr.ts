@@ -3,8 +3,10 @@
  */
 import { suggestCoverRect, SimpleImageData, normalizeCropRect } from './coverSuggest';
 import { parseBookMetadataFromOcr, ParsedBookMetadata } from './metadataParser';
+import { parseCoverPhoto } from './coverPhoto';
 import type { CropRect } from '../models/types';
 
+export type IntakeMode='detail'|'photo';
 export interface LocalScreenshot extends SimpleImageData {
   sourceWidth: number;
   sourceHeight: number;
@@ -20,9 +22,9 @@ export function nativeOcrAvailable(api: any = wx): boolean {
   return typeof api.createVKSession === 'function' && typeof api.createOffscreenCanvas === 'function';
 }
 
-export function chooseScreenshot(api: any = wx): Promise<string> {
+export function chooseScreenshot(api: any = wx, mode: IntakeMode='detail'): Promise<string> {
   return new Promise(resolve => api.chooseMedia({
-    count: 1, mediaType: ['image'], sourceType: ['album'], sizeType: ['original'],
+    count: 1, mediaType: ['image'], sourceType: mode==='photo'?['album','camera']:['album'], sizeType: ['original'],
     success: (res: any) => resolve(res?.tempFiles?.[0]?.tempFilePath || ''),
     fail: () => resolve(''),
   }));
@@ -42,7 +44,7 @@ export function canvasNode(id: string, api: any = wx): Promise<any> {
     else reject(new Error('当前环境不支持原生画布'));
   }));
 }
-function imageInfo(path: string, api: any): Promise<{ width: number; height: number }> {
+export function imageInfo(path: string, api: any = wx): Promise<{ width: number; height: number }> {
   return withTimeout((resolve, reject) => api.getImageInfo({ src: path, success: resolve, fail: () => reject(new Error('图片读取失败')) }));
 }
 function canvasImage(canvas: any, path: string): Promise<any> {
@@ -146,10 +148,10 @@ export function runNativeOcr(image: SimpleImageData, canvas: any, api: any = wx,
   return { promise, cancel: () => cancel() };
 }
 
-export function parseNativeScan(rawText: string, image: SimpleImageData, hint: string): NativeScanResult {
-  const metadata = parseBookMetadataFromOcr(rawText, hint);
-  const suggestion = suggestCoverRect(image, []);
-  if (suggestion.multiple) {
+export function parseNativeScan(rawText: string, image: SimpleImageData, hint: string, mode: IntakeMode='detail'): NativeScanResult {
+  const metadata = mode==='photo'?parseCoverPhoto(rawText,hint):parseBookMetadataFromOcr(rawText,hint);
+  const suggestion:ReturnType<typeof suggestCoverRect> = mode==='photo'?{rect:{x:.06,y:.06,w:.88,h:.88},confidence:'low',reason:'实体书封照片，请手动框选书封；不包含桌面或手。'}:suggestCoverRect(image, []);
+  if (mode==='detail' && suggestion.multiple) {
     metadata.reviewIssue = 'multiple_results';
     metadata.author.value = metadata.press.value = metadata.year.value = metadata.isbn.value = '';
     metadata.title.value = hint.trim();
@@ -157,14 +159,14 @@ export function parseNativeScan(rawText: string, image: SimpleImageData, hint: s
   return { rawText, metadata, suggestion };
 }
 
-export function validCoverCrop(rect: CropRect): boolean {
+export function validCoverCrop(rect: CropRect, mode: IntakeMode='detail'): boolean {
   const r = normalizeCropRect(rect);
-  return r.w * r.h <= .55 && r.w < .92 && r.h < .96;
+  return mode==='photo'?r.w*r.h<=.97 && r.w<=.99 && r.h<=.99:r.w * r.h <= .55 && r.w < .92 && r.h < .96;
 }
 
 /** Save only an explicitly confirmed bounded crop (never copy the screenshot file). */
-export async function saveLocalCoverCrop(path: string, rect: CropRect, canvas: any, api: any = wx): Promise<string> {
-  if (!validCoverCrop(rect)) throw new Error('请选择单本书封，不能保存整张截图');
+export async function saveLocalCoverCrop(path: string, rect: CropRect, canvas: any, api: any = wx, mode: IntakeMode='detail'): Promise<string> {
+  if (!validCoverCrop(rect,mode)) throw new Error('请选择单本书封，不能保存整张截图');
   const r = normalizeCropRect(rect);
   const info = await imageInfo(path, api);
   const sx = Math.round(r.x * info.width), sy = Math.round(r.y * info.height);
@@ -178,7 +180,7 @@ export async function saveLocalCoverCrop(path: string, rect: CropRect, canvas: a
   ctx.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
   const temp = await withTimeout<string>((resolve, reject) => api.canvasToTempFilePath({
     canvas, fileType: 'jpg', quality: .8,
-    destWidth: canvas.width, destHeight: canvas.height,
+    x:0,y:0,width:canvas.width,height:canvas.height,destWidth: canvas.width, destHeight: canvas.height,
     success: (out: any) => resolve(out.tempFilePath),
     fail: () => reject(new Error('封面裁切失败，可选择不保存封面')),
   }));

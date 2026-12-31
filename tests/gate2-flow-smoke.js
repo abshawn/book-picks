@@ -6,7 +6,7 @@ const root = path.resolve(__dirname, '..');
 const storage = new Map();
 global.wx = {
   getStorageSync: (k) => storage.get(k) || '', setStorageSync: (k, v) => storage.set(k, v),
-  removeStorageSync: (k) => storage.delete(k), switchTab: (o) => { global.lastUrl = o.url; },
+  removeStorageSync: (k) => storage.delete(k), switchTab: (o) => { global.lastUrl = o.url; }, navigateTo: (o)=>{global.lastUrl=o.url;},
   setNavigationBarColor: (o) => { global.navChrome = o; }, setBackgroundColor: (o) => { global.pageChrome = o; }, setTabBarStyle: (o) => { global.tabChrome = o; },
   showToast: () => {}, cloud: null,
 };

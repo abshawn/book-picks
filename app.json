@@ -3,6 +3,7 @@
     "pages/index/index",
     "pages/recommend/recommend",
     "pages/bookSearch/bookSearch",
+    "pages/card/card",
     "pages/posters/posters",
     "pages/profile/profile",
     "pages/honor/honor",
@@ -36,14 +37,8 @@
         "selectedIconPath": "assets/tabbar/book-active.png"
       },
       {
-        "pagePath": "pages/posters/posters",
-        "text": "书单",
-        "iconPath": "assets/tabbar/list.png",
-        "selectedIconPath": "assets/tabbar/list-active.png"
-      },
-      {
         "pagePath": "pages/profile/profile",
-        "text": "我的",
+        "text": "档案",
         "iconPath": "assets/tabbar/user.png",
         "selectedIconPath": "assets/tabbar/user-active.png"
       }

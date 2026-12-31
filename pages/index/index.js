@@ -6,7 +6,7 @@ const types_1 = require("../../models/types");
 const rules_1 = require("../../constants/rules");
 const skin_1 = require("../../services/skin");
 /** 版本标识：让用户一眼确认拿到的是不是新包（白屏排查用） */
-const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
+const BUILD_TAG = 'v2.6 · 12-31';
 /** 皮肤 → 图标色调（对应 styles/icons.wxss 的 ico-*-<tone>） */
 const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKIN_OPTIONS = [
@@ -59,6 +59,7 @@ Page({
         promotable: false,
         promoteText: '',
         hasData: false,
+        recordCount: 0, draftExists: false,
         stats: [],
         realmText: '',
         realmBadge: '尚未起步',
@@ -127,6 +128,7 @@ Page({
             realmBadge: realm,
             realmText: buildRealmText(realm, effective.length, good.length, avg, coverage),
             latestHonor,
+            recordCount: effective.length, draftExists: !!wx.getStorageSync('recommendDraft'),
             hasActivity: !!(activity || festival),
             activityTitle: activity?.title || festival?.title || '',
             activityId: activity?.id || festival?.id || '',
@@ -159,15 +161,16 @@ Page({
     },
     goActivity() { if (!this.data.activityId)
         return; wx.setStorageSync('recommendActivity', { id: this.data.activityId, title: this.data.activityTitle }); wx.switchTab({ url: '/pages/recommend/recommend' }); },
-    goRecommend() { wx.switchTab({ url: '/pages/recommend/recommend' }); },
+    goRecommend() { wx.setStorageSync('recommendOpen', 'newOrResume'); wx.switchTab({ url: '/pages/recommend/recommend' }); },
     goRecommendFor(e) {
         const audience = e.currentTarget.dataset.audience;
         const allowed = ['child', 'parent', 'friend', 'partner'];
         wx.setStorageSync('recommendAudience', allowed.includes(audience) ? audience : 'friend');
+        wx.setStorageSync('recommendOpen', 'newOrResume');
         wx.switchTab({ url: '/pages/recommend/recommend' });
     },
     goProfile() { wx.switchTab({ url: '/pages/profile/profile' }); },
-    goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+    goPosters() { wx.navigateTo({ url: '/pages/posters/posters' }); },
     goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
     openRules() { this.setData({ showRules: true }); },
     closeRules() { this.setData({ showRules: false }); },

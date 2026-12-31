@@ -4,13 +4,13 @@ import { reviewBook } from '../../services/reviewer';
 import { deriveHonors } from '../../services/honor';
 import { DIMENSIONS } from '../../constants/rules';
 import { makeId, formatDate } from '../../services/utils';
-import { chooseCover, uploadCover } from '../../services/upload';
+import { chooseCover, saveManualCoverLocal } from '../../services/upload';
 import { applySkinChrome } from '../../services/skin';
 import { validateIsbn } from '../../services/isbn';
 import { readSyncMeta } from '../../services/cloudSync';
 import { requestAiReview, AiCallResult } from '../../services/aiReview';
 
-const BUILD_TAG = 'v2.6 · 12-30 · 本机截图识别';
+const BUILD_TAG = 'v2.6 · 12-31';
 const TONE_OF: Record<string, string> = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 
 interface ScoreView { key: DimensionKey; label: string; score: number; }
@@ -125,7 +125,7 @@ Page<RecommendData, RecommendMethods>({
       { key: 'child', label: '孩子' },
       { key: 'partner', label: '爱人' },
     ],
-    audienceIndex: 1,
+    audienceIndex: -1,
     title: '',
     author: '',
     press: '', year: '', isbn: '', coverSource: '', editionConfirmed: false, aiOptIn: false, syncEnabled: false, activityId:'',activityTitle:'',publishedId:'',
@@ -160,6 +160,8 @@ Page<RecommendData, RecommendMethods>({
       const skin = (state.skin || 'classic') as 'classic' | 'oriental' | 'minimal';
       applySkinChrome(skin);
       this.setData({ skinClass: `skin-${skin}`, isMinimal: skin === 'minimal', iconTone: TONE_OF[skin] || 'gold', syncEnabled: readSyncMeta().enabled });
+      const open=wx.getStorageSync('recommendOpen');
+      if(open){wx.removeStorageSync('recommendOpen');if(this.data.phase==='result')this.resetForm();}
       const audience = wx.getStorageSync('recommendAudience');
       const audienceIndex = this.data.audiences.findIndex((item) => item.key === audience);
       let requestedAudienceIndex = -1;
@@ -217,13 +219,13 @@ Page<RecommendData, RecommendMethods>({
   },
 
   clearActivity(){this.setData({activityId:'',activityTitle:''},()=>this.saveDraft());},
-  goPublishedCard(){if(!this.data.publishedId)return;wx.setStorageSync('posterBookId',this.data.publishedId);wx.setStorageSync('posterExpression','book');wx.switchTab({url:'/pages/posters/posters'});},
+  goPublishedCard(){if(!this.data.publishedId)return;wx.navigateTo({url:'/pages/card/card?id='+encodeURIComponent(this.data.publishedId)});},
   onAiOptIn(e: any) { this.setData({aiOptIn: !!e.detail.value}); },
   saveDraft() {
     const { title, author, press, year, isbn, editionConfirmed, coverSource, activityId, activityTitle, pickedBookInfo, pickedBookColor, reason, question, audienceIndex, realmTagIndex, coverLocalPath, coverPath } = this.data;
     try { wx.setStorageSync('recommendDraft', {
       title, author, press, year, isbn, editionConfirmed, coverSource, activityId, activityTitle, pickedBookInfo, pickedBookColor, reason, question,
-      audience: this.data.audiences[audienceIndex].key,
+      audience: this.data.audiences[audienceIndex]?.key||null,
       realmTagIndex, coverLocalPath, coverPath,
     }); } catch (_) { wx.showToast({title:'本机草稿保存失败',icon:'none'}); }
   },
@@ -232,14 +234,14 @@ Page<RecommendData, RecommendMethods>({
     if (this.data.coverUploading) return;
     const localPath = await chooseCover();
     if (!localPath) return;
-    this.setData({ coverLocalPath: localPath, coverUploading: true, coverSource:'upload' }, () => this.saveDraft());
-    const result = await uploadCover(localPath, makeId('cover'));
-    this.setData({ coverPath: result.path, coverUploading: false }, () => this.saveDraft());
-    if (!result.ok) wx.showToast({ title: result.message, icon: 'none' });
+    this.setData({coverUploading:true});
+    try{const path=await saveManualCoverLocal(localPath);this.setData({coverLocalPath:path,coverPath:path,coverSource:'upload',coverUploading:false},()=>this.saveDraft());}
+    catch(err:any){this.setData({coverUploading:false});wx.showToast({title:err?.message||'封面保存失败',icon:'none'});}
   },
 
   async onSubmit() {
     if (this.data.submitting || this.data.phase !== 'editing') return;
+    if(!this.data.audiences[this.data.audienceIndex]){wx.showToast({title:'请选择推荐对象',icon:'none'});return;}
     const title = this.data.title.trim();
     const author = this.data.author.trim();
     const reason = this.data.reason.trim();
@@ -327,7 +329,7 @@ Page<RecommendData, RecommendMethods>({
     wx.removeStorageSync('recommendDraft');
     this.setData({
       title: '', author: '', press: '', year:'', isbn:'', editionConfirmed:false, coverSource:'', aiOptIn:false, activityId:'',activityTitle:'',publishedId:'', pickedBookInfo: '', reason: '', reasonLength: 0, question: '',
-      audienceIndex: 1, realmTagIndex: 1, coverLocalPath: '', coverPath: '',
+      audienceIndex: -1, realmTagIndex: 1, coverLocalPath: '', coverPath: '',
       phase: 'editing', submitted: false, reviewView: null, showScores: false,
       validityStatus: '', validityReasons: [], promotedRealm: '',
     });

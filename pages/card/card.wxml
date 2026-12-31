@@ -1,0 +1,31 @@
+<view class="card-page">
+  <text class="page-title">你的荐书卡</text>
+  <text class="page-description">书和你的话是主角。荣誉默认隐藏，保存高清图片即可分享。</text>
+  <view class="panel" wx:if="{{book}}">
+    <view class="row"><text>修改推荐对象</text><picker range="{{audiences}}" value="{{audienceIndex < 0 ? 0 : audienceIndex}}" bindchange="changeAudience" disabled="{{rendering || saving}}"><view class="picker">{{audienceIndex < 0 ? '请选择' : audiences[audienceIndex]}} ›</view></picker></view>
+    <text class="hint">只更新这条原档案及对应图片，不新增记录。</text>
+  </view>
+  <view class="preview-area">
+    <view wx:if="{{rendering}}" class="feedback">正在本机生成高清长图…</view>
+    <image wx:if="{{previewPath}}" src="{{previewPath}}" mode="widthFix" bindtap="previewImage" class="card-image" />
+    <text class="feedback" wx:if="{{error}}">{{error}}</text>
+    <button wx:if="{{error && book}}" bindtap="generate" class="btn secondary">重新生成</button>
+  </view>
+  <view class="panel" wx:if="{{book}}">
+    <text class="heading">纸张气质</text>
+    <view class="paper-row">
+      <view wx:for="{{papers}}" wx:key="id" data-paper="{{item.id}}" bindtap="setPaper" class="paper-option {{paper===item.id?'selected':''}}">
+        <view class="swatch" style="background:{{item.color}}"></view><text>{{item.label}}</text>
+      </view>
+    </view>
+    <view class="row" wx:if="{{book.question}}"><text>展示我的提问</text><switch checked="{{showQuestion}}" bindchange="setQuestion" disabled="{{rendering || saving}}" /></view>
+    <view class="row"><text>在落款处展示我的境界</text><switch checked="{{showHonor}}" bindchange="setHonor" disabled="{{rendering || saving}}" /></view>
+    <view class="row"><text>在卡片底部展示荐书入口</text><switch checked="{{showProjectLink}}" bindchange="setProjectLink" disabled="{{rendering || saving}}" /></view>
+    <text wx:if="{{qrDescription}}" class="hint">{{qrDescription}}</text>
+    <text class="hint" wx:if="{{book.coverPath}}">封面仅作个人荐书展示；请确认你有权对外分享。</text>
+  </view>
+  <button class="btn primary" bindtap="saveImage" disabled="{{!previewPath || rendering || saving}}" loading="{{saving}}">保存高清图片到相册</button>
+  <button class="btn secondary" bindtap="copyText" disabled="{{!book}}">复制推荐文案</button>
+  <button class="btn secondary" bindtap="finish">完成并查看档案</button>
+  <canvas type="2d" id="recommendCardCanvas" class="local-canvas"></canvas>
+</view>

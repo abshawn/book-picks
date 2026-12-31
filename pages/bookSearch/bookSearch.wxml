@@ -1,7 +1,7 @@
 <view class="page {{skinClass}}">
   <view class="build-tag">版本 {{buildTag}}</view>
   <text class="page-title">确认要推荐的书</text>
-  <text class="page-sub">微信读书优先：复制书名并搜索单本详情，回来从相册识别截图。已有截图可直接导入，也可手动录入。</text>
+  <text class="page-sub">微信读书优先；已有截图或手边的实体书，不用搜索也可以直接识别。只保留确认后的书目信息和小封面。</text>
   <view class="search-row">
     <text class="search-icon">⌕</text>
     <input class="search-input" placeholder="输入书名" value="{{keyword}}" bindinput="onInput" />
@@ -20,7 +20,9 @@
   <view class="intake-card">
     <text class="section-label">② 从相册导入详情截图</text>
     <text class="page-sub">本机识别，不上传完整截图；可核对并仅保存自行确认的裁切书封。</text>
-    <button class="btn-primary" bindtap="onChooseScreenshot" loading="{{busy}}" disabled="{{busy}}">从相册选择截图</button>
+    <button class="btn-primary" bindtap="onChooseScreenshot" loading="{{busy}}" disabled="{{busy}}">从相册选择书籍详情截图</button>
+    <button class="btn-ghost" bindtap="onChooseCoverPhoto" disabled="{{busy}}">拍摄／选择实体书封照片</button>
+    <text class="page-sub">实体书照可裁切较大的完整书封；截图只裁切单本书封。识别失败也可手填和手动裁切。</text>
     <button class="btn-ghost" wx:if="{{busy}}" bindtap="cancelScan">取消识别</button>
     <text class="fix-hint" wx:if="{{status}}">{{status}}</text>
   </view>
@@ -33,15 +35,15 @@
     <text class="fix-hint">书名、作者、出版社三项必填，出版时间、ISBN、书封选填。</text>
     <view wx:if="{{cropEnabled && shotPath}}" class="crop-panel">
       <text class="section-label">裁切单本书封（选填）</text>
-      <text class="fix-hint">调整框仅覆盖书封，不包含截图其他内容；确认开关默认关闭。</text>
+      <text class="fix-hint">{{mode === 'photo' ? '调整框覆盖整本实体书封，排除桌面、手或背景。' : '调整框仅覆盖单本书封，不包含截图其他内容。'}}确认开关默认关闭。</text>
       <view class="crop-stage" style="width:{{shotWidth}}rpx;height:{{shotHeight}}rpx">
         <image class="crop-image" src="{{shotPath}}" mode="scaleToFill"></image>
         <view class="crop-box" style="left:{{crop.x*100}}%;top:{{crop.y*100}}%;width:{{crop.w*100}}%;height:{{crop.h*100}}%"></view>
       </view>
       <view class="crop-control"><text>左右</text><slider min="0" max="90" value="{{cropX}}" data-field="x" bindchange="onCropChange" show-value /></view>
       <view class="crop-control"><text>上下</text><slider min="0" max="90" value="{{cropY}}" data-field="y" bindchange="onCropChange" show-value /></view>
-      <view class="crop-control"><text>宽度</text><slider min="6" max="90" value="{{cropW}}" data-field="w" bindchange="onCropChange" show-value /></view>
-      <view class="crop-control"><text>高度</text><slider min="6" max="90" value="{{cropH}}" data-field="h" bindchange="onCropChange" show-value /></view>
+      <view class="crop-control"><text>宽度</text><slider min="6" max="{{mode === 'photo' ? 99 : 90}}" value="{{cropW}}" data-field="w" bindchange="onCropChange" show-value /></view>
+      <view class="crop-control"><text>高度</text><slider min="6" max="{{mode === 'photo' ? 99 : 90}}" value="{{cropH}}" data-field="h" bindchange="onCropChange" show-value /></view>
       <view class="cover-toggle"><text>确认框内是单本书封，仅在本机保存</text><switch checked="{{cropConfirmed}}" bindchange="toggleCover" /></view>
     </view>
     <view class="fix-field"><text class="fix-label">书名 *</text><input class="fix-input" placeholder="例如：置身事内" value="{{fixTitle}}" data-field="title" bindinput="onFixInput" /></view>

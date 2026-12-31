@@ -9,13 +9,15 @@ exports.pullState = pullState;
 exports.pushState = pushState;
 const META_KEY = 'bookpick.sync.v1';
 function defaultSyncMeta() {
-    return { updatedAt: 0, lastSyncAt: 0, lastError: '', enabled: true };
+    return { updatedAt: 0, lastSyncAt: 0, lastError: '', enabled: false, explicitConsent: false };
 }
 function readSyncMeta() {
     try {
         const raw = wx.getStorageSync(META_KEY);
         if (raw && typeof raw.updatedAt === 'number') {
-            return Object.assign(defaultSyncMeta(), raw);
+            const meta = Object.assign(defaultSyncMeta(), raw);
+            // Previous versions enabled sync by default; this is not explicit consent.
+            return { ...meta, enabled: meta.explicitConsent === true && meta.enabled === true };
         }
     }
     catch (err) {

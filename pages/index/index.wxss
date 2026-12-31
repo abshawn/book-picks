@@ -156,3 +156,17 @@
 .page.skin-minimal .modal { background:#FAFAFA; border-radius:10rpx 10rpx 0 0; }
 .page.skin-minimal .modal-title, .page.skin-minimal .rule-title { color:#202124; }
 .page.skin-minimal .rule-body { color:#6B6C70; }
+
+.web-home { background:#f4f1e9; }
+.web-hero { background:#211f1b;border-radius:32rpx;color:#f8f5ef;padding:44rpx 34rpx;margin:22rpx 0; }
+.hero-kicker { display:block;font-size:25rpx;color:#d0ccc0;letter-spacing:1rpx; }
+.hero-title { display:block;font-size:43rpx;font-family:serif;font-weight:bold;line-height:1.55;margin:26rpx 0;white-space:pre-wrap; }
+.hero-desc { display:block;font-size:27rpx;line-height:1.7;color:#d0ccc0;margin:20rpx 0 32rpx; }
+.hero-primary { background:#f6f2e8;color:#211f1b;border-radius:16rpx;padding:10rpx;font-weight:bold; }
+.hero-archive { display:block;margin-top:24rpx;text-align:center;color:#f6f2e8;font-size:26rpx; }
+.scene-heading { display:block;font-size:28rpx;font-weight:bold;margin:28rpx 0 18rpx; }
+.scene-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17rpx; }
+.scene-card { background:white;border:2rpx solid #e4dfd5;border-radius:18rpx;padding:25rpx;font-family:serif;font-size:30rpx; }
+.scene-desc { display:block;font-family:sans-serif;font-size:24rpx;margin-top:8rpx;color:#777166; }
+.resume-card { background:#e8f1e9;border:2rpx solid #d3e4d4;color:#355b42;border-radius:15rpx;padding:22rpx;font-size:26rpx;display:flex;justify-content:space-between; }
+.version-subtle { font-size:22rpx;color:#898477;display:block;text-align:center;margin-top:22rpx; }

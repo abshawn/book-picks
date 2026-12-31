@@ -3,10 +3,31 @@
 
   <!-- 0. 标题 -->
   <view class="page-head">
-    <text class="page-title">我的</text>
-    <text class="page-sub">荣誉档案</text>
+    <text class="page-title">我的荐书档案</text>
+    <text class="page-sub">你认真写下的每一次推荐。</text>
+    <button class="archive-add" bindtap="goRecommend">＋ 再荐一本</button>
   </view>
 
+  <!-- 6. 记录列表 -->
+  <view class="section">
+    <text class="section-title">人与书之间的故事</text>
+    <text class="section-sub">每条记录都可以重新查看并保存荐书卡。</text>
+    <view class="record-item" wx:for="{{records}}" wx:key="id" data-id="{{item.id}}" bindtap="openRecordCard">
+      <image wx:if="{{item.coverPath}}" src="{{item.coverPath}}" class="archive-cover" mode="aspectFit"/>
+      <view class="archive-content"><text class="record-book">《{{item.book}}》· 给{{item.audience}}</text><text class="section-sub">{{item.edition}} · {{item.date}}</text><text class="section-sub" wx:if="{{item.topic}}">{{item.topic}}</text><text class="section-sub archive-reason">{{item.reason}}</text><text class="link">重新生成荐书卡 ›</text></view>
+
+    </view>
+    <view class="empty" wx:if="{{!records.length}}">还没有荐书记录。</view>
+  </view>
+
+
+  <view class="sync-box">
+    <view class="archive-sync-row"><text>个人云同步（选填）</text><switch checked="{{syncEnabled}}" bindchange="toggleSync" /></view>
+    <text class="sync-text">{{syncText}}</text>
+    <button wx:if="{{syncEnabled}}" class="btn-ghost sync-btn" bindtap="onSync" loading="{{syncing}}">立即同步</button>
+  </view>
+  <button class="archive-more" bindtap="toggleExtras">{{showExtras?'收起荣誉与更多功能':'查看荣誉与更多功能 ›'}}</button>
+  <block wx:if="{{showExtras}}">
   <!-- 1. 身份区 -->
   <view class="card identity">
     <view class="avatar"><view class="ico ico-user-{{iconTone}} avatar-icon"></view></view>
@@ -102,20 +123,9 @@
     </view>
   </view>
 
-  <!-- 6. 记录列表 -->
-  <view class="section">
-    <text class="section-title">我的荐书档案</text>
-    <text class="section-sub">有效性状态与质量等级 · 我的荐书</text>
-    <view class="record-item" wx:for="{{records}}" wx:key="id" data-id="{{item.id}}" bindtap="openRecordCard">
-      <view><text class="record-book">《{{item.book}}》· 给{{item.audience}}</text><text class="section-sub">{{item.edition}} · {{item.date}}</text><text class="section-sub" wx:if="{{item.topic}}">{{item.topic}}</text><text class="section-sub archive-reason">{{item.reason}}</text><text class="link">重新生成荐书卡 ›</text></view>
-      <text class="record-grade">{{item.grade}}</text>
-    </view>
-    <view class="empty" wx:if="{{!records.length}}">还没有荐书记录。</view>
-  </view>
-
   <!-- 7. 我的书单 -->
   <view class="footer-links">
-    <text class="footer-link" bindtap="goPosters">我的书单 ›</text>
+    <text class="footer-link" bindtap="goPosters">更多书单模板 ›</text>
   </view>
 
   <!-- 8. 界面皮肤 -->
@@ -132,13 +142,6 @@
     <text class="section-sub skin-note">切换皮肤只改变视觉表达，荣誉名称、条件、时间与版本完全一致。</text>
   </view>
 
-  <!-- 9. 云端同步与管理入口 -->
-  <view class="sync-box">
-    <text class="sync-text">{{syncText}}</text>
-    <button class="btn-ghost sync-btn" bindtap="onSync" loading="{{syncing}}">立即同步</button>
-  </view>
-  <view class="profile-footer-meta">
-    <text class="admin-entry" bindtap="goAdmin">运营活动管理 ›</text>
-    <text class="version-subtle">{{buildTag}}</text>
-  </view>
+  </block>
+  <view class="profile-footer-meta"><text class="version-subtle">{{buildTag}} · 档案本机优先</text></view>
 </view>

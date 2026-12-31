@@ -93,26 +93,33 @@ let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingPush: { state: AppState; updatedAt: number } | null = null;
 
 function scheduleCloudPush(state: AppState): void {
-  const meta = readSyncMeta();
-  if (!meta.enabled) return;
-  const updatedAt = Date.now();
-  writeSyncMeta({ ...meta, updatedAt });
-  pendingPush = { state, updatedAt };
-  if (pushTimer) return;
+  const meta=readSyncMeta(); const updatedAt=Date.now();
+  writeSyncMeta({...meta,updatedAt});
+  if(!meta.enabled)return;
+  pendingPush={state,updatedAt};
+  if(pushTimer)return;
+  pushTimer=setTimeout(async()=>{
+    pushTimer=null;const task=pendingPush;pendingPush=null;
+    if(!task||!readSyncMeta().enabled)return;
+    await repo.syncNow();
+  },1000);
+}
 
-  pushTimer = setTimeout(async () => {
-    pushTimer = null;
-    const task = pendingPush;
-    pendingPush = null;
-    if (!task) return;
-    const result = await pushState(task.state, task.updatedAt);
-    const current = readSyncMeta();
-    writeSyncMeta({
-      ...current,
-      lastSyncAt: result.ok ? Date.now() : current.lastSyncAt,
-      lastError: result.ok ? '' : result.message || '云端同步失败',
-    });
-  }, 1000);
+/** Add missing IDs in both directions. Never replace a whole user's archive simply because one device is newer. */
+export function mergeLocalCloudPreservingHistory(local:AppState,remote:AppState):AppState {
+  const combine=<T extends {id:string}>(current:T[],other:T[]):T[]=>{
+    const seen=new Set(current.filter(x=>x&&x.id).map(x=>x.id));
+    const added:T[]=[];
+    for(const value of other){if(!value)continue;if(value.id&&seen.has(value.id))continue;if(value.id)seen.add(value.id);added.push(value);}
+    return [...current,...added];
+  };
+  return {...local,
+    profile:local.profile.nickName?local.profile:remote.profile,
+    books:combine(local.books,remote.books),reviews:combine(local.reviews,remote.reviews),
+    honors:combine(local.honors,remote.honors),honorHistory:combine(local.honorHistory,remote.honorHistory),
+    honorPicks:Array.from(new Set([...local.honorPicks,...remote.honorPicks])),
+    activities:combine(local.activities,remote.activities),
+  };
 }
 
 class HybridRepository implements Repository {
@@ -215,45 +222,28 @@ class HybridRepository implements Repository {
     this.saveState(state);
   }
 
+  private syncTask: Promise<SyncMeta>|null=null;
   async syncNow(): Promise<SyncMeta> {
-    const local = this.getState();
-    const meta = readSyncMeta();
-    const pulled = await pullState();
-
-    if (!pulled.ok) {
-      writeSyncMeta({ ...meta, lastError: pulled.message || '云端拉取失败' });
-      return readSyncMeta();
-    }
-
-    const merged = mergeStates(
-      local,
-      pulled.state || null,
-      meta.updatedAt,
-      pulled.updatedAt || 0,
-    );
-
-    if (merged.source === 'remote' && merged.state) {
-      // 云端数据同样可能缺字段，归一化后再落地，避免重新引入白屏
-      const safeState = normalizeState(merged.state) || createEmptyState();
-      this.fallback = safeState;
-      try {
-        wx.setStorageSync(STORAGE_KEY, safeState);
-      } catch (err) {
-        // 内存态已更新
-      }
-      writeSyncMeta({
-        ...readSyncMeta(),
-        lastSyncAt: Date.now(),
-        lastError: '',
-      });
-    } else {
-      const pushed = await pushState(local, meta.updatedAt);
-      writeSyncMeta({
-        ...readSyncMeta(),
-        lastSyncAt: pushed.ok ? Date.now() : 0,
-        lastError: pushed.ok ? '' : pushed.message || '云端写入失败',
-      });
-    }
+    if(!readSyncMeta().enabled)return readSyncMeta();
+    if(this.syncTask)return this.syncTask;
+    this.syncTask=this.syncInternal();
+    try{return await this.syncTask;}finally{this.syncTask=null;}
+  }
+  private async syncInternal():Promise<SyncMeta>{
+    const pulled=await pullState();
+    const meta=readSyncMeta();
+    if(!meta.enabled)return meta;
+    if(!pulled.ok){writeSyncMeta({...meta,lastError:pulled.message||'云端暂不可用'});return readSyncMeta();}
+    const local=this.getState(),remote=normalizeState(pulled.state);
+    if(pulled.state && !remote){writeSyncMeta({...meta,lastError:'云端旧数据格式未知，暂不覆盖'});return readSyncMeta();}
+    const merged=remote?mergeLocalCloudPreservingHistory(local,remote):local;
+    this.fallback=merged;
+    try{wx.setStorageSync(STORAGE_KEY,merged);}catch(_){}
+    if(!readSyncMeta().enabled)return readSyncMeta();
+    const updatedAt=Math.max(Date.now(),meta.updatedAt,pulled.updatedAt||0);
+    const pushed=await pushState(merged,updatedAt);
+    const current=readSyncMeta();
+    writeSyncMeta({...current,updatedAt:Math.max(current.updatedAt,updatedAt),lastSyncAt:pushed.ok?Date.now():current.lastSyncAt,lastError:pushed.ok?'':pushed.message||'云端暂不可用'});
     return readSyncMeta();
   }
 

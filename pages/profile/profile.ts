@@ -2,10 +2,10 @@ import { SKIN_LABELS, Skin, Realm } from '../../models/types';
 import { repo } from '../../services/repository';
 import { REALM_ORDER, REALM_RULES } from '../../constants/rules';
 import { formatDate } from '../../services/utils';
-import { readSyncMeta } from '../../services/cloudSync';
+import { readSyncMeta,writeSyncMeta } from '../../services/cloudSync';
 import { applySkinChrome } from '../../services/skin';
 
-const BUILD_TAG = 'v2.5 · 12-20';
+const BUILD_TAG = 'v2.6 · 12-31';
 const TONE_OF: Record<string, string> = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 
 interface SkinOption { key: Skin; name: string; label: string; }
@@ -16,7 +16,7 @@ interface HonorView {
   icon: string;
 }
 interface TimelineView { date: string; title: string; desc: string; icon: string; }
-interface RecordView { id:string; book: string; audience: string; grade: string; edition:string; date:string; reason:string; topic:string; }
+interface RecordView { coverPath:string;id:string; book: string; audience: string; grade: string; edition:string; date:string; reason:string; topic:string; }
 interface RealmStep { name: string; reached: boolean; current: boolean; }
 interface ProfileData {
   buildTag: string;
@@ -49,6 +49,7 @@ interface ProfileData {
   records: RecordView[];
   // 同步
   syncText: string;
+  syncEnabled:boolean;showExtras:boolean;
   syncing: boolean;
 }
 
@@ -60,6 +61,7 @@ interface ProfileMethods {
   openRecordCard(e:any):void;
   goAdmin(): void;
   onSync(): void;
+  toggleExtras():void;toggleSync(e:any):void;goRecommend():void;
   noop(): void;
 }
 
@@ -112,7 +114,7 @@ Page<ProfileData, ProfileMethods>({
     noHonor: true,
     timeline: [],
     records: [],
-    syncText: '尚未同步',
+    syncText: '档案仅存本机',syncEnabled:false,showExtras:false,
     syncing: false,
   },
 
@@ -194,7 +196,7 @@ Page<ProfileData, ProfileMethods>({
       const score = r ? r.totalScore : 0;
       const grade = score >= 85 ? '优秀' : score >= 70 ? '良好' : score >= 60 ? '合格' : '待提升';
       const aud: Record<string, string> = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子', partner:'爱人' };
-      return { id:b.id,book: b.title, audience: aud[b.audience] || '朋友', grade, edition:[b.author,b.press,b.year].filter(Boolean).join(' · '),date:dateText(b.createdAt),reason:b.reason||'',topic:b.topic||'' };
+      return { coverPath:b.coverPath||'',id:b.id,book: b.title, audience: aud[b.audience] || '待确认', grade, edition:[b.author,b.press,b.year].filter(Boolean).join(' · '),date:dateText(b.createdAt),reason:b.reason||'',topic:b.topic||'' };
     });
 
     const skin = (state.skin || 'classic') as Skin;
@@ -204,8 +206,8 @@ Page<ProfileData, ProfileMethods>({
     const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : 0;
     const d = joined ? new Date(joined) : null;
     const syncMeta = readSyncMeta();
-    const syncText = syncMeta.lastError
-      ? `同步失败：${syncMeta.lastError}`
+    const syncText = !syncMeta.enabled ? '档案仅存本机（云同步默认关闭）' : syncMeta.lastError
+      ? '云端暂不可用，本机档案不受影响'
       : syncMeta.updatedAt > syncMeta.lastSyncAt
         ? '本地有更新，等待同步'
         : syncMeta.lastSyncAt
@@ -233,7 +235,7 @@ Page<ProfileData, ProfileMethods>({
       noHonor: !honors.length && !history.length,
       timeline,
       records,
-      syncText,
+      syncText,syncEnabled:syncMeta.enabled,
     });
   },
 
@@ -254,19 +256,22 @@ Page<ProfileData, ProfileMethods>({
   },
 
   goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
-  openRecordCard(e:any){const id=e.currentTarget.dataset.id;if(!id)return;wx.setStorageSync('posterBookId',id);wx.setStorageSync('posterExpression','book');wx.switchTab({url:'/pages/posters/posters'});},
-  goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+  openRecordCard(e:any){const id=e.currentTarget.dataset.id;if(!id)return;wx.navigateTo({url:'/pages/card/card?id='+encodeURIComponent(id)});},
+  goPosters() { wx.navigateTo({ url: '/pages/posters/posters' }); },
+  goRecommend(){wx.setStorageSync('recommendOpen','newOrResume');wx.switchTab({url:'/pages/recommend/recommend'});},
+  toggleExtras(){this.setData({showExtras:!this.data.showExtras});},
+  toggleSync(e:any){if(!e.detail.value){const meta=readSyncMeta();writeSyncMeta({...meta,enabled:false,explicitConsent:false});this.setData({syncEnabled:false,syncText:'档案仅存本机'});return;}wx.showModal({title:'开启个人云同步？',content:'会将你确认发布的书目信息、推荐理由、提问和荣誉等同步至个人云档案；不会上传原图或书封。既有本机与云端记录将按ID合并，不覆盖删除。',success:r=>{if(r.confirm){writeSyncMeta({...readSyncMeta(),enabled:true,explicitConsent:true});this.setData({syncEnabled:true,syncText:'已开启，点击立即同步'});}else this.setData({syncEnabled:false});},fail:()=>this.setData({syncEnabled:false})});},
   goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
   noop() { /* 占位 */ },
 
   async onSync() {
-    if (this.data.syncing) return;
+    if (this.data.syncing || !readSyncMeta().enabled) return;
     this.setData({ syncing: true, syncText: '正在同步…' });
     const meta = await repo.syncNow();
     this.setData({
       syncing: false,
-      syncText: meta.lastError ? `同步失败：${meta.lastError}` : `已同步 ${formatDate(meta.lastSyncAt || Date.now())}`,
+      syncText: meta.lastError ? '云端暂不可用，本机档案不受影响' : `已同步 ${formatDate(meta.lastSyncAt || Date.now())}`,
     });
-    wx.showToast({ title: meta.lastError ? '云端不可用，已保留本地数据' : '同步完成', icon: 'none' });
+    if(!meta.lastError)this.refresh();
   },
 });

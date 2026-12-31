@@ -1,0 +1,19 @@
+page { background:#f4f1e9;color:#2a251e; }
+.card-page { padding:32rpx 30rpx 80rpx; }
+.page-title { display:block;font-size:48rpx;font-weight:bold;font-family:serif; }
+.page-description,.hint { display:block;font-size:25rpx;line-height:1.6;color:#777166;margin:12rpx 0; }
+.panel { border:2rpx solid #e4dfd5;background:white;border-radius:20rpx;margin:24rpx 0;padding:26rpx; }
+.row { display:flex;align-items:center;justify-content:space-between;gap:12rpx;padding:14rpx 0;font-size:28rpx; }
+.picker { border:1rpx solid #ddd6c9;border-radius:10rpx;padding:12rpx 20rpx; }
+.preview-area { margin:20rpx 0; }
+.card-image { width:100%;border-radius:20rpx;display:block; }
+.feedback { padding:30rpx;color:#68645d;background:#fff;border-radius:20rpx;display:block;text-align:center; }
+.heading { display:block;font-weight:600;margin-bottom:18rpx; }
+.paper-row { display:flex;gap:14rpx;margin-bottom:20rpx; }
+.paper-option { flex:1;border:2rpx solid #ded9ce;border-radius:14rpx;text-align:center;padding:17rpx 0;display:flex;align-items:center;flex-direction:column;gap:8rpx;font-size:26rpx; }
+.paper-option.selected { border-color:#25231e;font-weight:600; }
+.swatch { width:44rpx;height:44rpx;border:1rpx solid #999;border-radius:50%; }
+.btn { border-radius:14rpx;margin:18rpx 0;font-size:29rpx; }
+.primary { color:white;background:#211f1b; }
+.secondary { color:#28251e;background:#fff;border:1rpx solid #ddd7ca; }
+.local-canvas { position:fixed;left:-10000rpx;top:0;width:16px;height:16px;pointer-events:none; }

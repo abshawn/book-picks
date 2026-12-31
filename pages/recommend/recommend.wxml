@@ -91,10 +91,10 @@
         </button>
         <image wx:if="{{coverLocalPath}}" class="cover-preview" src="{{coverLocalPath}}" mode="aspectFit"></image>
         <text class="field-desc" wx:if="{{coverSource === 'screenshot_crop'}}">仅保存你确认裁切的书封，在本机使用，不上传整张截图。</text>
-        <text class="field-desc" wx:else>手选封面沿用原小程序的封面云存储方式，请只选择书封图片。</text>
+        <text class="field-desc" wx:else>手选书封同样只在本机保存，请只选择书封图片。</text>
       </view>
       <view class="field-block">
-        <text class="field-desc">{{syncEnabled ? '本小程序沿用原云同步设置，确认发布的书目、理由等会同步至个人云档案；原截图不上传。' : '本地档案优先；当前云同步未开启。'}}</text>
+        <text class="field-desc">{{syncEnabled ? '你已主动开启云同步，确认发布的书目、理由等会同步至个人云档案；原图和本机书封不上传。' : '本地档案优先；云同步默认关闭。'}}</text>
         <view class="field-label"><text>可选 AI 参考评审（默认关闭）</text><switch checked="{{aiOptIn}}" bindchange="onAiOptIn" /></view>
         <text class="field-desc">开启后将发送书目与推荐理由至云端 AI，仅供参考；正式评审仍由本地规则完成。</text>
       </view>
@@ -123,7 +123,8 @@
   <!-- ===== 结果态 ===== -->
   <block wx:if="{{phase === 'result'}}">
     <text class="page-title">评审结果</text>
-    <text class="page-sub">规则基线评审 · 非 AI 正式评分</text>
+    <text class="page-sub">荐书已整理；质量反馈仅供参考</text>
+    <button wx:if="{{publishedId}}" class="btn-primary again-btn" bindtap="goPublishedCard">生成我的荐书卡</button>
 
     <view class="result-card ai-shadow-card">
       <view class="tag-row"><text class="tag">AI 影子评审</text><text class="tag" wx:if="{{aiReviewState === 'ready'}}">{{aiReviewView.grade}} · {{aiReviewView.totalScore}} 分</text><text class="tag muted-tag" wx:if="{{aiReviewState === 'loading'}}">调用中</text><text class="tag muted-tag" wx:if="{{aiReviewState === 'failed'}}">暂未接入</text></view>
@@ -195,7 +196,6 @@
       </view>
     </block>
 
-    <button wx:if="{{publishedId}}" class="btn-primary again-btn" bindtap="goPublishedCard">生成我的荐书卡</button>
     <button class="btn-primary again-btn" bindtap="resetForm">再荐一本书</button>
   </block>
 </view>

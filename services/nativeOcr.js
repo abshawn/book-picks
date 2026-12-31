@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.nativeOcrAvailable = nativeOcrAvailable;
 exports.chooseScreenshot = chooseScreenshot;
 exports.canvasNode = canvasNode;
+exports.imageInfo = imageInfo;
 exports.readScreenshot = readScreenshot;
 exports.runNativeOcr = runNativeOcr;
 exports.parseNativeScan = parseNativeScan;
@@ -13,12 +14,13 @@ exports.saveLocalCoverCrop = saveLocalCoverCrop;
  */
 const coverSuggest_1 = require("./coverSuggest");
 const metadataParser_1 = require("./metadataParser");
+const coverPhoto_1 = require("./coverPhoto");
 function nativeOcrAvailable(api = wx) {
     return typeof api.createVKSession === 'function' && typeof api.createOffscreenCanvas === 'function';
 }
-function chooseScreenshot(api = wx) {
+function chooseScreenshot(api = wx, mode = 'detail') {
     return new Promise(resolve => api.chooseMedia({
-        count: 1, mediaType: ['image'], sourceType: ['album'], sizeType: ['original'],
+        count: 1, mediaType: ['image'], sourceType: mode === 'photo' ? ['album', 'camera'] : ['album'], sizeType: ['original'],
         success: (res) => resolve(res?.tempFiles?.[0]?.tempFilePath || ''),
         fail: () => resolve(''),
     }));
@@ -43,7 +45,7 @@ function canvasNode(id, api = wx) {
             reject(new Error('当前环境不支持原生画布'));
     }));
 }
-function imageInfo(path, api) {
+function imageInfo(path, api = wx) {
     return withTimeout((resolve, reject) => api.getImageInfo({ src: path, success: resolve, fail: () => reject(new Error('图片读取失败')) }));
 }
 function canvasImage(canvas, path) {
@@ -190,23 +192,23 @@ function runNativeOcr(image, canvas, api = wx, timeoutMs = 12000) {
     });
     return { promise, cancel: () => cancel() };
 }
-function parseNativeScan(rawText, image, hint) {
-    const metadata = (0, metadataParser_1.parseBookMetadataFromOcr)(rawText, hint);
-    const suggestion = (0, coverSuggest_1.suggestCoverRect)(image, []);
-    if (suggestion.multiple) {
+function parseNativeScan(rawText, image, hint, mode = 'detail') {
+    const metadata = mode === 'photo' ? (0, coverPhoto_1.parseCoverPhoto)(rawText, hint) : (0, metadataParser_1.parseBookMetadataFromOcr)(rawText, hint);
+    const suggestion = mode === 'photo' ? { rect: { x: .06, y: .06, w: .88, h: .88 }, confidence: 'low', reason: '实体书封照片，请手动框选书封；不包含桌面或手。' } : (0, coverSuggest_1.suggestCoverRect)(image, []);
+    if (mode === 'detail' && suggestion.multiple) {
         metadata.reviewIssue = 'multiple_results';
         metadata.author.value = metadata.press.value = metadata.year.value = metadata.isbn.value = '';
         metadata.title.value = hint.trim();
     }
     return { rawText, metadata, suggestion };
 }
-function validCoverCrop(rect) {
+function validCoverCrop(rect, mode = 'detail') {
     const r = (0, coverSuggest_1.normalizeCropRect)(rect);
-    return r.w * r.h <= .55 && r.w < .92 && r.h < .96;
+    return mode === 'photo' ? r.w * r.h <= .97 && r.w <= .99 && r.h <= .99 : r.w * r.h <= .55 && r.w < .92 && r.h < .96;
 }
 /** Save only an explicitly confirmed bounded crop (never copy the screenshot file). */
-async function saveLocalCoverCrop(path, rect, canvas, api = wx) {
-    if (!validCoverCrop(rect))
+async function saveLocalCoverCrop(path, rect, canvas, api = wx, mode = 'detail') {
+    if (!validCoverCrop(rect, mode))
         throw new Error('请选择单本书封，不能保存整张截图');
     const r = (0, coverSuggest_1.normalizeCropRect)(rect);
     const info = await imageInfo(path, api);
@@ -221,7 +223,7 @@ async function saveLocalCoverCrop(path, rect, canvas, api = wx) {
     ctx.drawImage(image, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
     const temp = await withTimeout((resolve, reject) => api.canvasToTempFilePath({
         canvas, fileType: 'jpg', quality: .8,
-        destWidth: canvas.width, destHeight: canvas.height,
+        x: 0, y: 0, width: canvas.width, height: canvas.height, destWidth: canvas.width, destHeight: canvas.height,
         success: (out) => resolve(out.tempFilePath),
         fail: () => reject(new Error('封面裁切失败，可选择不保存封面')),
     }));

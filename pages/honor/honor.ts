@@ -101,6 +101,6 @@ Page<HonorData, HonorMethods>({
 
   goShare() {
     wx.setStorageSync('posterExpression', 'profile');
-    wx.switchTab({ url: '/pages/posters/posters' });
+    wx.navigateTo({ url: '/pages/posters/posters' });
   },
 });

@@ -6,7 +6,7 @@ const rules_1 = require("../../constants/rules");
 const utils_1 = require("../../services/utils");
 const cloudSync_1 = require("../../services/cloudSync");
 const skin_1 = require("../../services/skin");
-const BUILD_TAG = 'v2.5 · 12-20';
+const BUILD_TAG = 'v2.6 · 12-31';
 const TONE_OF = { classic: 'gold', oriental: 'red', minimal: 'blue' };
 const SKINS = [
     { key: 'classic', name: '典雅', label: '典雅荣誉风' },
@@ -55,7 +55,7 @@ Page({
         noHonor: true,
         timeline: [],
         records: [],
-        syncText: '尚未同步',
+        syncText: '档案仅存本机', syncEnabled: false, showExtras: false,
         syncing: false,
     },
     onShow() {
@@ -134,7 +134,7 @@ Page({
             const score = r ? r.totalScore : 0;
             const grade = score >= 85 ? '优秀' : score >= 70 ? '良好' : score >= 60 ? '合格' : '待提升';
             const aud = { self: '自己', friend: '朋友', parent: '爸妈', child: '孩子', partner: '爱人' };
-            return { id: b.id, book: b.title, audience: aud[b.audience] || '朋友', grade, edition: [b.author, b.press, b.year].filter(Boolean).join(' · '), date: dateText(b.createdAt), reason: b.reason || '', topic: b.topic || '' };
+            return { coverPath: b.coverPath || '', id: b.id, book: b.title, audience: aud[b.audience] || '待确认', grade, edition: [b.author, b.press, b.year].filter(Boolean).join(' · '), date: dateText(b.createdAt), reason: b.reason || '', topic: b.topic || '' };
         });
         const skin = (state.skin || 'classic');
         (0, skin_1.applySkinChrome)(skin);
@@ -143,8 +143,8 @@ Page({
         const joined = state.profile && state.profile.joinedAt ? state.profile.joinedAt : 0;
         const d = joined ? new Date(joined) : null;
         const syncMeta = (0, cloudSync_1.readSyncMeta)();
-        const syncText = syncMeta.lastError
-            ? `同步失败：${syncMeta.lastError}`
+        const syncText = !syncMeta.enabled ? '档案仅存本机（云同步默认关闭）' : syncMeta.lastError
+            ? '云端暂不可用，本机档案不受影响'
             : syncMeta.updatedAt > syncMeta.lastSyncAt
                 ? '本地有更新，等待同步'
                 : syncMeta.lastSyncAt
@@ -171,7 +171,7 @@ Page({
             noHonor: !honors.length && !history.length,
             timeline,
             records,
-            syncText,
+            syncText, syncEnabled: syncMeta.enabled,
         });
     },
     onSkinChange(e) {
@@ -195,19 +195,33 @@ Page({
     },
     goHonor() { wx.navigateTo({ url: '/pages/honor/honor' }); },
     openRecordCard(e) { const id = e.currentTarget.dataset.id; if (!id)
-        return; wx.setStorageSync('posterBookId', id); wx.setStorageSync('posterExpression', 'book'); wx.switchTab({ url: '/pages/posters/posters' }); },
-    goPosters() { wx.switchTab({ url: '/pages/posters/posters' }); },
+        return; wx.navigateTo({ url: '/pages/card/card?id=' + encodeURIComponent(id) }); },
+    goPosters() { wx.navigateTo({ url: '/pages/posters/posters' }); },
+    goRecommend() { wx.setStorageSync('recommendOpen', 'newOrResume'); wx.switchTab({ url: '/pages/recommend/recommend' }); },
+    toggleExtras() { this.setData({ showExtras: !this.data.showExtras }); },
+    toggleSync(e) { if (!e.detail.value) {
+        const meta = (0, cloudSync_1.readSyncMeta)();
+        (0, cloudSync_1.writeSyncMeta)({ ...meta, enabled: false, explicitConsent: false });
+        this.setData({ syncEnabled: false, syncText: '档案仅存本机' });
+        return;
+    } wx.showModal({ title: '开启个人云同步？', content: '会将你确认发布的书目信息、推荐理由、提问和荣誉等同步至个人云档案；不会上传原图或书封。既有本机与云端记录将按ID合并，不覆盖删除。', success: r => { if (r.confirm) {
+            (0, cloudSync_1.writeSyncMeta)({ ...(0, cloudSync_1.readSyncMeta)(), enabled: true, explicitConsent: true });
+            this.setData({ syncEnabled: true, syncText: '已开启，点击立即同步' });
+        }
+        else
+            this.setData({ syncEnabled: false }); }, fail: () => this.setData({ syncEnabled: false }) }); },
     goAdmin() { wx.navigateTo({ url: '/pages/admin/admin' }); },
     noop() { },
     async onSync() {
-        if (this.data.syncing)
+        if (this.data.syncing || !(0, cloudSync_1.readSyncMeta)().enabled)
             return;
         this.setData({ syncing: true, syncText: '正在同步…' });
         const meta = await repository_1.repo.syncNow();
         this.setData({
             syncing: false,
-            syncText: meta.lastError ? `同步失败：${meta.lastError}` : `已同步 ${(0, utils_1.formatDate)(meta.lastSyncAt || Date.now())}`,
+            syncText: meta.lastError ? '云端暂不可用，本机档案不受影响' : `已同步 ${(0, utils_1.formatDate)(meta.lastSyncAt || Date.now())}`,
         });
-        wx.showToast({ title: meta.lastError ? '云端不可用，已保留本地数据' : '同步完成', icon: 'none' });
+        if (!meta.lastError)
+            this.refresh();
     },
 });

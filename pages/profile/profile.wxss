@@ -145,3 +145,9 @@
 .skin-minimal .skin-btn.active { border-bottom: 4rpx solid #43536A; background: #EEF1F4; }
 
 .archive-reason { display:block; white-space:pre-wrap; max-width:500rpx; line-height:1.5; }
+
+.archive-add { background:#211f1b;color:#fff;border-radius:14rpx;font-size:28rpx;margin-top:24rpx; }
+.archive-cover { flex:0 0 116rpx;width:116rpx;height:164rpx;border-radius:10rpx;background:#eee8dc;margin-right:18rpx; }
+.archive-content { flex:1;min-width:0; }
+.archive-sync-row { display:flex;justify-content:space-between;align-items:center;font-size:27rpx;gap:12rpx; }
+.archive-more { background:white;border:2rpx solid #e4dfd5;color:#3a382f;font-size:27rpx;border-radius:14rpx;margin:24rpx 0; }
